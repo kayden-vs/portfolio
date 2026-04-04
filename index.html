@@ -518,6 +518,188 @@
       animation: rootSignalPulse 1.1s ease-in-out infinite;
     }
 
+    .skills-priority-shell {
+      position: relative;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 14% 18%, rgba(69, 252, 230, 0.14), transparent 36%),
+        radial-gradient(circle at 88% 80%, rgba(103, 215, 255, 0.14), transparent 34%),
+        #121315;
+    }
+
+    .skills-priority-shell::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: repeating-linear-gradient(
+        90deg,
+        rgba(71, 72, 73, 0.11) 0,
+        rgba(71, 72, 73, 0.11) 1px,
+        transparent 1px,
+        transparent 40px
+      );
+      opacity: 0.35;
+    }
+
+    .skills-priority-shell > * {
+      position: relative;
+      z-index: 1;
+    }
+
+    .skills-priority-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-family: "Space Mono", monospace;
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: #b9ffe8;
+      border: 1px solid rgba(69, 252, 230, 0.35);
+      background: rgba(8, 21, 19, 0.75);
+      padding: 0.45rem 0.62rem;
+    }
+
+    .skills-priority-badge::before {
+      content: "";
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: #45fce6;
+      box-shadow: 0 0 12px rgba(69, 252, 230, 0.65);
+    }
+
+    .skills-focus-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+      gap: 1.5rem;
+      align-items: stretch;
+    }
+
+    .skills-icon-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.75rem;
+    }
+
+    .skills-icon-card {
+      border: 1px solid rgba(71, 72, 73, 0.45);
+      background: rgba(13, 14, 15, 0.82);
+      min-height: 104px;
+      padding: 0.8rem;
+      display: grid;
+      align-content: space-between;
+      transition: transform 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
+    }
+
+    .skills-icon-card:hover {
+      transform: translateY(-2px);
+      border-color: rgba(69, 252, 230, 0.46);
+      box-shadow: 0 0 0 1px rgba(69, 252, 230, 0.12), 0 10px 26px rgba(0, 0, 0, 0.38);
+    }
+
+    .skills-icon-card img,
+    .skills-icon-fallback {
+      width: 30px;
+      height: 30px;
+      object-fit: contain;
+    }
+
+    .skills-icon-fallback {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid rgba(69, 252, 230, 0.4);
+      background: linear-gradient(145deg, rgba(20, 29, 30, 0.96), rgba(17, 18, 22, 0.9));
+      color: #b9ffe8;
+      font-family: "Space Mono", monospace;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+    }
+
+    .skills-icon-name {
+      margin-top: 0.68rem;
+      font-family: "Space Grotesk", sans-serif;
+      font-size: 0.9rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      color: #f3f4f5;
+    }
+
+    .skills-icon-note {
+      margin-top: 0.15rem;
+      font-size: 11px;
+      color: #9ea3a6;
+      line-height: 1.35;
+    }
+
+    .skills-track-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1rem;
+      margin-top: 1rem;
+    }
+
+    .skills-track-card {
+      border: 1px solid rgba(71, 72, 73, 0.4);
+      background: #121315;
+      padding: 1rem;
+    }
+
+    .skills-track-card h3 {
+      font-family: "Space Grotesk", sans-serif;
+      font-size: 1.05rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: #67d7ff;
+      margin-bottom: 0.6rem;
+    }
+
+    .skills-track-card ul {
+      display: grid;
+      gap: 0.45rem;
+      font-size: 13px;
+      color: #b5b8ba;
+      line-height: 1.4;
+    }
+
+    .skills-chip-row {
+      margin-top: 1rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      font-family: "Space Mono", monospace;
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .skills-chip-row span {
+      border: 1px solid rgba(71, 72, 73, 0.45);
+      background: rgba(13, 14, 15, 0.78);
+      color: #c9ccce;
+      padding: 0.3rem 0.45rem;
+    }
+
+    @media (max-width: 1024px) {
+      .skills-focus-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .skills-track-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .skills-icon-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
     @keyframes rootFlashPulse {
       0% { opacity: 0; }
       24% { opacity: 1; }
@@ -720,42 +902,124 @@
         <span class="w-12 h-px bg-primary"></span>
         <span class="font-mono text-xs uppercase tracking-[0.28em] text-primary">SYSTEM.CAPABILITIES</span>
       </div>
-      <h2 class="font-headline text-4xl sm:text-5xl font-bold tracking-tighter uppercase">Skills Matrix</h2>
-      <p class="mode-recruiter mt-4 max-w-3xl text-on-surface-variant leading-relaxed">A concise snapshot of tools I use to deliver production-ready backend systems.</p>
-      <p class="mode-engineer mt-4 max-w-3xl text-on-surface-variant leading-relaxed">Core stack includes Go microservices, gRPC/Protobuf contracts, PostgreSQL + Redis storage strategy, Linux-first deployment flow, and test/benchmark loops for confidence under load.</p>
 
-      <div class="mt-10 grid grid-cols-1 md:grid-cols-12 gap-6">
-        <article class="md:col-span-6 bg-surface-container-low border border-outline-variant/20 p-6">
-          <h3 class="font-headline text-2xl font-bold uppercase mb-5 text-secondary">Languages</h3>
-          <ul class="space-y-4 text-sm">
-            <li class="flex justify-between border-b border-outline-variant/15 pb-2"><span>Go</span><span class="text-primary font-mono">Primary</span></li>
-            <li class="flex justify-between border-b border-outline-variant/15 pb-2"><span>Python</span><span class="text-primary font-mono">Production + Scripting</span></li>
-          </ul>
-        </article>
+      <div class="skills-priority-shell border border-outline-variant/25 p-5 sm:p-8">
+        <div class="skills-focus-grid">
+          <div>
+            <span class="skills-priority-badge">Priority Section // Core Skills</span>
+            <h2 class="mt-4 font-headline text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tighter uppercase">Skills Command Center</h2>
+            <p class="mode-recruiter mt-4 max-w-2xl text-on-surface-variant leading-relaxed">This is the strongest signal in my portfolio: the backend stack I actively use to ship reliable products, from protocol contracts to runtime observability.</p>
+            <p class="mode-engineer mt-4 max-w-2xl text-on-surface-variant leading-relaxed">Go-first services with gRPC and Protobuf interfaces, PostgreSQL and Redis data paths, Linux and Docker deployment, and Prometheus-led health tracking for stable production behavior.</p>
 
-        <article class="md:col-span-6 bg-surface-container-low border border-outline-variant/20 p-6">
-          <h3 class="font-headline text-2xl font-bold uppercase mb-5 text-secondary">Backend & Systems</h3>
-          <ul class="space-y-3 text-sm text-on-surface-variant">
-            <li>gRPC, Protobuf, REST API design</li>
-            <li>Microservices and concurrency patterns</li>
-            <li>System design for reliability and performance</li>
-          </ul>
-        </article>
+            <div class="skills-chip-row">
+              <span>Go-first architecture</span>
+              <span>gRPC contracts</span>
+              <span>Data reliability</span>
+              <span>Ops-ready delivery</span>
+              <span>Performance discipline</span>
+            </div>
+          </div>
 
-        <article class="md:col-span-4 bg-surface-container-low border border-outline-variant/20 p-6">
-          <h3 class="font-headline text-xl font-bold uppercase mb-4 text-tertiary">Data</h3>
-          <p class="text-sm text-on-surface-variant">PostgreSQL, Redis, MySQL with focus on secure query patterns and runtime efficiency.</p>
-        </article>
+          <div class="skills-icon-grid" aria-label="Core technology icons">
+            <article class="skills-icon-card">
+              <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/go/go-original.svg" alt="Go icon" loading="lazy" />
+              <div>
+                <p class="skills-icon-name">Go</p>
+                <p class="skills-icon-note">Primary language</p>
+              </div>
+            </article>
+            <article class="skills-icon-card">
+              <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/python/python-original.svg" alt="Python icon" loading="lazy" />
+              <div>
+                <p class="skills-icon-name">Python</p>
+                <p class="skills-icon-note">Automation and tooling</p>
+              </div>
+            </article>
+            <article class="skills-icon-card">
+              <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/grpc/grpc-original.svg" alt="gRPC icon" loading="lazy" />
+              <div>
+                <p class="skills-icon-name">gRPC</p>
+                <p class="skills-icon-note">Service-to-service API</p>
+              </div>
+            </article>
+            <article class="skills-icon-card">
+              <span class="skills-icon-fallback" aria-hidden="true">PB</span>
+              <div>
+                <p class="skills-icon-name">Protobuf</p>
+                <p class="skills-icon-note">Typed message contracts</p>
+              </div>
+            </article>
+            <article class="skills-icon-card">
+              <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/postgresql/postgresql-original.svg" alt="PostgreSQL icon" loading="lazy" />
+              <div>
+                <p class="skills-icon-name">PostgreSQL</p>
+                <p class="skills-icon-note">Transactional storage</p>
+              </div>
+            </article>
+            <article class="skills-icon-card">
+              <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/redis/redis-original.svg" alt="Redis icon" loading="lazy" />
+              <div>
+                <p class="skills-icon-name">Redis</p>
+                <p class="skills-icon-note">Caching and queues</p>
+              </div>
+            </article>
+            <article class="skills-icon-card">
+              <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/docker/docker-original.svg" alt="Docker icon" loading="lazy" />
+              <div>
+                <p class="skills-icon-name">Docker</p>
+                <p class="skills-icon-note">Containerized deployment</p>
+              </div>
+            </article>
+            <article class="skills-icon-card">
+              <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/linux/linux-original.svg" alt="Linux icon" loading="lazy" />
+              <div>
+                <p class="skills-icon-name">Linux</p>
+                <p class="skills-icon-note">Ops-native workflow</p>
+              </div>
+            </article>
+            <article class="skills-icon-card">
+              <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/prometheus/prometheus-original.svg" alt="Prometheus icon" loading="lazy" />
+              <div>
+                <p class="skills-icon-name">Prometheus</p>
+                <p class="skills-icon-note">Metrics and alerting</p>
+              </div>
+            </article>
+            <article class="skills-icon-card">
+              <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/git/git-original.svg" alt="Git icon" loading="lazy" />
+              <div>
+                <p class="skills-icon-name">Git</p>
+                <p class="skills-icon-note">Versioned team flow</p>
+              </div>
+            </article>
+          </div>
+        </div>
 
-        <article class="md:col-span-4 bg-surface-container-low border border-outline-variant/20 p-6">
-          <h3 class="font-headline text-xl font-bold uppercase mb-4 text-tertiary">DevOps</h3>
-          <p class="text-sm text-on-surface-variant">Docker, CI/CD with GitHub Actions, Linux-first workflows.</p>
-        </article>
-
-        <article class="md:col-span-4 bg-surface-container-low border border-outline-variant/20 p-6">
-          <h3 class="font-headline text-xl font-bold uppercase mb-4 text-tertiary">Quality</h3>
-          <p class="text-sm text-on-surface-variant">Prometheus, unit and integration testing, and benchmarking discipline.</p>
-        </article>
+        <div class="skills-track-grid mt-6">
+          <article class="skills-track-card">
+            <h3>Backend Core</h3>
+            <ul>
+              <li>Microservices with clear service boundaries and domain ownership.</li>
+              <li>gRPC and Protobuf interfaces with deterministic contracts.</li>
+              <li>REST support where external integration calls for it.</li>
+            </ul>
+          </article>
+          <article class="skills-track-card">
+            <h3>Data and Runtime</h3>
+            <ul>
+              <li>PostgreSQL and MySQL schema design tuned for query efficiency.</li>
+              <li>Redis for low-latency state, cache layers, and pub/sub patterns.</li>
+              <li>Concurrency-safe implementation patterns in Go.</li>
+            </ul>
+          </article>
+          <article class="skills-track-card">
+            <h3>Delivery and Quality</h3>
+            <ul>
+              <li>Docker-based local and production parity.</li>
+              <li>Linux-first deployment and debugging workflows.</li>
+              <li>Prometheus metrics, testing, and benchmarking loops.</li>
+            </ul>
+          </article>
+        </div>
       </div>
     </section>
 
