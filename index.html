@@ -1031,8 +1031,8 @@
         </div>
       </div>
 
-      <div class="grid grid-cols-1 md:grid-cols-12 gap-6">
-        <article class="project-card float-on-hover md:col-span-8 bg-surface-container-low border border-outline-variant/20 overflow-hidden">
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-start">
+        <article class="project-card float-on-hover md:col-span-12 bg-surface-container-low border border-outline-variant/20 overflow-hidden">
           <div class="p-8">
             <div class="flex flex-wrap items-center gap-2 mb-4">
               <span class="font-mono text-[10px] uppercase px-2 py-1 bg-primary/15 text-primary border border-primary/30">Featured</span>
@@ -1055,8 +1055,7 @@
           </div>
         </article>
 
-        <div class="md:col-span-4 grid gap-6">
-          <article class="project-card float-on-hover bg-surface-container-low border border-outline-variant/20 p-6">
+        <article class="project-card float-on-hover md:col-span-4 bg-surface-container-low border border-outline-variant/20 p-6 h-full">
             <h3 class="font-headline text-2xl font-bold uppercase mb-2">CipherBin</h3>
             <p class="font-mono text-[10px] uppercase text-on-surface-variant mb-3">Sept 2025</p>
             <p class="mode-recruiter text-sm text-on-surface-variant leading-relaxed">Ephemeral code-sharing service where snippets auto-expire after a set time.</p>
@@ -1067,9 +1066,9 @@
               <a href="https://github.com/kayden-vs/CipherBin" target="_blank" rel="noopener noreferrer" class="text-secondary hover:text-primary text-xs">Repo</a>
               <a href="https://cipherbin.onrender.com" target="_blank" rel="noopener noreferrer" class="text-secondary hover:text-primary text-xs">Live</a>
             </div>
-          </article>
+        </article>
 
-          <article class="project-card float-on-hover bg-surface-container-low border border-outline-variant/20 p-6">
+        <article class="project-card float-on-hover md:col-span-4 bg-surface-container-low border border-outline-variant/20 p-6 h-full">
             <h3 class="font-headline text-2xl font-bold uppercase mb-2">Sentinel-Proxy</h3>
             <p class="font-mono text-[10px] uppercase text-on-surface-variant mb-3">Mar 2026</p>
             <p class="mode-recruiter text-sm text-on-surface-variant leading-relaxed">Reverse proxy that monitors outgoing traffic to detect suspicious data transfer in realtime.</p>
@@ -1079,8 +1078,21 @@
             <div class="mt-4 flex gap-3">
               <a href="https://github.com/kayden-vs/sentinel-proxy" target="_blank" rel="noopener noreferrer" class="text-secondary hover:text-primary text-xs">Repo</a>
             </div>
-          </article>
-        </div>
+        </article>
+
+        <article class="project-card float-on-hover md:col-span-4 bg-surface-container-low border border-outline-variant/20 p-6 opacity-90 h-full">
+            <div class="flex items-center justify-between gap-3 mb-2">
+              <h3 class="font-headline text-2xl font-bold uppercase">Flipkart Price Tracker</h3>
+            </div>
+            <p class="font-mono text-[10px] uppercase text-on-surface-variant mb-3">Mar 2025 - Jun 2025</p>
+            <p class="mode-recruiter text-sm text-on-surface-variant leading-relaxed">Scrapy-based deal tracker that scans Flipkart listings, validates price history, and sends Telegram alerts for strong discounts.</p>
+            <p class="mode-engineer text-sm text-on-surface-variant leading-relaxed">Built with Python + Scrapy using configurable search terms, multi-layout selectors, retry/rate-limit settings, PriceHistory.app verification, and dotenv-based Telegram credentials.</p>
+            <p class="project-thesis mt-3 text-[11px] font-mono uppercase tracking-[0.12em] text-primary">Thesis: signal quality over noisy price drops.</p>
+            <p class="mt-3 font-mono text-[10px] uppercase text-primary">Python | Scrapy | REST API | Telegram Bot API</p>
+            <div class="mt-4 flex gap-3">
+              <a href="https://github.com/kayden-vs/flipkart-scraper" target="_blank" rel="noopener noreferrer" class="text-secondary hover:text-primary text-xs">Repo</a>
+            </div>
+        </article>
       </div>
     </section>
 
@@ -1105,14 +1117,19 @@
               <line class="map-edge" data-edge="zaraba:go" x1="22" y1="25" x2="35" y2="50"></line>
               <line class="map-edge" data-edge="cipherbin:go" x1="22" y1="72" x2="35" y2="50"></line>
               <line class="map-edge" data-edge="sentinel-proxy:go" x1="77" y1="72" x2="35" y2="50"></line>
+              <line class="map-edge" data-edge="flipkart-scraper:python" x1="77" y1="12" x2="52" y2="50"></line>
+              <line class="map-edge" data-edge="flipkart-scraper:scrapy" x1="77" y1="12" x2="65" y2="34"></line>
             </svg>
 
             <button class="map-node" data-kind="project" data-node="zaraba" style="left: 22%; top: 25%;">Zaraba</button>
             <button class="map-node" data-kind="project" data-node="cipherbin" style="left: 22%; top: 72%;">CipherBin</button>
             <button class="map-node" data-kind="project" data-node="sentinel-proxy" style="left: 77%; top: 72%;">Sentinel-Proxy</button>
+            <button class="map-node" data-kind="project" data-node="flipkart-scraper" style="left: 77%; top: 12%;">Flipkart Tracker</button>
             <button class="map-node" data-kind="tool" data-node="grpc" style="left: 52%; top: 18%;">gRPC</button>
             <button class="map-node" data-kind="tool" data-node="protobuf" style="left: 77%; top: 25%;">Protobuf</button>
             <button class="map-node" data-kind="tool" data-node="go" style="left: 35%; top: 50%;">Go</button>
+            <button class="map-node" data-kind="tool" data-node="python" style="left: 52%; top: 50%;">Python</button>
+            <button class="map-node" data-kind="tool" data-node="scrapy" style="left: 65%; top: 34%;">Scrapy</button>
             <button class="map-node" data-kind="tool" data-node="postgresql" style="left: 52%; top: 82%;">PostgreSQL</button>
             <button class="map-node" data-kind="tool" data-node="redis" style="left: 77%; top: 50%;">Redis</button>
           </div>
@@ -1387,6 +1404,14 @@
             { label: "Repository", href: "https://github.com/kayden-vs/sentinel-proxy" }
           ]
         },
+        "flipkart-scraper": {
+          title: "Flipkart Price Tracker",
+          type: "Project",
+          description: "Low-priority Scrapy project for Flipkart deal discovery with price-history validation and Telegram alerts.",
+          links: [
+            { label: "Repository", href: "https://github.com/kayden-vs/flipkart-scraper" }
+          ]
+        },
         grpc: {
           title: "gRPC",
           type: "Protocol",
@@ -1403,6 +1428,18 @@
           title: "Go",
           type: "Language",
           description: "Core implementation language across projects, used for concurrency-safe systems and high runtime simplicity.",
+          links: []
+        },
+        python: {
+          title: "Python",
+          type: "Language",
+          description: "Scripting and scraping runtime used for the Flipkart tracker workflow.",
+          links: []
+        },
+        scrapy: {
+          title: "Scrapy",
+          type: "Framework",
+          description: "Spider framework powering multi-query crawl, extraction logic, and retry-based scraping behavior.",
           links: []
         },
         postgresql: {
@@ -1501,6 +1538,12 @@
           run: function () { window.open("https://cipherbin.onrender.com", "_blank", "noopener,noreferrer"); }
         },
         {
+          label: "Open Flipkart Tracker Repo",
+          hint: "External",
+          search: "flipkart scraper tracker github",
+          run: function () { window.open("https://github.com/kayden-vs/flipkart-scraper", "_blank", "noopener,noreferrer"); }
+        },
+        {
           label: "Download Resume",
           hint: "Asset",
           search: "resume pdf",
@@ -1525,6 +1568,12 @@
           title: "Sentinel-Proxy",
           text: "Reverse proxy for detecting suspicious outgoing data transfer using gRPC streaming and Redis-backed behavioral checks.",
           repo: "https://github.com/kayden-vs/sentinel-proxy",
+          live: "N/A"
+        },
+        "flipkart-scraper": {
+          title: "Flipkart Price Tracker",
+          text: "Scrapy-based tracker that scans configured Flipkart searches, verifies deals with PriceHistory.app, and dispatches Telegram alerts for stronger discount signals.",
+          repo: "https://github.com/kayden-vs/flipkart-scraper",
           live: "N/A"
         }
       };
@@ -1935,7 +1984,7 @@
           "skills                   Technical skills overview\n" +
           "projects                 List shipped projects\n" +
           "map                      Jump to interactive system map\n" +
-          "show <project>           Detailed project output (zaraba | cipherbin | sentinel-proxy)\n" +
+          "show <project>           Detailed project output (zaraba | cipherbin | sentinel-proxy | flipkart-scraper)\n" +
           "education                Education details\n" +
           "achievements             Highlights and milestones\n" +
           "contact                  Email and public channels\n" +
@@ -1944,7 +1993,7 @@
           "mode <type>              Switch mode (recruiter | engineer)\n" +
           "palette                  Open command palette\n" +
           "resume                   Resume file and download path\n" +
-          "open <target>            Open known links (github | linkedin | zaraba | cipherbin | sentinel)\n" +
+          "open <target>            Open known links (github | linkedin | zaraba | cipherbin | sentinel | flipkart)\n" +
           "goto <section>           Scroll to section (home/skills/projects/map/experience/terminal/contact)\n" +
           "history                  Show command history\n" +
           "clear                    Clear terminal output"
@@ -2053,8 +2102,10 @@
             "2) CipherBin (Sept 2025)\n" +
             "   Go, PostgreSQL, Templ, Chi\n" +
             "3) Sentinel-Proxy (Mar 2026)\n" +
-            "   Go, gRPC streaming, Redis\n\n" +
-            "Tip: run show zaraba | show cipherbin | show sentinel-proxy"
+            "   Go, gRPC streaming, Redis\n" +
+            "4) Flipkart Price Tracker (Mar 2025 - Jun 2025) [Low Priority]\n" +
+            "   Python, Scrapy, PriceHistory API, Telegram Bot API\n\n" +
+            "Tip: run show zaraba | show cipherbin | show sentinel-proxy | show flipkart-scraper"
           );
         } else if (command === "map") {
           jumpTo("system-map");
@@ -2063,7 +2114,7 @@
           const key = args[0];
           const details = projectDetails[key];
           if (!details) {
-            printText("Unknown project. Use: show zaraba | show cipherbin | show sentinel-proxy", "text-error");
+            printText("Unknown project. Use: show zaraba | show cipherbin | show sentinel-proxy | show flipkart-scraper", "text-error");
           } else {
             printText(
               "PROJECT: " + details.title + "\n" +
@@ -2120,11 +2171,12 @@
             linkedin: "https://linkedin.com/in/rohit-roy-vs",
             zaraba: "https://zaraba.onrender.com",
             cipherbin: "https://cipherbin.onrender.com",
-            sentinel: "https://github.com/kayden-vs/sentinel-proxy"
+            sentinel: "https://github.com/kayden-vs/sentinel-proxy",
+            flipkart: "https://github.com/kayden-vs/flipkart-scraper"
           };
           const url = map[target];
           if (!url) {
-            printText("Unknown target. Use: open github | open linkedin | open zaraba | open cipherbin | open sentinel", "text-error");
+            printText("Unknown target. Use: open github | open linkedin | open zaraba | open cipherbin | open sentinel | open flipkart", "text-error");
           } else {
             window.open(url, "_blank", "noopener,noreferrer");
             printText("Opened: " + url, "text-primary");
