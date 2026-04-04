@@ -47,6 +47,15 @@
     };
   </script>
   <style>
+    html {
+      scroll-behavior: smooth;
+    }
+
+    :focus-visible {
+      outline: 2px solid #45fce6;
+      outline-offset: 2px;
+    }
+
     .material-symbols-outlined {
       font-variation-settings: "FILL" 0, "wght" 400, "GRAD" 0, "opsz" 24;
     }
@@ -80,6 +89,58 @@
       word-break: break-word;
     }
 
+    .nav-link,
+    .side-link {
+      position: relative;
+    }
+
+    .nav-link::after,
+    .side-link::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      width: 100%;
+      height: 2px;
+      bottom: -6px;
+      background: #b9ffe8;
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 220ms ease;
+    }
+
+    .side-link::after {
+      bottom: -2px;
+    }
+
+    .nav-link.active,
+    .side-link.active {
+      color: #b9ffe8;
+    }
+
+    .nav-link.active::after,
+    .side-link.active::after {
+      transform: scaleX(1);
+    }
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(20px) scale(0.995);
+      transition: opacity 620ms ease, transform 620ms ease;
+    }
+
+    .reveal.in-view {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    .float-on-hover {
+      transition: transform 220ms ease, box-shadow 220ms ease;
+    }
+
+    .float-on-hover:hover {
+      transform: translateY(-3px);
+    }
+
     .caret {
       width: 10px;
       height: 18px;
@@ -89,6 +150,22 @@
 
     @keyframes blink {
       50% { opacity: 0; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html {
+        scroll-behavior: auto;
+      }
+
+      .reveal {
+        opacity: 1;
+        transform: none;
+        transition: none;
+      }
+
+      .caret {
+        animation: none;
+      }
     }
   </style>
 </head>
@@ -103,11 +180,11 @@
     <nav class="max-w-screen-2xl mx-auto h-16 px-4 sm:px-6 lg:px-8 flex items-center justify-between">
       <a href="#home" class="font-headline text-lg sm:text-xl font-bold tracking-tighter text-primary uppercase">TERMINAL_AUTHORITY</a>
       <div class="hidden md:flex items-center gap-7 font-headline text-xs uppercase tracking-[0.18em]">
-        <a href="#home" class="text-on-surface-variant hover:text-secondary transition-colors">Home</a>
-        <a href="#skills" class="text-on-surface-variant hover:text-secondary transition-colors">Skills</a>
-        <a href="#projects" class="text-on-surface-variant hover:text-secondary transition-colors">Projects</a>
-        <a href="#experience" class="text-on-surface-variant hover:text-secondary transition-colors">Experience</a>
-        <a href="#contact" class="text-on-surface-variant hover:text-secondary transition-colors">Connect</a>
+        <a href="#home" data-nav="home" class="nav-link text-on-surface-variant hover:text-secondary transition-colors">Home</a>
+        <a href="#skills" data-nav="skills" class="nav-link text-on-surface-variant hover:text-secondary transition-colors">Skills</a>
+        <a href="#projects" data-nav="projects" class="nav-link text-on-surface-variant hover:text-secondary transition-colors">Projects</a>
+        <a href="#experience" data-nav="experience" class="nav-link text-on-surface-variant hover:text-secondary transition-colors">Experience</a>
+        <a href="#contact" data-nav="contact" class="nav-link text-on-surface-variant hover:text-secondary transition-colors">Connect</a>
       </div>
       <button id="open-terminal" class="p-2 rounded border border-outline-variant/30 text-primary hover:bg-surface-container-high transition-all" aria-label="Jump to terminal section">
         <span class="material-symbols-outlined">terminal</span>
@@ -116,19 +193,19 @@
   </header>
 
   <aside class="hidden lg:flex fixed left-0 top-16 bottom-0 w-20 border-r border-outline-variant/20 bg-surface-container-low/80 backdrop-blur-md z-40 flex-col items-center py-8 gap-7">
-    <a href="#home" class="flex flex-col items-center gap-1 text-on-surface-variant hover:text-secondary transition-colors">
+    <a href="#home" data-nav="home" class="side-link flex flex-col items-center gap-1 text-on-surface-variant hover:text-secondary transition-colors">
       <span class="material-symbols-outlined">home</span>
       <span class="font-mono text-[10px] uppercase">ROOT</span>
     </a>
-    <a href="#skills" class="flex flex-col items-center gap-1 text-on-surface-variant hover:text-secondary transition-colors">
+    <a href="#skills" data-nav="skills" class="side-link flex flex-col items-center gap-1 text-on-surface-variant hover:text-secondary transition-colors">
       <span class="material-symbols-outlined">account_tree</span>
       <span class="font-mono text-[10px] uppercase">DEPS</span>
     </a>
-    <a href="#projects" class="flex flex-col items-center gap-1 text-on-surface-variant hover:text-secondary transition-colors">
+    <a href="#projects" data-nav="projects" class="side-link flex flex-col items-center gap-1 text-on-surface-variant hover:text-secondary transition-colors">
       <span class="material-symbols-outlined">data_object</span>
       <span class="font-mono text-[10px] uppercase">APPS</span>
     </a>
-    <a href="#contact" class="flex flex-col items-center gap-1 text-on-surface-variant hover:text-secondary transition-colors">
+    <a href="#contact" data-nav="contact" class="side-link flex flex-col items-center gap-1 text-on-surface-variant hover:text-secondary transition-colors">
       <span class="material-symbols-outlined">send</span>
       <span class="font-mono text-[10px] uppercase">PUSH</span>
     </a>
@@ -138,7 +215,7 @@
   </aside>
 
   <main class="pt-20 lg:pl-20">
-    <section id="home" class="max-w-screen-2xl mx-auto px-4 sm:px-6 lg:px-8 py-14 md:py-20">
+    <section id="home" class="reveal max-w-screen-2xl mx-auto px-4 sm:px-6 lg:px-8 py-14 md:py-20">
       <div class="inline-flex items-center gap-2 px-3 py-1 bg-surface-container-high border border-outline-variant/25 rounded-full">
         <span class="w-2 h-2 rounded-full bg-primary animate-pulse"></span>
         <span class="font-mono text-[10px] uppercase tracking-[0.25em] text-secondary">BACKEND_SYSTEMS_ENGINEER // ACTIVE</span>
@@ -154,8 +231,8 @@
             I design practical systems using Go, gRPC, Redis, and PostgreSQL with careful attention to correctness and developer experience.
           </p>
           <div class="flex flex-wrap gap-4">
-            <a href="#projects" class="px-6 py-3 bg-primary text-on-primary font-headline font-bold uppercase tracking-[0.14em] shadow-[0_0_20px_rgba(185,255,232,0.3)] hover:brightness-110 transition-all">Explore Projects</a>
-            <a href="#skills" class="px-6 py-3 border border-outline-variant/30 bg-surface-container-high text-secondary font-headline font-semibold uppercase tracking-[0.14em] hover:bg-surface-container-highest transition-all">View Stack</a>
+            <a href="#projects" class="float-on-hover px-6 py-3 bg-primary text-on-primary font-headline font-bold uppercase tracking-[0.14em] shadow-[0_0_20px_rgba(185,255,232,0.3)] hover:brightness-110 transition-all">Explore Projects</a>
+            <a href="#skills" class="float-on-hover px-6 py-3 border border-outline-variant/30 bg-surface-container-high text-secondary font-headline font-semibold uppercase tracking-[0.14em] hover:bg-surface-container-highest transition-all">View Stack</a>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-6">
             <div class="p-4 bg-surface-container-low border border-outline-variant/20">
@@ -190,7 +267,7 @@
       </div>
     </section>
 
-    <section id="skills" class="max-w-screen-2xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+    <section id="skills" class="reveal max-w-screen-2xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
       <div class="flex items-center gap-3 mb-6">
         <span class="w-12 h-px bg-primary"></span>
         <span class="font-mono text-xs uppercase tracking-[0.28em] text-primary">SYSTEM.CAPABILITIES</span>
@@ -233,7 +310,7 @@
       </div>
     </section>
 
-    <section id="projects" class="max-w-screen-2xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+    <section id="projects" class="reveal max-w-screen-2xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
       <div class="flex items-center justify-between gap-4 mb-8">
         <div>
           <p class="font-mono text-xs uppercase tracking-[0.25em] text-primary mb-2">DEPLOYED.APPLICATIONS</p>
@@ -242,7 +319,7 @@
       </div>
 
       <div class="grid grid-cols-1 md:grid-cols-12 gap-6">
-        <article class="md:col-span-8 bg-surface-container-low border border-outline-variant/20 overflow-hidden">
+        <article class="float-on-hover md:col-span-8 bg-surface-container-low border border-outline-variant/20 overflow-hidden">
           <div class="p-8">
             <div class="flex flex-wrap items-center gap-2 mb-4">
               <span class="font-mono text-[10px] uppercase px-2 py-1 bg-primary/15 text-primary border border-primary/30">Featured</span>
@@ -264,7 +341,7 @@
         </article>
 
         <div class="md:col-span-4 grid gap-6">
-          <article class="bg-surface-container-low border border-outline-variant/20 p-6">
+          <article class="float-on-hover bg-surface-container-low border border-outline-variant/20 p-6">
             <h3 class="font-headline text-2xl font-bold uppercase mb-2">CipherBin</h3>
             <p class="font-mono text-[10px] uppercase text-on-surface-variant mb-3">Sept 2025</p>
             <p class="text-sm text-on-surface-variant leading-relaxed">Ephemeral code-sharing service where snippets auto-expire after a set time. Built with secure session-based authentication, input sanitization, and prepared database statements.</p>
@@ -275,7 +352,7 @@
             </div>
           </article>
 
-          <article class="bg-surface-container-low border border-outline-variant/20 p-6">
+          <article class="float-on-hover bg-surface-container-low border border-outline-variant/20 p-6">
             <h3 class="font-headline text-2xl font-bold uppercase mb-2">Sentinel-Proxy</h3>
             <p class="font-mono text-[10px] uppercase text-on-surface-variant mb-3">Mar 2026</p>
             <p class="text-sm text-on-surface-variant leading-relaxed">Reverse proxy that monitors outgoing traffic to detect suspicious data transfer in realtime. Uses streaming inspection and adaptive threshold-based anomaly detection.</p>
@@ -288,7 +365,7 @@
       </div>
     </section>
 
-    <section id="experience" class="max-w-screen-2xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+    <section id="experience" class="reveal max-w-screen-2xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
       <div class="grid md:grid-cols-2 gap-8">
         <article class="bg-surface-container-low border border-outline-variant/20 p-8">
           <div class="flex items-center gap-2 mb-4">
@@ -320,7 +397,7 @@
       </div>
     </section>
 
-    <section id="terminal" class="max-w-screen-2xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+    <section id="terminal" class="reveal max-w-screen-2xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
       <div class="mb-6">
         <p class="font-mono text-xs uppercase tracking-[0.25em] text-primary mb-2">INTERACTIVE.SHELL</p>
         <h2 class="font-headline text-4xl sm:text-5xl font-bold tracking-tighter uppercase">Portfolio Terminal</h2>
@@ -351,7 +428,7 @@
       </div>
     </section>
 
-    <section id="contact" class="max-w-screen-2xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+    <section id="contact" class="reveal max-w-screen-2xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
       <div class="bg-surface-container-low border border-outline-variant/20 p-8 md:p-10">
         <div class="grid md:grid-cols-2 gap-8 items-start">
           <div>
@@ -375,11 +452,30 @@
           </div>
 
           <div class="space-y-4">
-            <a href="resume.pdf" class="block w-full bg-primary text-on-primary font-headline font-bold uppercase tracking-[0.16em] px-6 py-4 text-center shadow-[0_0_20px_rgba(185,255,232,0.25)] hover:brightness-110 transition-all">Download Resume PDF</a>
-            <div class="p-4 border border-outline-variant/25 bg-surface-container-high">
-              <p class="font-mono text-[10px] uppercase tracking-[0.18em] text-on-surface-variant">Note</p>
-              <p class="mt-2 text-sm text-on-surface-variant">Contact form backend is intentionally not wired in this static build. Use email or social links for now.</p>
-            </div>
+            <a href="resume.pdf" class="float-on-hover block w-full bg-primary text-on-primary font-headline font-bold uppercase tracking-[0.16em] px-6 py-4 text-center shadow-[0_0_20px_rgba(185,255,232,0.25)] hover:brightness-110 transition-all">Download Resume PDF</a>
+            <form id="contact-form" action="https://formsubmit.co/connect.rohitroy@gmail.com" method="POST" class="space-y-3 p-4 border border-outline-variant/25 bg-surface-container-high">
+              <input type="hidden" name="_subject" value="Portfolio contact from terminal_authority" />
+              <input type="hidden" name="_template" value="table" />
+              <input type="hidden" name="_captcha" value="true" />
+              <input id="contact-next" type="hidden" name="_next" value="" />
+              <input type="text" name="_honey" class="hidden" tabindex="-1" autocomplete="off" />
+
+              <div>
+                <label for="contact-name" class="block font-mono text-[10px] uppercase tracking-[0.18em] text-on-surface-variant mb-1">Name</label>
+                <input id="contact-name" name="name" type="text" required class="w-full bg-surface border border-outline-variant/40 px-3 py-2 text-sm text-on-surface placeholder:text-on-surface-variant/60 focus:border-primary" placeholder="Your name" />
+              </div>
+              <div>
+                <label for="contact-email" class="block font-mono text-[10px] uppercase tracking-[0.18em] text-on-surface-variant mb-1">Email</label>
+                <input id="contact-email" name="email" type="email" required class="w-full bg-surface border border-outline-variant/40 px-3 py-2 text-sm text-on-surface placeholder:text-on-surface-variant/60 focus:border-primary" placeholder="you@example.com" />
+              </div>
+              <div>
+                <label for="contact-message" class="block font-mono text-[10px] uppercase tracking-[0.18em] text-on-surface-variant mb-1">Message</label>
+                <textarea id="contact-message" name="message" rows="4" required class="w-full bg-surface border border-outline-variant/40 px-3 py-2 text-sm text-on-surface placeholder:text-on-surface-variant/60 focus:border-primary" placeholder="Tell me about your project or role."></textarea>
+              </div>
+              <button type="submit" class="float-on-hover w-full px-4 py-3 bg-secondary text-[#003d36] font-headline font-semibold uppercase tracking-[0.14em]">Send Message</button>
+              <p id="contact-feedback" class="hidden text-xs text-primary"></p>
+              <p class="text-[11px] text-on-surface-variant">Powered by FormSubmit</p>
+            </form>
           </div>
         </div>
       </div>
@@ -406,6 +502,12 @@
       const openTerminal = document.getElementById("open-terminal");
       const sideTerminal = document.getElementById("side-terminal");
       const clearBtn = document.getElementById("clear-terminal-btn");
+      const contactForm = document.getElementById("contact-form");
+      const contactFeedback = document.getElementById("contact-feedback");
+      const contactNext = document.getElementById("contact-next");
+      const navLinks = Array.from(document.querySelectorAll("[data-nav]"));
+      const sectionEls = Array.from(document.querySelectorAll("section[id]"));
+      const revealEls = Array.from(document.querySelectorAll(".reveal"));
 
       const history = [];
       let historyIndex = -1;
@@ -470,9 +572,17 @@
         const el = document.getElementById(id);
         if (el) {
           el.scrollIntoView({ behavior: "smooth", block: "start" });
+          setActiveNav(id);
           return true;
         }
         return false;
+      }
+
+      function setActiveNav(id) {
+        navLinks.forEach(function (link) {
+          const isActive = link.dataset.nav === id;
+          link.classList.toggle("active", isActive);
+        });
       }
 
       function showHelp() {
@@ -488,6 +598,7 @@
           "achievements             Highlights and milestones\n" +
           "contact                  Email and public channels\n" +
           "social                   Social links\n" +
+          "send                     Jump to the contact uplink form\n" +
           "resume                   Resume file and download path\n" +
           "open <target>            Open known links (github | linkedin | zaraba | cipherbin | sentinel)\n" +
           "goto <section>           Scroll to section (home/skills/projects/experience/terminal/contact)\n" +
@@ -598,6 +709,9 @@
             '<a class="text-secondary hover:text-primary" href="https://github.com/kayden-vs" target="_blank" rel="noopener noreferrer">GitHub</a>\n' +
             '<br /><a class="text-secondary hover:text-primary" href="https://linkedin.com/in/rohit-roy-vs" target="_blank" rel="noopener noreferrer">LinkedIn</a>'
           );
+        } else if (command === "send") {
+          jumpTo("contact");
+          printText("Opening secure contact uplink. Fill the contact form in the Connect section.", "text-primary");
         } else if (command === "resume") {
           printHtml(
             'Resume source: resume.pdf<br /><a class="text-secondary hover:text-primary" href="resume.pdf" target="_blank" rel="noopener noreferrer">Download resume.pdf</a>'
@@ -644,6 +758,49 @@
         printText("SYSTEM_AUTH: SUCCESS\nTERMINAL_AUTHORITY shell initialized\nType help to inspect all commands.", "text-primary");
         showHelp();
         scrollOutput();
+
+        if (contactNext) {
+          contactNext.value = window.location.origin + window.location.pathname + "?submitted=1#contact";
+        }
+
+        if (window.location.search.includes("submitted=1") && contactFeedback) {
+          contactFeedback.textContent = "Message sent successfully. I will get back to you soon.";
+          contactFeedback.classList.remove("hidden");
+        }
+
+        const sectionObserver = new IntersectionObserver(
+          function (entries) {
+            entries.forEach(function (entry) {
+              if (entry.isIntersecting) {
+                setActiveNav(entry.target.id);
+              }
+            });
+          },
+          { rootMargin: "-30% 0px -50% 0px", threshold: 0.05 }
+        );
+
+        sectionEls.forEach(function (section) {
+          sectionObserver.observe(section);
+        });
+
+        const revealObserver = new IntersectionObserver(
+          function (entries, observer) {
+            entries.forEach(function (entry) {
+              if (entry.isIntersecting) {
+                entry.target.classList.add("in-view");
+                observer.unobserve(entry.target);
+              }
+            });
+          },
+          { threshold: 0.12 }
+        );
+
+        revealEls.forEach(function (el, index) {
+          el.style.transitionDelay = Math.min(index * 80, 320) + "ms";
+          revealObserver.observe(el);
+        });
+
+        setActiveNav("home");
       }
 
       form.addEventListener("submit", function (event) {
@@ -690,6 +847,15 @@
           }, 450);
         });
       });
+
+      if (contactForm) {
+        contactForm.addEventListener("submit", function () {
+          if (contactFeedback) {
+            contactFeedback.textContent = "Submitting message...";
+            contactFeedback.classList.remove("hidden");
+          }
+        });
+      }
 
       boot();
     })();
