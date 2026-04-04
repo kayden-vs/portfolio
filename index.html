@@ -78,6 +78,8 @@
     }
 
     .terminal-shell {
+      position: relative;
+      overflow: hidden;
       background:
         linear-gradient(0deg, rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.2) 50%),
         linear-gradient(90deg, rgba(255, 0, 0, 0.04), rgba(0, 255, 0, 0.015), rgba(0, 0, 255, 0.04));
@@ -87,6 +89,39 @@
     .terminal-output pre {
       white-space: pre-wrap;
       word-break: break-word;
+    }
+
+    .terminal-ascii-rain {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 20;
+    }
+
+    .terminal-ascii-drop {
+      position: absolute;
+      top: -14%;
+      font-family: "Space Mono", monospace;
+      font-size: 14px;
+      font-weight: 700;
+      opacity: 0;
+      text-shadow: 0 0 8px currentColor;
+      animation: asciiDrop linear forwards;
+    }
+
+    @keyframes asciiDrop {
+      0% {
+        transform: translateY(-20%) rotate(0deg);
+        opacity: 0;
+      }
+      12% {
+        opacity: 1;
+      }
+      100% {
+        transform: translateY(128%) rotate(160deg);
+        opacity: 0;
+      }
     }
 
     .nav-link,
@@ -800,7 +835,7 @@
         <p class="mt-3 text-on-surface-variant">Use commands to inspect everything in this portfolio. Start with <span class="font-mono text-primary">help</span>.</p>
       </div>
 
-      <div class="border border-outline-variant/25 bg-[#0d0e0f] shadow-2xl terminal-shell">
+      <div id="terminal-window" class="border border-outline-variant/25 bg-[#0d0e0f] shadow-2xl terminal-shell">
         <div class="bg-surface-container-high px-4 py-2 border-b border-outline-variant/20 flex items-center justify-between">
           <div class="flex gap-2">
             <span class="w-3 h-3 rounded-full bg-error/40 border border-error/20"></span>
@@ -911,6 +946,7 @@
       const openTerminal = document.getElementById("open-terminal");
       const sideTerminal = document.getElementById("side-terminal");
       const clearBtn = document.getElementById("clear-terminal-btn");
+      const terminalWindow = document.getElementById("terminal-window");
       const contactForm = document.getElementById("contact-form");
       const contactFeedback = document.getElementById("contact-feedback");
       const contactNext = document.getElementById("contact-next");
@@ -1223,6 +1259,108 @@
         output.appendChild(block);
       }
 
+      function printResumeSnapshot() {
+        const banner =
+          "  ____            _     _ _     _     _ _ \n" +
+          " |  _ \\ ___  ___| |__ (_) |_  | |__ (_) |_ _ __ ___\n" +
+          " | |_) / _ \\/ __| '_ \\| | __| | '_ \\| | __| '__/ _ \\\n" +
+          " |  _ <  __/ (__| | | | | |_  | |_) | | |_| | |  __/\n" +
+          " |_| \\_\\___|\\___|_| |_|_|\\__| |_.__/|_|\\__|_|  \\___|\n";
+
+        const markdownResume =
+          "# Rohit Kumar Roy\n" +
+          "Email: connect.rohitroy@gmail.com\n\n" +
+          "## Education\n" +
+          "- B.Tech, Computer Science and Engineering (IoT), Techno Main Salt Lake (Aug 2023 - May 2027)\n\n" +
+          "## Technical Skills\n" +
+          "- Languages: Go, Python\n" +
+          "- Backend & Systems: gRPC, Protobuf, REST APIs, Microservices, Concurrency, System Design\n" +
+          "- Databases & Storage: PostgreSQL, Redis, MySQL\n" +
+          "- DevOps & Infrastructure: Docker, CI/CD (GitHub Actions)\n" +
+          "- Observability & Testing: Prometheus, Unit & Integration Testing, Benchmarking\n" +
+          "- Tools & Systems: Linux, Git\n\n" +
+          "## Projects\n" +
+          "- Zaraba: realtime exchange, order matching, gRPC architecture, fixed-point arithmetic\n" +
+          "- CipherBin: ephemeral code sharing, auth sessions, secure SQL operations\n" +
+          "- Sentinel-Proxy: streaming traffic inspection, adaptive threshold anomaly detection\n\n" +
+          "## Achievements\n" +
+          "- Finalist, DoubleSlash 4.0 (Cybersecurity Track)\n" +
+          "- 170+ LeetCode solved (60-day streak)";
+
+        printText(banner, "text-primary");
+        printText(markdownResume);
+      }
+
+      function printSkillsApiJson() {
+        const payload = {
+          owner: "Rohit Kumar Roy",
+          role: "Backend Systems Engineer",
+          endpoint: "api.rohitroy.com/skills",
+          languages: ["Go", "Python"],
+          backend_systems: ["gRPC", "Protobuf", "REST APIs", "Microservices", "Concurrency", "System Design"],
+          databases_storage: ["PostgreSQL", "Redis", "MySQL"],
+          devops_infra: ["Docker", "CI/CD (GitHub Actions)"],
+          observability_testing: ["Prometheus", "Unit Testing", "Integration Testing", "Benchmarking"],
+          tools_systems: ["Linux", "Git"]
+        };
+
+        printText(JSON.stringify(payload, null, 2), "text-on-surface");
+      }
+
+      function printPingOutput(host) {
+        const target = host || "google.com";
+        const ipMap = {
+          "google.com": "142.250.183.14",
+          "api.rohitroy.com": "104.21.34.88"
+        };
+        const ip = ipMap[target] || "93.184.216.34";
+        const times = Array.from({ length: 4 }, function () {
+          return (14 + Math.random() * 33).toFixed(1);
+        });
+
+        const avg = (times.reduce(function (acc, value) {
+          return acc + Number(value);
+        }, 0) / times.length).toFixed(1);
+
+        printText(
+          "PING " + target + " (" + ip + ") 56(84) bytes of data.\n" +
+          "64 bytes from " + ip + ": icmp_seq=1 ttl=117 time=" + times[0] + " ms\n" +
+          "64 bytes from " + ip + ": icmp_seq=2 ttl=117 time=" + times[1] + " ms\n" +
+          "64 bytes from " + ip + ": icmp_seq=3 ttl=117 time=" + times[2] + " ms\n" +
+          "64 bytes from " + ip + ": icmp_seq=4 ttl=117 time=" + times[3] + " ms\n\n" +
+          "--- " + target + " ping statistics ---\n" +
+          "4 packets transmitted, 4 received, 0% packet loss\n" +
+          "rtt min/avg/max = " + Math.min.apply(null, times) + "/" + avg + "/" + Math.max.apply(null, times) + " ms"
+        );
+      }
+
+      function triggerTerminalAsciiConfetti() {
+        const host = terminalWindow || output.parentElement;
+        if (!host) return;
+
+        const layer = document.createElement("div");
+        layer.className = "terminal-ascii-rain";
+
+        const chars = ["*", "#", "@", "$", "%", "+"];
+        const colors = ["#b9ffe8", "#45fce6", "#67d7ff"];
+
+        for (let i = 0; i < 44; i += 1) {
+          const drop = document.createElement("span");
+          drop.className = "terminal-ascii-drop";
+          drop.textContent = chars[Math.floor(Math.random() * chars.length)];
+          drop.style.left = (Math.random() * 100).toFixed(2) + "%";
+          drop.style.color = colors[Math.floor(Math.random() * colors.length)];
+          drop.style.animationDuration = (780 + Math.random() * 900).toFixed(0) + "ms";
+          drop.style.animationDelay = (Math.random() * 260).toFixed(0) + "ms";
+          layer.appendChild(drop);
+        }
+
+        host.appendChild(layer);
+        setTimeout(function () {
+          layer.remove();
+        }, 2200);
+      }
+
       function jumpTo(id) {
         const el = document.getElementById(id);
         if (el) {
@@ -1367,6 +1505,10 @@
           "COMMANDS\n\n" +
           "help                     Show command list\n" +
           "neofetch                 Show Arch system profile\n" +
+          "cat resume.pdf           Render resume snapshot in terminal\n" +
+          "curl api.rohitroy.com/skills  Return skills JSON payload\n" +
+          "ping google.com          Mock network latency response\n" +
+          "sudo hire rohit          Trigger hire confetti + email launch\n" +
           "ls | tree                List available portfolio sections\n" +
           "whoami                   Identity summary\n" +
           "skills                   Technical skills overview\n" +
@@ -1404,7 +1546,6 @@
           dir: "ls",
           cls: "clear",
           proj: "projects",
-          cat: "resume",
           nf: "neofetch"
         };
 
@@ -1421,6 +1562,37 @@
           showHelp();
         } else if (command === "neofetch") {
           printNeofetch();
+        } else if (command === "cat") {
+          const target = args[0];
+          if (target === "resume.pdf" || target === "resume") {
+            printResumeSnapshot();
+          } else {
+            printText("cat: missing or unsupported target. Try: cat resume.pdf", "text-error");
+          }
+        } else if (command === "curl") {
+          const endpoint = args[0] || "";
+          const allowed = ["api.rohitroy.com/skills", "https://api.rohitroy.com/skills", "http://api.rohitroy.com/skills"];
+          if (!allowed.includes(endpoint)) {
+            printText("curl: (6) Could not resolve host or endpoint. Try: curl api.rohitroy.com/skills", "text-error");
+          } else {
+            printSkillsApiJson();
+          }
+        } else if (command === "ping") {
+          const host = args[0] || "google.com";
+          printPingOutput(host);
+        } else if (command === "sudo") {
+          const sudoAction = args.join(" ");
+          if (sudoAction === "hire rohit") {
+            const mailto = "mailto:connect.rohitroy@gmail.com?subject=Interview%20Opportunity%20for%20Rohit%20Kumar%20Roy&body=Hi%20Rohit%2C%0A%0AI%20came%20through%20your%20portfolio%20and%20would%20like%20to%20discuss%20an%20opportunity.%0A";
+            printText("[sudo] password for recruiter: ********", "text-on-surface-variant");
+            printText("Access granted. Deploying celebratory signal storm...", "text-primary");
+            triggerTerminalAsciiConfetti();
+            setTimeout(function () {
+              window.location.href = mailto;
+            }, 260);
+          } else {
+            printText("sudo: command not recognized. Try: sudo hire rohit", "text-error");
+          }
         } else if (command === "ls" || command === "tree") {
           printText(
             "/portfolio\n" +
