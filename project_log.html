@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>TERMINAL_AUTHORITY // PROJECTS</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&amp;family=Inter:wght@300;400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "primary-fixed": "#00f9cc",
+                        "on-error-container": "#ffa8a3",
+                        "background": "#0d0e0f",
+                        "tertiary-container": "#00cbfd",
+                        "primary-fixed-dim": "#00e9bf",
+                        "surface": "#0d0e0f",
+                        "on-secondary": "#005c53",
+                        "on-primary": "#006653",
+                        "primary": "#b9ffe8",
+                        "surface-container": "#191a1b",
+                        "on-background": "#ffffff",
+                        "error": "#ff716c",
+                        "tertiary-dim": "#00bdeb",
+                        "secondary-dim": "#2aedd8",
+                        "on-tertiary-fixed": "#002733",
+                        "on-primary-fixed": "#004436",
+                        "surface-variant": "#252627",
+                        "outline": "#757576",
+                        "on-tertiary-container": "#003e4f",
+                        "on-primary-fixed-variant": "#006451",
+                        "on-secondary-fixed-variant": "#00675d",
+                        "surface-bright": "#2b2c2e",
+                        "secondary-container": "#006a60",
+                        "primary-container": "#15ffd1",
+                        "on-secondary-container": "#dcfff8",
+                        "secondary": "#45fce6",
+                        "surface-tint": "#b9ffe8",
+                        "on-error": "#490006",
+                        "on-tertiary-fixed-variant": "#00485b",
+                        "inverse-on-surface": "#555556",
+                        "on-primary-container": "#005d4b",
+                        "on-surface": "#ffffff",
+                        "secondary-fixed-dim": "#2aedd8",
+                        "on-tertiary": "#00485c",
+                        "surface-container-lowest": "#000000",
+                        "primary-dim": "#00e9bf",
+                        "surface-container-high": "#1e2021",
+                        "tertiary-fixed": "#00cbfd",
+                        "on-secondary-fixed": "#004841",
+                        "tertiary-fixed-dim": "#00bdeb",
+                        "surface-container-low": "#121315",
+                        "inverse-surface": "#fbf9fa",
+                        "inverse-primary": "#006c57",
+                        "error-dim": "#d7383b",
+                        "surface-dim": "#0d0e0f",
+                        "surface-container-highest": "#252627",
+                        "outline-variant": "#474849",
+                        "tertiary": "#67d7ff",
+                        "secondary-fixed": "#45fce6",
+                        "error-container": "#9f0519",
+                        "on-surface-variant": "#ababac"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.125rem",
+                        "lg": "0.25rem",
+                        "xl": "0.5rem",
+                        "full": "0.75rem"
+                    },
+                    "fontFamily": {
+                        "headline": ["Space Grotesk"],
+                        "body": ["Inter"],
+                        "label": ["Space Grotesk"]
+                    }
+                },
+            },
+        }
+    </script>
+<style>
+        .grid-overlay {
+            background-image: linear-gradient(to right, rgba(71, 72, 73, 0.05) 1px, transparent 1px),
+                              linear-gradient(to bottom, rgba(71, 72, 73, 0.05) 1px, transparent 1px);
+            background-size: 24px 24px;
+        }
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+    </style>
+</head>
+<body class="bg-surface text-on-surface font-body selection:bg-primary selection:text-on-primary">
+<!-- Top Navigation Bar (Shared Component) -->
+<header class="fixed top-0 w-full z-50 bg-[#0d0e0f]/80 backdrop-blur-xl border-b border-[#474849]/15 shadow-[0_0_24px_rgba(185,255,232,0.06)]">
+<nav class="flex justify-between items-center px-8 h-16 w-full max-w-screen-2xl mx-auto">
+<div class="text-xl font-bold tracking-tighter text-[#b9ffe8] font-['Space_Grotesk'] uppercase">
+                TERMINAL_AUTHORITY
+            </div>
+<div class="hidden md:flex items-center space-x-8 font-['Space_Grotesk'] uppercase tracking-tighter text-xs">
+<a class="text-[#ababac] hover:text-[#45fce6] transition-colors" href="#">HOME</a>
+<a class="text-[#ababac] hover:text-[#45fce6] transition-colors" href="#">SKILLS</a>
+<a class="text-[#b9ffe8] border-b-2 border-[#b9ffe8] pb-1" href="#">PROJECTS</a>
+<a class="text-[#ababac] hover:text-[#45fce6] transition-colors" href="#">CONNECT</a>
+</div>
+<div class="flex items-center gap-4">
+<button class="p-2 text-[#b9ffe8] hover:bg-[#252627] transition-all duration-200 rounded">
+<span class="material-symbols-outlined">terminal</span>
+</button>
+</div>
+</nav>
+</header>
+<!-- Side Navigation Bar (Shared Component) -->
+<aside class="fixed left-0 top-0 h-full w-20 bg-[#121315] border-r border-[#474849]/15 z-40 hidden md:flex flex-col items-center py-24 gap-12 transition-all duration-300">
+<div class="flex flex-col items-center gap-1 mb-8">
+<div class="w-10 h-10 rounded-full bg-surface-container-highest flex items-center justify-center border border-outline-variant/30 overflow-hidden">
+<img alt="Dev Avatar" class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDel6cxIol1oXAMhVCrKGqPJbvJ4VeiWAuwB8Hx3hqUsUkEdkSUdDDf9mEgbdHJ5cu8W5xOqJQklniwa7naEImb6rZy0UOBcKkEpFWmp-D0ibaUvLTDYfzfSLCTdJJ0hlxzcgkcshU1DzWiWA6vWX7m_51WGgenm7Q4QvP1jo3DaSqYXsjRlrYjeWm0tsrwCRqTGERVwLCq2ldFSrLqhagiNbcWqp_zstg7XP388BSEbGAgahsjRkmtXkRAdjlskzMWVOAIJjWSQcc"/>
+</div>
+<span class="font-label text-[8px] text-on-surface-variant tracking-widest uppercase">v2.0.4</span>
+</div>
+<nav class="flex flex-col gap-8">
+<a class="group relative flex flex-col items-center gap-1 text-[#ababac] hover:text-[#45fce6] transition-all" href="#">
+<span class="material-symbols-outlined">terminal</span>
+<span class="font-label text-[9px] uppercase">ROOT</span>
+</a>
+<a class="group relative flex flex-col items-center gap-1 text-[#ababac] hover:text-[#45fce6] transition-all" href="#">
+<span class="material-symbols-outlined">account_tree</span>
+<span class="font-label text-[9px] uppercase">DEPS</span>
+</a>
+<a class="group relative flex flex-col items-center gap-1 text-[#b9ffe8] bg-[#252627] p-2 rounded shadow-[inset_0_0_8px_rgba(185,255,232,0.2)]" href="#">
+<span class="material-symbols-outlined">data_object</span>
+<span class="font-label text-[9px] uppercase">APPS</span>
+</a>
+<a class="group relative flex flex-col items-center gap-1 text-[#ababac] hover:text-[#45fce6] transition-all" href="#">
+<span class="material-symbols-outlined">send</span>
+<span class="font-label text-[9px] uppercase">PUSH</span>
+</a>
+</nav>
+<button class="mt-auto mb-8 -rotate-90 origin-center whitespace-nowrap font-label text-[10px] tracking-widest text-primary border border-primary/20 px-3 py-1 hover:bg-primary/10 transition-colors">
+            EXECUTE_BUILD
+        </button>
+</aside>
+<!-- Main Content -->
+<main class="md:ml-20 pt-24 pb-12 px-6 md:px-12 min-h-screen relative overflow-hidden">
+<div class="absolute inset-0 grid-overlay -z-10"></div>
+<!-- Hero Section for Projects -->
+<section class="max-w-7xl mx-auto mb-20">
+<div class="flex flex-col md:flex-row md:items-end justify-between gap-6">
+<div>
+<h4 class="font-label text-primary-fixed-dim text-xs uppercase tracking-[0.3em] mb-2">Deployed Architecture</h4>
+<h1 class="font-headline text-5xl md:text-7xl font-bold tracking-tighter text-on-surface uppercase leading-none">
+                        PROJECT_LOGS
+                    </h1>
+</div>
+<div class="font-label text-[10px] text-on-surface-variant flex flex-col gap-1 items-end border-l border-outline-variant/30 pl-4">
+<span>SYSTEM_STATUS: STABLE</span>
+<span>LOAD_BALANCER: ACTIVE</span>
+<span class="text-secondary">Uptime: 99.998%</span>
+</div>
+</div>
+<div class="h-px w-full bg-gradient-to-right from-outline-variant/50 to-transparent mt-8"></div>
+</section>
+<!-- Projects Responsive Grid -->
+<section class="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-12 gap-6 md:gap-8">
+<!-- Project 1: Zaraba (Featured Large) -->
+<article class="md:col-span-8 group relative bg-surface-container-low border border-outline-variant/10 overflow-hidden hover:bg-surface-container-high transition-all duration-300">
+<div class="aspect-video md:aspect-auto md:h-[400px] overflow-hidden relative">
+<img class="w-full h-full object-cover grayscale opacity-40 group-hover:grayscale-0 group-hover:opacity-60 transition-all duration-500 scale-105 group-hover:scale-100" data-alt="A futuristic software architectural diagram with cyan lines and dark nodes showing complex data flow and microservices interactions" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDLqeTQljlUDKfbrZkY5Yt8IQ4Cc4dDwfaV9g8WrnbJRu-DOuP5EVNyGHJY-McD1FJKROEQuneWTS3dBEynjw5CkPFqmAinby3S5R95jwRgDYHBdSZ73HHeSLM7dxQ24fKNEybuXJ_spNix6QHh4w8zdClcBEGOOqQGM2nXaWQ9rbwX3mSNi50tgAQ1TxtPglgo6bkY7bY0zgPMaVBkMNfgp25no_arHY9jHFy1zXhNCVkBoxeDGwMesa4T5EyP2GWphAf0y4c3uu0"/>
+<div class="absolute inset-0 bg-gradient-to-t from-surface via-surface/40 to-transparent"></div>
+<div class="absolute top-6 right-6 flex gap-2">
+<span class="bg-primary/20 backdrop-blur-md text-primary text-[10px] font-label px-3 py-1 uppercase tracking-widest border border-primary/30">FEATURED_REPO</span>
+</div>
+</div>
+<div class="p-8 relative">
+<div class="flex justify-between items-start mb-6">
+<div>
+<h3 class="font-headline text-3xl font-bold text-on-surface mb-2 uppercase tracking-tight">Zaraba</h3>
+<p class="text-on-surface-variant max-w-xl text-sm leading-relaxed">
+                                High-performance distributed transaction engine designed for sub-millisecond latency. Built to handle massive concurrent throughput with ACID compliance in edge environments.
+                            </p>
+</div>
+<div class="flex gap-4">
+<a class="text-on-surface-variant hover:text-primary transition-colors" href="#"><span class="material-symbols-outlined">link</span></a>
+<a class="text-on-surface-variant hover:text-primary transition-colors" href="#"><span class="material-symbols-outlined">code</span></a>
+</div>
+</div>
+<div class="flex flex-wrap gap-2 mt-4">
+<span class="bg-surface-container-highest px-3 py-1 rounded-sm font-label text-[10px] text-on-surface-variant">Go</span>
+<span class="bg-surface-container-highest px-3 py-1 rounded-sm font-label text-[10px] text-on-surface-variant">gRPC</span>
+<span class="bg-surface-container-highest px-3 py-1 rounded-sm font-label text-[10px] text-on-surface-variant">PostgreSQL</span>
+<span class="bg-surface-container-highest px-3 py-1 rounded-sm font-label text-[10px] text-on-surface-variant">Redis</span>
+<span class="bg-surface-container-highest px-3 py-1 rounded-sm font-label text-[10px] text-on-surface-variant">Kubernetes</span>
+</div>
+</div>
+</article>
+<!-- Metadata Info Block -->
+<div class="md:col-span-4 flex flex-col gap-6">
+<div class="bg-surface-container-high p-6 border-l-2 border-primary">
+<h5 class="font-label text-[10px] text-primary uppercase tracking-widest mb-4">Core Competencies</h5>
+<ul class="space-y-4">
+<li class="flex justify-between items-center border-b border-outline-variant/10 pb-2">
+<span class="text-xs text-on-surface-variant font-label uppercase">Architecture</span>
+<span class="text-xs text-on-surface font-mono">Microservices</span>
+</li>
+<li class="flex justify-between items-center border-b border-outline-variant/10 pb-2">
+<span class="text-xs text-on-surface-variant font-label uppercase">Communication</span>
+<span class="text-xs text-on-surface font-mono">Protobuf/gRPC</span>
+</li>
+<li class="flex justify-between items-center border-b border-outline-variant/10 pb-2">
+<span class="text-xs text-on-surface-variant font-label uppercase">Deployment</span>
+<span class="text-xs text-on-surface font-mono">Docker/CI-CD</span>
+</li>
+</ul>
+</div>
+<!-- Project 2: CipherBin -->
+<article class="bg-surface-container-low border border-outline-variant/10 p-6 hover:bg-surface-container-high transition-all group">
+<div class="flex justify-between items-center mb-4">
+<span class="material-symbols-outlined text-secondary" style="font-variation-settings: 'FILL' 1;">security</span>
+<div class="flex gap-2">
+<a class="text-on-surface-variant hover:text-secondary" href="#"><span class="material-symbols-outlined text-sm">open_in_new</span></a>
+</div>
+</div>
+<h3 class="font-headline text-xl font-bold text-on-surface mb-2 uppercase">CipherBin</h3>
+<p class="text-on-surface-variant text-xs leading-relaxed mb-6">
+                        End-to-end encrypted pastebin alternative with self-destructing capabilities. AES-256-GCM hardware acceleration.
+                    </p>
+<div class="flex flex-wrap gap-2">
+<span class="bg-surface-container-highest px-2 py-0.5 rounded-sm font-label text-[9px] text-on-surface-variant uppercase">Rust</span>
+<span class="bg-surface-container-highest px-2 py-0.5 rounded-sm font-label text-[9px] text-on-surface-variant uppercase">WebAssembly</span>
+</div>
+</article>
+</div>
+<!-- Project 3: Sentinel-Proxy (Wide Layout) -->
+<article class="md:col-span-12 group bg-surface-container-low border border-outline-variant/10 p-8 hover:bg-surface-container-high transition-all relative overflow-hidden">
+<div class="grid md:grid-cols-3 gap-8 items-center">
+<div class="md:col-span-1 border-r border-outline-variant/20 pr-8">
+<h3 class="font-headline text-3xl font-bold text-on-surface mb-2 uppercase tracking-tight">Sentinel-Proxy</h3>
+<div class="font-label text-[10px] text-secondary-dim mb-6 uppercase tracking-[0.2em]">Network Interceptor v1.0</div>
+<div class="flex gap-4">
+<button class="bg-primary text-on-primary font-label text-[10px] uppercase px-6 py-2 tracking-widest hover:brightness-110 transition-all shadow-[0_0_12px_rgba(185,255,232,0.3)]">
+                                View Source
+                            </button>
+<button class="border border-outline-variant text-on-surface-variant font-label text-[10px] uppercase px-6 py-2 tracking-widest hover:bg-surface-variant transition-all">
+                                Documentation
+                            </button>
+</div>
+</div>
+<div class="md:col-span-2">
+<p class="text-on-surface-variant text-sm leading-relaxed mb-6">
+                            A zero-trust reverse proxy implementation featuring dynamic traffic routing and JWT authentication. Designed for internal infrastructure protection with automated SSL termination via Let's Encrypt.
+                        </p>
+<div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+<div class="bg-surface-container-highest p-3 flex flex-col gap-1">
+<span class="text-[9px] font-label text-on-surface-variant uppercase">Framework</span>
+<span class="text-xs font-mono text-on-surface">Echo/Golang</span>
+</div>
+<div class="bg-surface-container-highest p-3 flex flex-col gap-1">
+<span class="text-[9px] font-label text-on-surface-variant uppercase">Security</span>
+<span class="text-xs font-mono text-on-surface">OpenID Connect</span>
+</div>
+<div class="bg-surface-container-highest p-3 flex flex-col gap-1">
+<span class="text-[9px] font-label text-on-surface-variant uppercase">Metrics</span>
+<span class="text-xs font-mono text-on-surface">Prometheus</span>
+</div>
+<div class="bg-surface-container-highest p-3 flex flex-col gap-1">
+<span class="text-[9px] font-label text-on-surface-variant uppercase">Cache</span>
+<span class="text-xs font-mono text-on-surface">Etcd Cluster</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Decorative background code snippet -->
+<div class="absolute -bottom-4 -right-4 opacity-[0.03] font-mono text-[10px] pointer-events-none select-none text-on-surface rotate-3 hidden md:block">
+                    func main() {<br/>
+                      s := sentinel.NewProxy()<br/>
+                      s.Use(auth.JWTMiddleware)<br/>
+                      s.Listen(":443")<br/>
+                    }
+                </div>
+</article>
+</section>
+<!-- Stats Counter Section -->
+<section class="max-w-7xl mx-auto mt-24 grid grid-cols-2 md:grid-cols-4 gap-6 border-t border-outline-variant/15 pt-12">
+<div class="text-center md:text-left">
+<div class="font-headline text-3xl font-bold text-primary">24K+</div>
+<div class="font-label text-[10px] text-on-surface-variant uppercase tracking-widest">Total Downloads</div>
+</div>
+<div class="text-center md:text-left">
+<div class="font-headline text-3xl font-bold text-secondary">850</div>
+<div class="font-label text-[10px] text-on-surface-variant uppercase tracking-widest">GitHub Stars</div>
+</div>
+<div class="text-center md:text-left">
+<div class="font-headline text-3xl font-bold text-tertiary">14</div>
+<div class="font-label text-[10px] text-on-surface-variant uppercase tracking-widest">Open Source Contribs</div>
+</div>
+<div class="text-center md:text-left">
+<div class="font-headline text-3xl font-bold text-on-surface">0</div>
+<div class="font-label text-[10px] text-on-surface-variant uppercase tracking-widest">Critical Vulnerabilities</div>
+</div>
+</section>
+</main>
+<!-- Footer (Shared Component) -->
+<footer class="w-full border-t border-[#474849]/15 bg-[#0d0e0f] transition-all duration-300">
+<div class="flex flex-col md:flex-row justify-between items-center px-12 py-8 gap-6 max-w-screen-2xl mx-auto">
+<div class="text-[#45fce6] font-bold font-mono text-[10px] uppercase tracking-widest opacity-80 hover:opacity-100 transition-opacity">
+                © 2024 TERMINAL_AUTHORITY // ALL RIGHTS RESERVED
+            </div>
+<div class="flex gap-8 font-mono text-[10px] uppercase tracking-widest text-[#ababac]">
+<a class="hover:text-[#b9ffe8] underline decoration-[#b9ffe8]/30 transition-all duration-200" href="#">GITHUB</a>
+<a class="hover:text-[#b9ffe8] underline decoration-[#b9ffe8]/30 transition-all duration-200" href="#">LINKEDIN</a>
+<a class="hover:text-[#b9ffe8] underline decoration-[#b9ffe8]/30 transition-all duration-200" href="#">TWITTER</a>
+</div>
+<div class="flex items-center gap-2 text-[10px] font-mono text-primary/40">
+<span class="w-2 h-2 rounded-full bg-primary animate-pulse"></span>
+                SYSTEMS_ONLINE
+            </div>
+</div>
+</footer>
+<!-- Mobile Bottom Navigation Bar (Hidden on Desktop) -->
+<nav class="md:hidden fixed bottom-0 left-0 w-full bg-[#0d0e0f]/90 backdrop-blur-xl border-t border-[#474849]/15 flex justify-around items-center h-16 z-50">
+<a class="flex flex-col items-center gap-1 text-[#ababac]" href="#">
+<span class="material-symbols-outlined text-xl">home</span>
+<span class="font-label text-[8px] uppercase">HOME</span>
+</a>
+<a class="flex flex-col items-center gap-1 text-[#b9ffe8]" href="#">
+<span class="material-symbols-outlined text-xl">data_object</span>
+<span class="font-label text-[8px] uppercase">APPS</span>
+</a>
+<a class="flex flex-col items-center gap-1 text-[#ababac]" href="#">
+<span class="material-symbols-outlined text-xl">terminal</span>
+<span class="font-label text-[8px] uppercase">SHELL</span>
+</a>
+</nav>
+</body></html>

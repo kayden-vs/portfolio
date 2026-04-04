@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TERMINAL_AUTHORITY // Rohit Kumar Roy</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Space+Grotesk:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script>
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            background: "#0d0e0f",
+            surface: "#0d0e0f",
+            "surface-container": "#191a1b",
+            "surface-container-low": "#121315",
+            "surface-container-high": "#1e2021",
+            "surface-container-highest": "#252627",
+            primary: "#b9ffe8",
+            secondary: "#45fce6",
+            tertiary: "#67d7ff",
+            outline: "#757576",
+            "outline-variant": "#474849",
+            "on-surface": "#ffffff",
+            "on-surface-variant": "#ababac",
+            "on-primary": "#006653",
+            error: "#ff716c"
+          },
+          borderRadius: {
+            DEFAULT: "0.125rem",
+            lg: "0.25rem",
+            xl: "0.5rem",
+            full: "0.75rem"
+          },
+          fontFamily: {
+            headline: ["Space Grotesk", "sans-serif"],
+            body: ["Inter", "sans-serif"],
+            mono: ["Space Mono", "monospace"]
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    .material-symbols-outlined {
+      font-variation-settings: "FILL" 0, "wght" 400, "GRAD" 0, "opsz" 24;
+    }
+
+    .grid-overlay {
+      background-image:
+        linear-gradient(rgba(71, 72, 73, 0.07) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(71, 72, 73, 0.07) 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+
+    .terminal-glow {
+      text-shadow: 0 0 16px rgba(185, 255, 232, 0.35);
+    }
+
+    .ambient-orb {
+      filter: blur(100px);
+      opacity: 0.17;
+      pointer-events: none;
+    }
+
+    .terminal-shell {
+      background:
+        linear-gradient(0deg, rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.2) 50%),
+        linear-gradient(90deg, rgba(255, 0, 0, 0.04), rgba(0, 255, 0, 0.015), rgba(0, 0, 255, 0.04));
+      background-size: 100% 3px, 4px 100%;
+    }
+
+    .terminal-output pre {
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .caret {
+      width: 10px;
+      height: 18px;
+      background: #b9ffe8;
+      animation: blink 1s steps(1) infinite;
+    }
+
+    @keyframes blink {
+      50% { opacity: 0; }
+    }
+  </style>
+</head>
+<body class="bg-background text-on-surface font-body selection:bg-primary selection:text-on-primary">
+  <div class="fixed inset-0 -z-20 grid-overlay"></div>
+  <div class="fixed -top-40 -right-40 w-[500px] h-[500px] bg-primary ambient-orb -z-20"></div>
+  <div class="fixed -bottom-40 -left-40 w-[500px] h-[500px] bg-tertiary ambient-orb -z-20"></div>
+
+  <a href="#home" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[100] bg-surface-container-high px-3 py-2 border border-outline-variant">Skip to content</a>
+
+  <header class="fixed top-0 w-full z-50 bg-[#0d0e0f]/80 backdrop-blur-xl border-b border-[#474849]/20">
+    <nav class="max-w-screen-2xl mx-auto h-16 px-4 sm:px-6 lg:px-8 flex items-center justify-between">
+      <a href="#home" class="font-headline text-lg sm:text-xl font-bold tracking-tighter text-primary uppercase">TERMINAL_AUTHORITY</a>
+      <div class="hidden md:flex items-center gap-7 font-headline text-xs uppercase tracking-[0.18em]">
+        <a href="#home" class="text-on-surface-variant hover:text-secondary transition-colors">Home</a>
+        <a href="#skills" class="text-on-surface-variant hover:text-secondary transition-colors">Skills</a>
+        <a href="#projects" class="text-on-surface-variant hover:text-secondary transition-colors">Projects</a>
+        <a href="#experience" class="text-on-surface-variant hover:text-secondary transition-colors">Experience</a>
+        <a href="#contact" class="text-on-surface-variant hover:text-secondary transition-colors">Connect</a>
+      </div>
+      <button id="open-terminal" class="p-2 rounded border border-outline-variant/30 text-primary hover:bg-surface-container-high transition-all" aria-label="Jump to terminal section">
+        <span class="material-symbols-outlined">terminal</span>
+      </button>
+    </nav>
+  </header>
+
+  <aside class="hidden lg:flex fixed left-0 top-16 bottom-0 w-20 border-r border-outline-variant/20 bg-surface-container-low/80 backdrop-blur-md z-40 flex-col items-center py-8 gap-7">
+    <a href="#home" class="flex flex-col items-center gap-1 text-on-surface-variant hover:text-secondary transition-colors">
+      <span class="material-symbols-outlined">home</span>
+      <span class="font-mono text-[10px] uppercase">ROOT</span>
+    </a>
+    <a href="#skills" class="flex flex-col items-center gap-1 text-on-surface-variant hover:text-secondary transition-colors">
+      <span class="material-symbols-outlined">account_tree</span>
+      <span class="font-mono text-[10px] uppercase">DEPS</span>
+    </a>
+    <a href="#projects" class="flex flex-col items-center gap-1 text-on-surface-variant hover:text-secondary transition-colors">
+      <span class="material-symbols-outlined">data_object</span>
+      <span class="font-mono text-[10px] uppercase">APPS</span>
+    </a>
+    <a href="#contact" class="flex flex-col items-center gap-1 text-on-surface-variant hover:text-secondary transition-colors">
+      <span class="material-symbols-outlined">send</span>
+      <span class="font-mono text-[10px] uppercase">PUSH</span>
+    </a>
+    <button id="side-terminal" class="mt-auto p-3 bg-primary text-on-primary rounded-sm shadow-[0_0_18px_rgba(185,255,232,0.3)]" aria-label="Open terminal navigator">
+      <span class="material-symbols-outlined">terminal</span>
+    </button>
+  </aside>
+
+  <main class="pt-20 lg:pl-20">
+    <section id="home" class="max-w-screen-2xl mx-auto px-4 sm:px-6 lg:px-8 py-14 md:py-20">
+      <div class="inline-flex items-center gap-2 px-3 py-1 bg-surface-container-high border border-outline-variant/25 rounded-full">
+        <span class="w-2 h-2 rounded-full bg-primary animate-pulse"></span>
+        <span class="font-mono text-[10px] uppercase tracking-[0.25em] text-secondary">BACKEND_SYSTEMS_ENGINEER // ACTIVE</span>
+      </div>
+      <div class="mt-8 grid lg:grid-cols-12 gap-10 items-center">
+        <div class="lg:col-span-7 space-y-6">
+          <h1 class="font-headline text-4xl sm:text-5xl lg:text-7xl font-bold tracking-tighter leading-[0.92]">
+            ROHIT_KUMAR_ROY
+            <span class="block text-primary terminal-glow">&gt; BUILDING_RELIABLE_BACKENDS</span>
+          </h1>
+          <p class="max-w-2xl text-on-surface-variant text-base sm:text-lg leading-relaxed">
+            Backend-focused engineer with strong interest in distributed systems, realtime data pipelines, and resilient service architecture.
+            I design practical systems using Go, gRPC, Redis, and PostgreSQL with careful attention to correctness and developer experience.
+          </p>
+          <div class="flex flex-wrap gap-4">
+            <a href="#projects" class="px-6 py-3 bg-primary text-on-primary font-headline font-bold uppercase tracking-[0.14em] shadow-[0_0_20px_rgba(185,255,232,0.3)] hover:brightness-110 transition-all">Explore Projects</a>
+            <a href="#skills" class="px-6 py-3 border border-outline-variant/30 bg-surface-container-high text-secondary font-headline font-semibold uppercase tracking-[0.14em] hover:bg-surface-container-highest transition-all">View Stack</a>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-6">
+            <div class="p-4 bg-surface-container-low border border-outline-variant/20">
+              <div class="font-mono text-[10px] uppercase text-on-surface-variant mb-1">Projects Built</div>
+              <div class="font-headline text-3xl font-bold tracking-tighter text-on-surface">3</div>
+            </div>
+            <div class="p-4 bg-surface-container-low border border-outline-variant/20">
+              <div class="font-mono text-[10px] uppercase text-on-surface-variant mb-1">LeetCode Solved</div>
+              <div class="font-headline text-3xl font-bold tracking-tighter text-secondary">170+</div>
+            </div>
+            <div class="p-4 bg-surface-container-low border border-outline-variant/20">
+              <div class="font-mono text-[10px] uppercase text-on-surface-variant mb-1">Degree Track</div>
+              <div class="font-headline text-2xl font-bold tracking-tighter text-primary">B.Tech CSE (IoT)</div>
+            </div>
+          </div>
+        </div>
+        <div class="lg:col-span-5">
+          <div class="relative max-w-md mx-auto">
+            <div class="absolute inset-0 border border-primary/25 rotate-3"></div>
+            <div class="absolute inset-0 border border-tertiary/20 -rotate-3"></div>
+            <div class="relative m-4 bg-surface-container-highest overflow-hidden border border-outline-variant/30">
+              <img src="https://lh3.googleusercontent.com/aida-public/AB6AXuDWJh4FibWvl7EToAl6yQDhL8Crof3eRXTrCRo44vQqB0zXyIAJrBhV9tZbOrPSPUOBWDYpl8UudnYT8S0Y0PBCtq3bdFJHov8FOcYHb7ah5rR1uoAEI4J53_fz0peCV4R5jH3d2-zCChjZunclyik1srrYHvsQz1IW-bgR3zFjq527K_eKNcTg2rN1DZnvX10sKEKpU12WvKiuYLpoMpK9Zq3STFHEp3eiVaGTFjV8b5IJEVq2J2NV0s2qN58Y1npF1E1uufBjaRo" alt="Rohit Kumar Roy portrait placeholder" class="w-full h-full object-cover grayscale hover:grayscale-0 transition-all duration-700" />
+              <div class="absolute left-4 top-4 bg-background/80 border border-primary/30 px-3 py-2">
+                <p class="font-mono text-[10px] uppercase tracking-wider text-primary">ID: RKROY_SYS</p>
+              </div>
+              <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-background to-transparent p-4">
+                <p class="font-mono text-[10px] uppercase tracking-wider text-on-surface-variant">Core: Go | gRPC | PostgreSQL | Redis</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="skills" class="max-w-screen-2xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+      <div class="flex items-center gap-3 mb-6">
+        <span class="w-12 h-px bg-primary"></span>
+        <span class="font-mono text-xs uppercase tracking-[0.28em] text-primary">SYSTEM.CAPABILITIES</span>
+      </div>
+      <h2 class="font-headline text-4xl sm:text-5xl font-bold tracking-tighter uppercase">Skills Matrix</h2>
+      <p class="mt-4 max-w-3xl text-on-surface-variant leading-relaxed">A practical snapshot of my backend and systems toolkit based on shipped work and current study focus.</p>
+
+      <div class="mt-10 grid grid-cols-1 md:grid-cols-12 gap-6">
+        <article class="md:col-span-6 bg-surface-container-low border border-outline-variant/20 p-6">
+          <h3 class="font-headline text-2xl font-bold uppercase mb-5 text-secondary">Languages</h3>
+          <ul class="space-y-4 text-sm">
+            <li class="flex justify-between border-b border-outline-variant/15 pb-2"><span>Go</span><span class="text-primary font-mono">Primary</span></li>
+            <li class="flex justify-between border-b border-outline-variant/15 pb-2"><span>Python</span><span class="text-primary font-mono">Production + Scripting</span></li>
+          </ul>
+        </article>
+
+        <article class="md:col-span-6 bg-surface-container-low border border-outline-variant/20 p-6">
+          <h3 class="font-headline text-2xl font-bold uppercase mb-5 text-secondary">Backend & Systems</h3>
+          <ul class="space-y-3 text-sm text-on-surface-variant">
+            <li>gRPC, Protobuf, REST API design</li>
+            <li>Microservices and concurrency patterns</li>
+            <li>System design for reliability and performance</li>
+          </ul>
+        </article>
+
+        <article class="md:col-span-4 bg-surface-container-low border border-outline-variant/20 p-6">
+          <h3 class="font-headline text-xl font-bold uppercase mb-4 text-tertiary">Data</h3>
+          <p class="text-sm text-on-surface-variant">PostgreSQL, Redis, MySQL with focus on secure query patterns and runtime efficiency.</p>
+        </article>
+
+        <article class="md:col-span-4 bg-surface-container-low border border-outline-variant/20 p-6">
+          <h3 class="font-headline text-xl font-bold uppercase mb-4 text-tertiary">DevOps</h3>
+          <p class="text-sm text-on-surface-variant">Docker, CI/CD with GitHub Actions, Linux-first workflows.</p>
+        </article>
+
+        <article class="md:col-span-4 bg-surface-container-low border border-outline-variant/20 p-6">
+          <h3 class="font-headline text-xl font-bold uppercase mb-4 text-tertiary">Quality</h3>
+          <p class="text-sm text-on-surface-variant">Prometheus, unit and integration testing, and benchmarking discipline.</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="projects" class="max-w-screen-2xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+      <div class="flex items-center justify-between gap-4 mb-8">
+        <div>
+          <p class="font-mono text-xs uppercase tracking-[0.25em] text-primary mb-2">DEPLOYED.APPLICATIONS</p>
+          <h2 class="font-headline text-4xl sm:text-5xl font-bold tracking-tighter uppercase">Project Log</h2>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-6">
+        <article class="md:col-span-8 bg-surface-container-low border border-outline-variant/20 overflow-hidden">
+          <div class="p-8">
+            <div class="flex flex-wrap items-center gap-2 mb-4">
+              <span class="font-mono text-[10px] uppercase px-2 py-1 bg-primary/15 text-primary border border-primary/30">Featured</span>
+              <span class="font-mono text-[10px] uppercase px-2 py-1 bg-surface-container-highest text-on-surface-variant">Jan 2026 - Mar 2026</span>
+            </div>
+            <h3 class="font-headline text-3xl font-bold uppercase mb-3">Zaraba</h3>
+            <p class="text-sm text-on-surface-variant leading-relaxed max-w-3xl">Crypto exchange application with realtime trading, order matching, and wallet systems. Designed with a gRPC-first architecture separating API, trading logic, and market services. Implemented fixed-point arithmetic for precise financial calculations.</p>
+            <div class="mt-5 flex flex-wrap gap-2 text-[10px] font-mono uppercase">
+              <span class="px-2 py-1 bg-surface-container-highest">Go</span>
+              <span class="px-2 py-1 bg-surface-container-highest">gRPC</span>
+              <span class="px-2 py-1 bg-surface-container-highest">Protobuf</span>
+              <span class="px-2 py-1 bg-surface-container-highest">Templ</span>
+            </div>
+            <div class="mt-6 flex gap-4">
+              <a href="https://github.com/kayden-vs/zaraba" target="_blank" rel="noopener noreferrer" class="text-secondary hover:text-primary text-sm inline-flex items-center gap-1">Repository <span class="material-symbols-outlined text-base">open_in_new</span></a>
+              <a href="https://zaraba.onrender.com" target="_blank" rel="noopener noreferrer" class="text-secondary hover:text-primary text-sm inline-flex items-center gap-1">Live <span class="material-symbols-outlined text-base">open_in_new</span></a>
+            </div>
+          </div>
+        </article>
+
+        <div class="md:col-span-4 grid gap-6">
+          <article class="bg-surface-container-low border border-outline-variant/20 p-6">
+            <h3 class="font-headline text-2xl font-bold uppercase mb-2">CipherBin</h3>
+            <p class="font-mono text-[10px] uppercase text-on-surface-variant mb-3">Sept 2025</p>
+            <p class="text-sm text-on-surface-variant leading-relaxed">Ephemeral code-sharing service where snippets auto-expire after a set time. Built with secure session-based authentication, input sanitization, and prepared database statements.</p>
+            <p class="mt-3 font-mono text-[10px] uppercase text-primary">Go | PostgreSQL | Templ | Chi</p>
+            <div class="mt-4 flex gap-3">
+              <a href="https://github.com/kayden-vs/CipherBin" target="_blank" rel="noopener noreferrer" class="text-secondary hover:text-primary text-xs">Repo</a>
+              <a href="https://cipherbin.onrender.com" target="_blank" rel="noopener noreferrer" class="text-secondary hover:text-primary text-xs">Live</a>
+            </div>
+          </article>
+
+          <article class="bg-surface-container-low border border-outline-variant/20 p-6">
+            <h3 class="font-headline text-2xl font-bold uppercase mb-2">Sentinel-Proxy</h3>
+            <p class="font-mono text-[10px] uppercase text-on-surface-variant mb-3">Mar 2026</p>
+            <p class="text-sm text-on-surface-variant leading-relaxed">Reverse proxy that monitors outgoing traffic to detect suspicious data transfer in realtime. Uses streaming inspection and adaptive threshold-based anomaly detection.</p>
+            <p class="mt-3 font-mono text-[10px] uppercase text-primary">Go | gRPC Streaming | Redis</p>
+            <div class="mt-4 flex gap-3">
+              <a href="https://github.com/kayden-vs/sentinel-proxy" target="_blank" rel="noopener noreferrer" class="text-secondary hover:text-primary text-xs">Repo</a>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="experience" class="max-w-screen-2xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+      <div class="grid md:grid-cols-2 gap-8">
+        <article class="bg-surface-container-low border border-outline-variant/20 p-8">
+          <div class="flex items-center gap-2 mb-4">
+            <span class="material-symbols-outlined text-secondary">school</span>
+            <h2 class="font-headline text-3xl font-bold uppercase">Education</h2>
+          </div>
+          <p class="font-mono text-[10px] uppercase tracking-[0.22em] text-primary mb-3">Aug 2023 - May 2027</p>
+          <h3 class="font-headline text-2xl font-bold">Techno Main Salt Lake, Kolkata</h3>
+          <p class="text-sm text-secondary mt-2">Bachelor of Technology in Computer Science and Engineering (IoT)</p>
+          <p class="text-sm text-on-surface-variant mt-4 leading-relaxed">Academic track focused on system-oriented software engineering, backend development, and IoT-aware computing fundamentals.</p>
+        </article>
+
+        <article class="bg-surface-container-low border border-outline-variant/20 p-8">
+          <div class="flex items-center gap-2 mb-4">
+            <span class="material-symbols-outlined text-secondary">military_tech</span>
+            <h2 class="font-headline text-3xl font-bold uppercase">Achievements</h2>
+          </div>
+          <ul class="space-y-4 text-sm text-on-surface-variant leading-relaxed">
+            <li class="border-l-2 border-primary/40 pl-4">
+              <p class="text-on-surface font-medium">Finalist - DoubleSlash 4.0 (Jadavpur University)</p>
+              <p>Cybersecurity track finalist with Sentinel-Proxy, a realtime traffic monitoring project.</p>
+            </li>
+            <li class="border-l-2 border-primary/40 pl-4">
+              <p class="text-on-surface font-medium">Competitive Programming</p>
+              <p>170+ LeetCode problems solved with a 60-day consistent solving streak.</p>
+            </li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <section id="terminal" class="max-w-screen-2xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+      <div class="mb-6">
+        <p class="font-mono text-xs uppercase tracking-[0.25em] text-primary mb-2">INTERACTIVE.SHELL</p>
+        <h2 class="font-headline text-4xl sm:text-5xl font-bold tracking-tighter uppercase">Portfolio Terminal</h2>
+        <p class="mt-3 text-on-surface-variant">Use commands to inspect everything in this portfolio. Start with <span class="font-mono text-primary">help</span>.</p>
+      </div>
+
+      <div class="border border-outline-variant/25 bg-[#0d0e0f] shadow-2xl terminal-shell">
+        <div class="bg-surface-container-high px-4 py-2 border-b border-outline-variant/20 flex items-center justify-between">
+          <div class="flex gap-2">
+            <span class="w-3 h-3 rounded-full bg-error/40 border border-error/20"></span>
+            <span class="w-3 h-3 rounded-full bg-secondary/40 border border-secondary/20"></span>
+            <span class="w-3 h-3 rounded-full bg-primary/40 border border-primary/20"></span>
+          </div>
+          <span class="font-mono text-xs text-on-surface-variant uppercase">root@portfolio:~</span>
+          <button id="clear-terminal-btn" class="text-on-surface-variant hover:text-primary" aria-label="Clear terminal output">
+            <span class="material-symbols-outlined">delete_sweep</span>
+          </button>
+        </div>
+
+        <div id="terminal-output" class="terminal-output min-h-[340px] max-h-[460px] overflow-y-auto p-4 md:p-6 font-mono text-sm leading-relaxed"></div>
+
+        <form id="terminal-form" class="border-t border-outline-variant/20 p-4 md:p-5 flex items-center gap-3">
+          <label for="terminal-input" class="sr-only">Terminal command input</label>
+          <span class="text-secondary font-mono">root@portfolio:~$</span>
+          <input id="terminal-input" type="text" autocomplete="off" spellcheck="false" class="flex-1 bg-transparent border-none focus:ring-0 p-0 text-on-surface font-mono" placeholder="Type command (help)" />
+          <div class="caret" aria-hidden="true"></div>
+        </form>
+      </div>
+    </section>
+
+    <section id="contact" class="max-w-screen-2xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+      <div class="bg-surface-container-low border border-outline-variant/20 p-8 md:p-10">
+        <div class="grid md:grid-cols-2 gap-8 items-start">
+          <div>
+            <p class="font-mono text-xs uppercase tracking-[0.25em] text-primary mb-2">ESTABLISH.CONNECTION</p>
+            <h2 class="font-headline text-4xl font-bold uppercase tracking-tight">Contact</h2>
+            <p class="mt-4 text-on-surface-variant max-w-xl">Available for collaboration on backend infrastructure, distributed systems, and systems-focused product engineering.</p>
+            <div class="mt-6 space-y-3 text-sm">
+              <a href="mailto:connect.rohitroy@gmail.com" class="flex items-center gap-2 text-secondary hover:text-primary">
+                <span class="material-symbols-outlined text-base">alternate_email</span>
+                connect.rohitroy@gmail.com
+              </a>
+              <a href="https://github.com/kayden-vs" target="_blank" rel="noopener noreferrer" class="flex items-center gap-2 text-secondary hover:text-primary">
+                <span class="material-symbols-outlined text-base">code</span>
+                github.com/kayden-vs
+              </a>
+              <a href="https://linkedin.com/in/rohit-roy-vs" target="_blank" rel="noopener noreferrer" class="flex items-center gap-2 text-secondary hover:text-primary">
+                <span class="material-symbols-outlined text-base">share</span>
+                linkedin.com/in/rohit-roy-vs
+              </a>
+            </div>
+          </div>
+
+          <div class="space-y-4">
+            <a href="resume.pdf" class="block w-full bg-primary text-on-primary font-headline font-bold uppercase tracking-[0.16em] px-6 py-4 text-center shadow-[0_0_20px_rgba(185,255,232,0.25)] hover:brightness-110 transition-all">Download Resume PDF</a>
+            <div class="p-4 border border-outline-variant/25 bg-surface-container-high">
+              <p class="font-mono text-[10px] uppercase tracking-[0.18em] text-on-surface-variant">Note</p>
+              <p class="mt-2 text-sm text-on-surface-variant">Contact form backend is intentionally not wired in this static build. Use email or social links for now.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="border-t border-outline-variant/20 bg-surface py-6 mt-10">
+    <div class="max-w-screen-2xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row gap-4 items-center justify-between">
+      <p class="font-mono text-[10px] uppercase tracking-[0.2em] text-secondary">TERMINAL_AUTHORITY // ROHIT KUMAR ROY</p>
+      <div class="flex items-center gap-6 font-mono text-[10px] uppercase tracking-[0.18em]">
+        <a href="https://github.com/kayden-vs" target="_blank" rel="noopener noreferrer" class="text-on-surface-variant hover:text-primary">Github</a>
+        <a href="https://linkedin.com/in/rohit-roy-vs" target="_blank" rel="noopener noreferrer" class="text-on-surface-variant hover:text-primary">LinkedIn</a>
+        <a href="resume.pdf" class="text-on-surface-variant hover:text-primary">Resume</a>
+      </div>
+      <p class="font-mono text-[10px] uppercase tracking-[0.2em] text-on-surface-variant">Status: Open to Collaboration</p>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      const output = document.getElementById("terminal-output");
+      const form = document.getElementById("terminal-form");
+      const input = document.getElementById("terminal-input");
+      const openTerminal = document.getElementById("open-terminal");
+      const sideTerminal = document.getElementById("side-terminal");
+      const clearBtn = document.getElementById("clear-terminal-btn");
+
+      const history = [];
+      let historyIndex = -1;
+
+      const sections = {
+        home: "home",
+        skills: "skills",
+        projects: "projects",
+        experience: "experience",
+        terminal: "terminal",
+        contact: "contact"
+      };
+
+      const projectDetails = {
+        zaraba: {
+          title: "Zaraba",
+          text: "Crypto exchange with realtime trading, order matching, and wallet services. Built with Go, gRPC, Protobuf, and Templ.",
+          repo: "https://github.com/kayden-vs/zaraba",
+          live: "https://zaraba.onrender.com"
+        },
+        cipherbin: {
+          title: "CipherBin",
+          text: "Ephemeral code sharing service with auto-expiring snippets, secure sessions, and input sanitization.",
+          repo: "https://github.com/kayden-vs/CipherBin",
+          live: "https://cipherbin.onrender.com"
+        },
+        "sentinel-proxy": {
+          title: "Sentinel-Proxy",
+          text: "Reverse proxy for detecting suspicious outgoing data transfer using gRPC streaming and Redis-backed behavioral checks.",
+          repo: "https://github.com/kayden-vs/sentinel-proxy",
+          live: "N/A"
+        }
+      };
+
+      function scrollOutput() {
+        output.scrollTop = output.scrollHeight;
+      }
+
+      function printCommand(cmd) {
+        const row = document.createElement("div");
+        row.className = "flex gap-3 text-sm";
+        row.innerHTML = '<span class="text-secondary">root@portfolio:~$</span><span class="text-on-surface"></span>';
+        row.querySelector("span:last-child").textContent = cmd;
+        output.appendChild(row);
+      }
+
+      function printText(text, className) {
+        const block = document.createElement("pre");
+        block.className = (className || "text-on-surface-variant") + " pl-4 border-l border-primary/20 mb-3 mt-1";
+        block.textContent = text;
+        output.appendChild(block);
+      }
+
+      function printHtml(html, className) {
+        const block = document.createElement("div");
+        block.className = (className || "text-on-surface-variant") + " pl-4 border-l border-primary/20 mb-3 mt-1";
+        block.innerHTML = html;
+        output.appendChild(block);
+      }
+
+      function jumpTo(id) {
+        const el = document.getElementById(id);
+        if (el) {
+          el.scrollIntoView({ behavior: "smooth", block: "start" });
+          return true;
+        }
+        return false;
+      }
+
+      function showHelp() {
+        printText(
+          "COMMANDS\n\n" +
+          "help                     Show command list\n" +
+          "ls | tree                List available portfolio sections\n" +
+          "whoami                   Identity summary\n" +
+          "skills                   Technical skills overview\n" +
+          "projects                 List shipped projects\n" +
+          "show <project>           Detailed project output (zaraba | cipherbin | sentinel-proxy)\n" +
+          "education                Education details\n" +
+          "achievements             Highlights and milestones\n" +
+          "contact                  Email and public channels\n" +
+          "social                   Social links\n" +
+          "resume                   Resume file and download path\n" +
+          "open <target>            Open known links (github | linkedin | zaraba | cipherbin | sentinel)\n" +
+          "goto <section>           Scroll to section (home/skills/projects/experience/terminal/contact)\n" +
+          "history                  Show command history\n" +
+          "clear                    Clear terminal output"
+        );
+      }
+
+      function runCommand(raw) {
+        const inputRaw = raw.trim();
+        if (!inputRaw) return;
+
+        printCommand(inputRaw);
+
+        const normalized = inputRaw.toLowerCase();
+        const parts = normalized.split(/\s+/);
+        const cmd = parts[0];
+        const args = parts.slice(1);
+
+        const alias = {
+          h: "help",
+          dir: "ls",
+          cls: "clear",
+          proj: "projects",
+          cat: "resume"
+        };
+
+        const command = alias[cmd] || cmd;
+
+        if (command === "clear") {
+          output.innerHTML = "";
+          printText("Terminal cleared. Type help to reload command list.", "text-primary");
+          scrollOutput();
+          return;
+        }
+
+        if (command === "help") {
+          showHelp();
+        } else if (command === "ls" || command === "tree") {
+          printText(
+            "/portfolio\n" +
+            "|- home\n" +
+            "|- skills\n" +
+            "|- projects\n" +
+            "|- experience\n" +
+            "|- terminal\n" +
+            "|- contact\n" +
+            "|- resume.pdf"
+          );
+        } else if (command === "whoami") {
+          printText(
+            "NAME: Rohit Kumar Roy\n" +
+            "ROLE: Backend Systems Engineer\n" +
+            "FOCUS: Distributed systems, realtime services, reliable backend architecture\n" +
+            "PRIMARY STACK: Go, gRPC, PostgreSQL, Redis, Docker"
+          );
+        } else if (command === "skills") {
+          printText(
+            "LANGUAGES: Go, Python\n" +
+            "BACKEND: gRPC, Protobuf, REST APIs, Microservices, Concurrency\n" +
+            "DATABASES: PostgreSQL, Redis, MySQL\n" +
+            "DEVOPS: Docker, CI/CD (GitHub Actions), Linux\n" +
+            "QUALITY: Prometheus, Unit & Integration Testing, Benchmarking"
+          );
+        } else if (command === "projects") {
+          printText(
+            "1) Zaraba (Jan 2026 - Mar 2026)\n" +
+            "   Go, gRPC, Protobuf, Templ\n" +
+            "2) CipherBin (Sept 2025)\n" +
+            "   Go, PostgreSQL, Templ, Chi\n" +
+            "3) Sentinel-Proxy (Mar 2026)\n" +
+            "   Go, gRPC streaming, Redis\n\n" +
+            "Tip: run show zaraba | show cipherbin | show sentinel-proxy"
+          );
+        } else if (command === "show") {
+          const key = args[0];
+          const details = projectDetails[key];
+          if (!details) {
+            printText("Unknown project. Use: show zaraba | show cipherbin | show sentinel-proxy", "text-error");
+          } else {
+            printText(
+              "PROJECT: " + details.title + "\n" +
+              details.text + "\n" +
+              "REPO: " + details.repo + "\n" +
+              "LIVE: " + details.live
+            );
+          }
+        } else if (command === "education") {
+          printText(
+            "Techno Main Salt Lake, Kolkata\n" +
+            "B.Tech in Computer Science and Engineering (IoT)\n" +
+            "Duration: Aug 2023 - May 2027"
+          );
+        } else if (command === "achievements") {
+          printText(
+            "- Finalist, DoubleSlash 4.0 (Jadavpur University), Cybersecurity Track\n" +
+            "- 170+ LeetCode problems solved\n" +
+            "- 60-day consistent problem solving streak"
+          );
+        } else if (command === "contact") {
+          printText(
+            "EMAIL: connect.rohitroy@gmail.com\n" +
+            "GITHUB: https://github.com/kayden-vs\n" +
+            "LINKEDIN: https://linkedin.com/in/rohit-roy-vs"
+          );
+        } else if (command === "social") {
+          printHtml(
+            '<a class="text-secondary hover:text-primary" href="https://github.com/kayden-vs" target="_blank" rel="noopener noreferrer">GitHub</a>\n' +
+            '<br /><a class="text-secondary hover:text-primary" href="https://linkedin.com/in/rohit-roy-vs" target="_blank" rel="noopener noreferrer">LinkedIn</a>'
+          );
+        } else if (command === "resume") {
+          printHtml(
+            'Resume source: resume.pdf<br /><a class="text-secondary hover:text-primary" href="resume.pdf" target="_blank" rel="noopener noreferrer">Download resume.pdf</a>'
+          );
+        } else if (command === "open") {
+          const target = args[0];
+          const map = {
+            github: "https://github.com/kayden-vs",
+            linkedin: "https://linkedin.com/in/rohit-roy-vs",
+            zaraba: "https://zaraba.onrender.com",
+            cipherbin: "https://cipherbin.onrender.com",
+            sentinel: "https://github.com/kayden-vs/sentinel-proxy"
+          };
+          const url = map[target];
+          if (!url) {
+            printText("Unknown target. Use: open github | open linkedin | open zaraba | open cipherbin | open sentinel", "text-error");
+          } else {
+            window.open(url, "_blank", "noopener,noreferrer");
+            printText("Opened: " + url, "text-primary");
+          }
+        } else if (command === "goto") {
+          const section = args[0];
+          const id = sections[section];
+          if (!id) {
+            printText("Unknown section. Use: goto home|skills|projects|experience|terminal|contact", "text-error");
+          } else {
+            jumpTo(id);
+            printText("Jumped to section: " + section, "text-primary");
+          }
+        } else if (command === "history") {
+          if (!history.length) {
+            printText("No command history yet.");
+          } else {
+            printText(history.map((item, index) => (index + 1) + ": " + item).join("\n"));
+          }
+        } else {
+          printText("Command not found: " + inputRaw + "\nType help for available commands.", "text-error");
+        }
+
+        scrollOutput();
+      }
+
+      function boot() {
+        printText("SYSTEM_AUTH: SUCCESS\nTERMINAL_AUTHORITY shell initialized\nType help to inspect all commands.", "text-primary");
+        showHelp();
+        scrollOutput();
+      }
+
+      form.addEventListener("submit", function (event) {
+        event.preventDefault();
+        const value = input.value;
+        if (!value.trim()) return;
+        history.push(value.trim());
+        historyIndex = history.length;
+        runCommand(value);
+        input.value = "";
+      });
+
+      input.addEventListener("keydown", function (event) {
+        if (event.key === "ArrowUp") {
+          event.preventDefault();
+          if (historyIndex > 0) {
+            historyIndex -= 1;
+            input.value = history[historyIndex] || "";
+          }
+        } else if (event.key === "ArrowDown") {
+          event.preventDefault();
+          if (historyIndex < history.length - 1) {
+            historyIndex += 1;
+            input.value = history[historyIndex] || "";
+          } else {
+            historyIndex = history.length;
+            input.value = "";
+          }
+        }
+      });
+
+      clearBtn.addEventListener("click", function () {
+        output.innerHTML = "";
+        printText("Terminal cleared. Type help to reload command list.", "text-primary");
+        input.focus();
+      });
+
+      [openTerminal, sideTerminal].forEach(function (button) {
+        if (!button) return;
+        button.addEventListener("click", function () {
+          jumpTo("terminal");
+          setTimeout(function () {
+            input.focus();
+          }, 450);
+        });
+      });
+
+      boot();
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>TERMINAL_AUTHORITY // SKILLS_MATRIX</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&amp;family=Inter:wght@300;400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "primary-fixed": "#00f9cc",
+                        "on-error-container": "#ffa8a3",
+                        "background": "#0d0e0f",
+                        "tertiary-container": "#00cbfd",
+                        "primary-fixed-dim": "#00e9bf",
+                        "surface": "#0d0e0f",
+                        "on-secondary": "#005c53",
+                        "on-primary": "#006653",
+                        "primary": "#b9ffe8",
+                        "surface-container": "#191a1b",
+                        "on-background": "#ffffff",
+                        "error": "#ff716c",
+                        "tertiary-dim": "#00bdeb",
+                        "secondary-dim": "#2aedd8",
+                        "on-tertiary-fixed": "#002733",
+                        "on-primary-fixed": "#004436",
+                        "surface-variant": "#252627",
+                        "outline": "#757576",
+                        "on-tertiary-container": "#003e4f",
+                        "on-primary-fixed-variant": "#006451",
+                        "on-secondary-fixed-variant": "#00675d",
+                        "surface-bright": "#2b2c2e",
+                        "secondary-container": "#006a60",
+                        "primary-container": "#15ffd1",
+                        "on-secondary-container": "#dcfff8",
+                        "secondary": "#45fce6",
+                        "surface-tint": "#b9ffe8",
+                        "on-error": "#490006",
+                        "on-tertiary-fixed-variant": "#00485b",
+                        "inverse-on-surface": "#555556",
+                        "on-primary-container": "#005d4b",
+                        "on-surface": "#ffffff",
+                        "secondary-fixed-dim": "#2aedd8",
+                        "on-tertiary": "#00485c",
+                        "surface-container-lowest": "#000000",
+                        "primary-dim": "#00e9bf",
+                        "surface-container-high": "#1e2021",
+                        "tertiary-fixed": "#00cbfd",
+                        "on-secondary-fixed": "#004841",
+                        "tertiary-fixed-dim": "#00bdeb",
+                        "surface-container-low": "#121315",
+                        "inverse-surface": "#fbf9fa",
+                        "inverse-primary": "#006c57",
+                        "error-dim": "#d7383b",
+                        "surface-dim": "#0d0e0f",
+                        "surface-container-highest": "#252627",
+                        "outline-variant": "#474849",
+                        "tertiary": "#67d7ff",
+                        "secondary-fixed": "#45fce6",
+                        "error-container": "#9f0519",
+                        "on-surface-variant": "#ababac"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.125rem",
+                        "lg": "0.25rem",
+                        "xl": "0.5rem",
+                        "full": "0.75rem"
+                    },
+                    "fontFamily": {
+                        "headline": ["Space Grotesk"],
+                        "body": ["Inter"],
+                        "label": ["Space Grotesk"],
+                        "mono": ["JetBrains Mono"]
+                    }
+                },
+            },
+        }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .grid-bg {
+            background-image: linear-gradient(rgba(71, 72, 73, 0.05) 1px, transparent 1px),
+                              linear-gradient(90deg, rgba(71, 72, 73, 0.05) 1px, transparent 1px);
+            background-size: 24px 24px;
+        }
+        .scanline {
+            background: linear-gradient(to bottom, transparent 50%, rgba(185, 255, 232, 0.02) 50%);
+            background-size: 100% 4px;
+        }
+    </style>
+</head>
+<body class="bg-background text-on-background font-body selection:bg-primary/30">
+<!-- TopNavBar -->
+<nav class="fixed top-0 w-full z-50 bg-[#0d0e0f]/80 backdrop-blur-xl border-b border-[#474849]/15 shadow-[0_0_24px_rgba(185,255,232,0.06)]">
+<div class="flex justify-between items-center px-8 h-16 w-full max-w-screen-2xl mx-auto">
+<div class="text-xl font-headline font-bold tracking-tighter text-[#b9ffe8] uppercase">
+                TERMINAL_AUTHORITY
+            </div>
+<div class="hidden md:flex items-center gap-8 font-headline uppercase tracking-tighter text-sm">
+<a class="text-[#ababac] hover:text-[#45fce6] transition-colors" href="#">HOME</a>
+<a class="text-[#b9ffe8] border-b-2 border-[#b9ffe8] pb-1" href="#">SKILLS</a>
+<a class="text-[#ababac] hover:text-[#45fce6] transition-colors" href="#">PROJECTS</a>
+<a class="text-[#ababac] hover:text-[#45fce6] transition-colors" href="#">CONNECT</a>
+</div>
+<div class="flex items-center gap-4">
+<div class="hidden sm:block h-8 w-48 bg-surface-container-high border-b border-outline-variant/30 px-3 flex items-center">
+<span class="material-symbols-outlined text-xs text-on-surface-variant mr-2" data-icon="terminal">terminal</span>
+<span class="text-[10px] font-mono text-on-surface-variant/50 uppercase">search_registry...</span>
+</div>
+<span class="material-symbols-outlined text-[#b9ffe8]" data-icon="terminal">terminal</span>
+</div>
+</div>
+</nav>
+<!-- SideNavBar -->
+<aside class="fixed left-0 top-0 h-full w-20 border-r border-[#474849]/15 bg-[#121315] flex flex-col items-center py-8 z-40 hidden md:flex">
+<div class="mt-16 mb-12">
+<div class="w-10 h-10 bg-surface-container-highest flex items-center justify-center rounded-sm overflow-hidden border border-outline-variant/20">
+<img alt="Dev Avatar" class="w-full h-full object-cover grayscale" data-alt="close-up profile silhouette of a digital technician with a teal glowing interface overlaying his features" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCUHrI0Lglv_7K-3x_tuyZwESqt3nHy_mTid1LRO9aCzCryTcrFvN4ikLu9-C1YA8lnCJZjTftNLq5ZfEo6Ml8aIFRaA_0wZFOXBNgRSOx4r6QkKiigEvw-8zhMPWTjbFiuR0LQ59-m8hD9iZygda5g9PXtuQS02rIgeJ3mG3cGt2QuFVxle61_PtPnL4hNeb6U3bFWkLl0Jg9x7vFpTkuGWYD6zTicGoTSyvSJi9_VVgh879X8mhtEKJA5Rqxs5n8zAdCzbPsCi4g"/>
+</div>
+</div>
+<div class="flex flex-col gap-8 flex-1">
+<button class="flex flex-col items-center gap-1 group">
+<span class="material-symbols-outlined text-[#ababac] group-hover:text-[#45fce6] transition-all duration-300" data-icon="terminal">terminal</span>
+<span class="font-mono text-[10px] uppercase text-[#ababac]">ROOT</span>
+</button>
+<button class="flex flex-col items-center gap-1 group bg-[#252627] shadow-[inset_0_0_8px_rgba(185,255,232,0.2)] p-2 -mx-2 rounded-sm">
+<span class="material-symbols-outlined text-[#b9ffe8]" data-icon="account_tree">account_tree</span>
+<span class="font-mono text-[10px] uppercase text-[#b9ffe8]">DEPS</span>
+</button>
+<button class="flex flex-col items-center gap-1 group">
+<span class="material-symbols-outlined text-[#ababac] group-hover:text-[#45fce6] transition-all duration-300" data-icon="data_object">data_object</span>
+<span class="font-mono text-[10px] uppercase text-[#ababac]">APPS</span>
+</button>
+<button class="flex flex-col items-center gap-1 group">
+<span class="material-symbols-outlined text-[#ababac] group-hover:text-[#45fce6] transition-all duration-300" data-icon="send">send</span>
+<span class="font-mono text-[10px] uppercase text-[#ababac]">PUSH</span>
+</button>
+</div>
+<div class="mt-auto">
+<button class="w-12 h-12 bg-primary flex items-center justify-center rounded-sm shadow-[0_0_12px_rgba(185,255,232,0.3)] hover:scale-95 transition-transform duration-100">
+<span class="material-symbols-outlined text-on-primary font-bold" data-icon="bolt">bolt</span>
+</button>
+</div>
+</aside>
+<!-- Main Canvas -->
+<main class="md:ml-20 pt-24 pb-16 px-6 md:px-12 grid-bg min-h-screen">
+<div class="max-w-7xl mx-auto space-y-12">
+<!-- Header Section -->
+<header class="relative space-y-4">
+<div class="flex items-center gap-3">
+<div class="h-[1px] w-12 bg-primary"></div>
+<span class="font-mono text-xs text-primary uppercase tracking-[0.3em]">System.Capabilities.v2</span>
+</div>
+<h1 class="text-5xl md:text-7xl font-headline font-bold tracking-tighter uppercase leading-none">
+                    Skills <span class="text-transparent bg-clip-text bg-gradient-to-r from-primary to-tertiary">Matrix</span>
+</h1>
+<p class="max-w-2xl text-on-surface-variant font-body leading-relaxed">
+                    A technical overview of core competencies across backend engineering, distributed systems, and hardware-software integration. 
+                    Optimized for high-concurrency environments and low-latency critical infrastructure.
+                </p>
+<div class="absolute right-0 top-0 hidden lg:block opacity-10">
+<span class="font-mono text-[120px] font-bold leading-none select-none">SKLLS</span>
+</div>
+</header>
+<!-- Skills Grid -->
+<section class="grid grid-cols-1 md:grid-cols-12 gap-6">
+<!-- Category 01: Core Languages -->
+<div class="md:col-span-8 bg-surface-container-low p-8 relative overflow-hidden group">
+<div class="absolute inset-0 scanline pointer-events-none opacity-20"></div>
+<div class="flex justify-between items-start mb-8 relative z-10">
+<div>
+<span class="font-mono text-[10px] text-tertiary uppercase">cat_01 //</span>
+<h2 class="text-2xl font-headline font-bold uppercase tracking-tight">Languages &amp; Logic</h2>
+</div>
+<span class="material-symbols-outlined text-tertiary/30" data-icon="code">code</span>
+</div>
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-8 relative z-10">
+<!-- Go -->
+<div class="space-y-3">
+<div class="flex justify-between font-mono text-xs">
+<span class="text-on-surface">GO (GOLANG)</span>
+<span class="text-primary">94%</span>
+</div>
+<div class="h-1 bg-surface-container-highest overflow-hidden">
+<div class="h-full bg-primary w-[94%] shadow-[0_0_8px_rgba(185,255,232,0.6)]"></div>
+</div>
+<p class="text-[10px] text-on-surface-variant uppercase font-mono">Concurrent execution, gRPC interfaces, microservices</p>
+</div>
+<!-- Python -->
+<div class="space-y-3">
+<div class="flex justify-between font-mono text-xs">
+<span class="text-on-surface">PYTHON</span>
+<span class="text-primary">88%</span>
+</div>
+<div class="h-1 bg-surface-container-highest overflow-hidden">
+<div class="h-full bg-primary w-[88%] shadow-[0_0_8px_rgba(185,255,232,0.6)]"></div>
+</div>
+<p class="text-[10px] text-on-surface-variant uppercase font-mono">Data pipeline automation, FastAPI, ML scripts</p>
+</div>
+<!-- C/C++ -->
+<div class="space-y-3">
+<div class="flex justify-between font-mono text-xs">
+<span class="text-on-surface">C/C++ (SYSTEMS)</span>
+<span class="text-primary">82%</span>
+</div>
+<div class="h-1 bg-surface-container-highest overflow-hidden">
+<div class="h-full bg-primary w-[82%] shadow-[0_0_8px_rgba(185,255,232,0.6)]"></div>
+</div>
+<p class="text-[10px] text-on-surface-variant uppercase font-mono">Embedded systems, driver dev, memory management</p>
+</div>
+<!-- Bash -->
+<div class="space-y-3">
+<div class="flex justify-between font-mono text-xs">
+<span class="text-on-surface">SHELL / BASH</span>
+<span class="text-primary">75%</span>
+</div>
+<div class="h-1 bg-surface-container-highest overflow-hidden">
+<div class="h-full bg-primary w-[75%] shadow-[0_0_8px_rgba(185,255,232,0.6)]"></div>
+</div>
+<p class="text-[10px] text-on-surface-variant uppercase font-mono">Automated deployments, CI/CD orchestration</p>
+</div>
+</div>
+</div>
+<!-- Category 02: IoT & Hardware (Bento Emphasis) -->
+<div class="md:col-span-4 bg-primary text-on-primary p-8 flex flex-col justify-between relative overflow-hidden">
+<div class="absolute -right-8 -bottom-8 opacity-10">
+<span class="material-symbols-outlined text-[160px]" data-icon="memory">memory</span>
+</div>
+<div class="relative z-10">
+<span class="font-mono text-[10px] uppercase font-bold opacity-60">cat_02 // Hardware</span>
+<h2 class="text-3xl font-headline font-bold uppercase tracking-tighter leading-none mt-2">IoT Ecosystems</h2>
+</div>
+<div class="mt-12 space-y-4 relative z-10">
+<div class="flex flex-wrap gap-2">
+<span class="px-3 py-1 bg-on-primary/10 border border-on-primary/20 rounded-full font-mono text-[10px] uppercase">ESP32</span>
+<span class="px-3 py-1 bg-on-primary/10 border border-on-primary/20 rounded-full font-mono text-[10px] uppercase">Arduino</span>
+<span class="px-3 py-1 bg-on-primary/10 border border-on-primary/20 rounded-full font-mono text-[10px] uppercase">MQTT</span>
+<span class="px-3 py-1 bg-on-primary/10 border border-on-primary/20 rounded-full font-mono text-[10px] uppercase">LoRaWAN</span>
+<span class="px-3 py-1 bg-on-primary/10 border border-on-primary/20 rounded-full font-mono text-[10px] uppercase">Sensors</span>
+</div>
+<p class="text-xs font-medium leading-relaxed opacity-90">
+                            Designing end-to-end data acquisition paths from low-power physical sensors to cloud-based telemetry dashboards.
+                        </p>
+</div>
+</div>
+<!-- Category 03: Backend Architecture -->
+<div class="md:col-span-6 bg-surface-container-highest p-8 border border-outline-variant/10">
+<div class="flex items-center gap-3 mb-6">
+<div class="w-2 h-2 bg-secondary rounded-full animate-pulse"></div>
+<h2 class="text-xl font-headline font-bold uppercase">Backend &amp; Systems</h2>
+</div>
+<div class="space-y-6">
+<div class="flex justify-between items-center p-4 bg-surface-container-low border-l-2 border-secondary">
+<div class="flex items-center gap-4">
+<span class="material-symbols-outlined text-secondary" data-icon="hub">hub</span>
+<div>
+<h4 class="font-mono text-sm font-bold">Microservices</h4>
+<p class="text-[10px] text-on-surface-variant uppercase">Scalable distributed nodes</p>
+</div>
+</div>
+<span class="material-symbols-outlined text-on-surface-variant text-sm" data-icon="check_circle">check_circle</span>
+</div>
+<div class="flex justify-between items-center p-4 bg-surface-container-low border-l-2 border-secondary">
+<div class="flex items-center gap-4">
+<span class="material-symbols-outlined text-secondary" data-icon="dns">dns</span>
+<div>
+<h4 class="font-mono text-sm font-bold">gRPC / Protobuf</h4>
+<p class="text-[10px] text-on-surface-variant uppercase">High-perf communication</p>
+</div>
+</div>
+<span class="material-symbols-outlined text-on-surface-variant text-sm" data-icon="check_circle">check_circle</span>
+</div>
+<div class="flex justify-between items-center p-4 bg-surface-container-low border-l-2 border-secondary">
+<div class="flex items-center gap-4">
+<span class="material-symbols-outlined text-secondary" data-icon="dataset">dataset</span>
+<div>
+<h4 class="font-mono text-sm font-bold">PostgreSQL / Redis</h4>
+<p class="text-[10px] text-on-surface-variant uppercase">Relational &amp; In-memory</p>
+</div>
+</div>
+<span class="material-symbols-outlined text-on-surface-variant text-sm" data-icon="check_circle">check_circle</span>
+</div>
+</div>
+</div>
+<!-- Category 04: DevOps & Cloud -->
+<div class="md:col-span-6 grid grid-rows-2 gap-6">
+<div class="bg-surface-container-low p-6 flex items-center justify-between border border-outline-variant/10">
+<div class="space-y-1">
+<h3 class="font-headline font-bold uppercase text-tertiary">Cloud Native</h3>
+<p class="text-xs text-on-surface-variant">Docker, Kubernetes, AWS Deployment</p>
+</div>
+<div class="w-16 h-16 rounded-full border-4 border-tertiary/20 border-t-tertiary flex items-center justify-center">
+<span class="font-mono text-[10px] font-bold">UP_85%</span>
+</div>
+</div>
+<div class="bg-surface-container-low p-6 flex items-center justify-between border border-outline-variant/10">
+<div class="space-y-1">
+<h3 class="font-headline font-bold uppercase text-primary">Security &amp; Auth</h3>
+<p class="text-xs text-on-surface-variant">OAuth2, JWT, Encrypted Pipelines</p>
+</div>
+<div class="w-16 h-16 rounded-full border-4 border-primary/20 border-t-primary flex items-center justify-center">
+<span class="font-mono text-[10px] font-bold">SEC_90%</span>
+</div>
+</div>
+</div>
+<!-- Category 05: Data Vis/Analytics -->
+<div class="md:col-span-12 bg-surface-container-low p-8 relative">
+<div class="mb-6">
+<h2 class="text-xl font-headline font-bold uppercase">Technical Tooling</h2>
+</div>
+<div class="flex flex-wrap gap-3">
+<div class="bg-surface-container-highest px-4 py-3 flex items-center gap-3">
+<span class="material-symbols-outlined text-sm text-secondary" data-icon="git">gite</span>
+<span class="font-mono text-xs">GIT_VERSIONING</span>
+</div>
+<div class="bg-surface-container-highest px-4 py-3 flex items-center gap-3">
+<span class="material-symbols-outlined text-sm text-secondary" data-icon="terminal">terminal</span>
+<span class="font-mono text-xs">LINUX_KERNEL</span>
+</div>
+<div class="bg-surface-container-highest px-4 py-3 flex items-center gap-3">
+<span class="material-symbols-outlined text-sm text-secondary" data-icon="api">api</span>
+<span class="font-mono text-xs">REST_API_DESIGN</span>
+</div>
+<div class="bg-surface-container-highest px-4 py-3 flex items-center gap-3">
+<span class="material-symbols-outlined text-sm text-secondary" data-icon="analytics">analytics</span>
+<span class="font-mono text-xs">GRAFANA_TELEMETRY</span>
+</div>
+<div class="bg-surface-container-highest px-4 py-3 flex items-center gap-3">
+<span class="material-symbols-outlined text-sm text-secondary" data-icon="database">database</span>
+<span class="font-mono text-xs">MONGODB_NOSQL</span>
+</div>
+</div>
+</div>
+</section>
+<!-- Technical Background Visualizer -->
+<section class="bg-surface-container-highest/50 backdrop-blur-md p-10 border-l-4 border-primary flex flex-col md:flex-row gap-12 items-center">
+<div class="md:w-1/3 text-center md:text-left space-y-4">
+<h3 class="text-3xl font-headline font-bold uppercase leading-tight">Systems <br/>Architecture</h3>
+<p class="text-sm text-on-surface-variant font-mono uppercase tracking-widest">Bridging hardware and high-level software</p>
+</div>
+<div class="md:w-2/3 grid grid-cols-3 gap-4 w-full">
+<div class="bg-background/40 p-4 border border-outline-variant/10 text-center">
+<div class="text-2xl font-bold font-headline text-primary mb-1">50+</div>
+<div class="text-[10px] font-mono text-on-surface-variant uppercase">Microservices Deployed</div>
+</div>
+<div class="bg-background/40 p-4 border border-outline-variant/10 text-center">
+<div class="text-2xl font-bold font-headline text-tertiary mb-1">10k+</div>
+<div class="text-[10px] font-mono text-on-surface-variant uppercase">Hardware Transactions/sec</div>
+</div>
+<div class="bg-background/40 p-4 border border-outline-variant/10 text-center">
+<div class="text-2xl font-bold font-headline text-secondary mb-1">99.9</div>
+<div class="text-[10px] font-mono text-on-surface-variant uppercase">Uptime Reliability</div>
+</div>
+</div>
+</section>
+</div>
+</main>
+<!-- Footer -->
+<footer class="w-full border-t border-[#474849]/15 bg-[#0d0e0f]">
+<div class="flex flex-col md:flex-row justify-between items-center px-12 py-6 gap-4 w-full max-w-screen-2xl mx-auto">
+<div class="text-[#45fce6] font-mono text-[10px] font-bold tracking-widest uppercase">
+                © 2024 TERMINAL_AUTHORITY // ALL RIGHTS RESERVED
+            </div>
+<div class="flex gap-8 font-mono text-[10px] uppercase tracking-widest">
+<a class="text-[#ababac] hover:text-[#b9ffe8] underline decoration-[#b9ffe8]/30 transition-all opacity-80 hover:opacity-100" href="#">GITHUB</a>
+<a class="text-[#ababac] hover:text-[#b9ffe8] underline decoration-[#b9ffe8]/30 transition-all opacity-80 hover:opacity-100" href="#">LINKEDIN</a>
+<a class="text-[#ababac] hover:text-[#b9ffe8] underline decoration-[#b9ffe8]/30 transition-all opacity-80 hover:opacity-100" href="#">TWITTER</a>
+</div>
+<div class="text-[#ababac] font-mono text-[8px] uppercase">
+                SYSTEM_STATUS: <span class="text-primary">OPTIMAL</span>
+</div>
+</div>
+</footer>
+</body></html>
