@@ -889,6 +889,15 @@
           }
         },
         {
+          label: "Run Neofetch",
+          hint: "Terminal",
+          search: "neofetch arch system",
+          run: function () {
+            jumpTo("terminal");
+            runCommand("neofetch");
+          }
+        },
+        {
           label: "Open Zaraba Live",
           hint: "External",
           search: "zaraba live",
@@ -952,6 +961,73 @@
         const block = document.createElement("div");
         block.className = (className || "text-on-surface-variant") + " pl-4 border-l border-primary/20 mb-3 mt-1";
         block.innerHTML = html;
+        output.appendChild(block);
+      }
+
+      function printNeofetch() {
+        const ascii = [
+          "                   -`",
+          "                  .o+`",
+          "                 `ooo/",
+          "                `+oooo:",
+          "               `+oooooo:",
+          "               -+oooooo+:",
+          "             `/:-:++oooo+:",
+          "            `/++++/+++++++:",
+          "           `/++++++++++++++:",
+          "          `/+++ooooooooooooo/`",
+          "         ./ooosssso++osssssso+`",
+          "        .oossssso-````/ossssss+`",
+          "       -osssssso.      :ssssssso.",
+          "      :osssssss/        osssso+++.",
+          "     /ossssssss/        +ssssooo/-",
+          "   `/ossssso+/:-        -:/+osssso+-",
+          "  `+sso+:-`                 `.-/+oso:",
+          " `++:.                           `-/+/",
+          " .`                                 `/"
+        ];
+
+        const info = [
+          "rohit@terminal_authority",
+          "-------------------------------",
+          "OS: Arch Linux x86_64",
+          "Host: vercel-static-portfolio",
+          "Kernel: Linux (web runtime)",
+          "Shell: zsh-inspired web shell",
+          "Theme: Terminal Authority Dark",
+          "Mode: " + currentMode.toUpperCase(),
+          "",
+          "Name: Rohit Kumar Roy",
+          "Role: Backend Systems Engineer",
+          "Education: B.Tech CSE (IoT) 2023-2027",
+          "Stack: Go, gRPC, PostgreSQL, Redis",
+          "Projects: Zaraba, CipherBin, Sentinel-Proxy",
+          "Achievement: DoubleSlash 4.0 Finalist",
+          "CP: 170+ LeetCode (60-day streak)",
+          "",
+          "Contact: connect.rohitroy@gmail.com",
+          "Links: github.com/kayden-vs"
+        ];
+
+        const width = ascii.reduce(function (acc, line) {
+          return Math.max(acc, line.length);
+        }, 0);
+
+        const merged = [];
+        for (let i = 0; i < ascii.length; i += 1) {
+          const left = ascii[i].padEnd(width + 2, " ");
+          const right = info[i] || "";
+          merged.push(left + right);
+        }
+
+        const block = document.createElement("div");
+        block.className = "pl-4 border-l border-primary/20 mb-3 mt-1";
+
+        const pre = document.createElement("pre");
+        pre.className = "font-mono text-[12px] leading-[1.34] text-on-surface";
+        pre.textContent = merged.join("\n");
+
+        block.appendChild(pre);
         output.appendChild(block);
       }
 
@@ -1098,6 +1174,7 @@
         printText(
           "COMMANDS\n\n" +
           "help                     Show command list\n" +
+          "neofetch                 Show Arch system profile\n" +
           "ls | tree                List available portfolio sections\n" +
           "whoami                   Identity summary\n" +
           "skills                   Technical skills overview\n" +
@@ -1135,7 +1212,8 @@
           dir: "ls",
           cls: "clear",
           proj: "projects",
-          cat: "resume"
+          cat: "resume",
+          nf: "neofetch"
         };
 
         const command = alias[cmd] || cmd;
@@ -1149,6 +1227,8 @@
 
         if (command === "help") {
           showHelp();
+        } else if (command === "neofetch") {
+          printNeofetch();
         } else if (command === "ls" || command === "tree") {
           printText(
             "/portfolio\n" +
