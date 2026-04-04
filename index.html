@@ -141,6 +141,144 @@
       transform: translateY(-3px);
     }
 
+    body[data-mode="recruiter"] .mode-engineer {
+      display: none !important;
+    }
+
+    body[data-mode="engineer"] .mode-recruiter {
+      display: none !important;
+    }
+
+    .mode-btn {
+      border: 1px solid rgba(117, 117, 118, 0.35);
+      background: #121315;
+      color: #ababac;
+      padding: 0.35rem 0.6rem;
+      font-family: "Space Mono", monospace;
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      transition: all 180ms ease;
+    }
+
+    .mode-btn.active {
+      background: #b9ffe8;
+      color: #006653;
+      border-color: #b9ffe8;
+      box-shadow: 0 0 14px rgba(185, 255, 232, 0.35);
+    }
+
+    .project-card {
+      position: relative;
+      overflow: hidden;
+    }
+
+    .project-card::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: -55%;
+      height: 55%;
+      background: linear-gradient(180deg, rgba(185, 255, 232, 0), rgba(185, 255, 232, 0.16), rgba(185, 255, 232, 0));
+      transform: translateY(-120%) skewY(-6deg);
+      transition: transform 700ms cubic-bezier(0.25, 1, 0.5, 1);
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .project-card:hover::before,
+    .project-card:focus-within::before {
+      transform: translateY(290%) skewY(-6deg);
+    }
+
+    .project-thesis {
+      opacity: 0;
+      transform: translateY(8px);
+      transition: opacity 260ms ease, transform 260ms ease;
+    }
+
+    .project-card:hover .project-thesis,
+    .project-card:focus-within .project-thesis {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .system-map-canvas {
+      position: relative;
+      min-height: 430px;
+      background:
+        radial-gradient(circle at 20% 15%, rgba(69, 252, 230, 0.09), transparent 30%),
+        radial-gradient(circle at 78% 70%, rgba(103, 215, 255, 0.08), transparent 30%),
+        #121315;
+    }
+
+    .map-node {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      border: 1px solid rgba(117, 117, 118, 0.4);
+      background: rgba(25, 26, 27, 0.95);
+      color: #ababac;
+      font-family: "Space Mono", monospace;
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      padding: 0.55rem 0.75rem;
+      transition: all 220ms ease;
+      cursor: pointer;
+      z-index: 2;
+    }
+
+    .map-node.active,
+    .map-node:hover {
+      color: #b9ffe8;
+      border-color: rgba(185, 255, 232, 0.7);
+      box-shadow: 0 0 18px rgba(185, 255, 232, 0.2);
+      transform: translate(-50%, -50%) scale(1.04);
+    }
+
+    .map-edge {
+      stroke: rgba(117, 117, 118, 0.35);
+      stroke-width: 1.6;
+      transition: all 220ms ease;
+    }
+
+    .map-edge.active {
+      stroke: rgba(69, 252, 230, 0.95);
+      stroke-width: 2.6;
+      filter: drop-shadow(0 0 4px rgba(69, 252, 230, 0.5));
+    }
+
+    .palette-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 120;
+      background: rgba(0, 0, 0, 0.6);
+      backdrop-filter: blur(5px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 200ms ease;
+    }
+
+    .palette-overlay.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .palette-item.active {
+      background: rgba(69, 252, 230, 0.13);
+      border-color: rgba(69, 252, 230, 0.5);
+      color: #b9ffe8;
+    }
+
+    .credibility-fade {
+      transition: opacity 220ms ease;
+    }
+
+    .credibility-fade.is-fading {
+      opacity: 0;
+    }
+
     .caret {
       width: 10px;
       height: 18px;
@@ -183,12 +321,22 @@
         <a href="#home" data-nav="home" class="nav-link text-on-surface-variant hover:text-secondary transition-colors">Home</a>
         <a href="#skills" data-nav="skills" class="nav-link text-on-surface-variant hover:text-secondary transition-colors">Skills</a>
         <a href="#projects" data-nav="projects" class="nav-link text-on-surface-variant hover:text-secondary transition-colors">Projects</a>
+        <a href="#system-map" data-nav="system-map" class="nav-link text-on-surface-variant hover:text-secondary transition-colors">Map</a>
         <a href="#experience" data-nav="experience" class="nav-link text-on-surface-variant hover:text-secondary transition-colors">Experience</a>
         <a href="#contact" data-nav="contact" class="nav-link text-on-surface-variant hover:text-secondary transition-colors">Connect</a>
       </div>
-      <button id="open-terminal" class="p-2 rounded border border-outline-variant/30 text-primary hover:bg-surface-container-high transition-all" aria-label="Jump to terminal section">
-        <span class="material-symbols-outlined">terminal</span>
-      </button>
+      <div class="flex items-center gap-2">
+        <button id="palette-trigger" class="hidden sm:inline-flex px-2 py-1 text-[10px] font-mono uppercase tracking-[0.14em] text-on-surface-variant border border-outline-variant/30 hover:text-primary hover:border-primary/50 transition-all" aria-label="Open command palette">
+          Ctrl+K
+        </button>
+        <div class="hidden md:flex items-center gap-1 bg-surface-container-high border border-outline-variant/30 p-1">
+          <button class="mode-btn" data-mode-btn="recruiter" aria-pressed="false">Recruiter</button>
+          <button class="mode-btn" data-mode-btn="engineer" aria-pressed="false">Engineer</button>
+        </div>
+        <button id="open-terminal" class="p-2 rounded border border-outline-variant/30 text-primary hover:bg-surface-container-high transition-all" aria-label="Jump to terminal section">
+          <span class="material-symbols-outlined">terminal</span>
+        </button>
+      </div>
     </nav>
   </header>
 
@@ -204,6 +352,10 @@
     <a href="#projects" data-nav="projects" class="side-link flex flex-col items-center gap-1 text-on-surface-variant hover:text-secondary transition-colors">
       <span class="material-symbols-outlined">data_object</span>
       <span class="font-mono text-[10px] uppercase">APPS</span>
+    </a>
+    <a href="#system-map" data-nav="system-map" class="side-link flex flex-col items-center gap-1 text-on-surface-variant hover:text-secondary transition-colors">
+      <span class="material-symbols-outlined">hub</span>
+      <span class="font-mono text-[10px] uppercase">MAP</span>
     </a>
     <a href="#contact" data-nav="contact" class="side-link flex flex-col items-center gap-1 text-on-surface-variant hover:text-secondary transition-colors">
       <span class="material-symbols-outlined">send</span>
@@ -226,9 +378,13 @@
             ROHIT_KUMAR_ROY
             <span class="block text-primary terminal-glow">&gt; BUILDING_RELIABLE_BACKENDS</span>
           </h1>
-          <p class="max-w-2xl text-on-surface-variant text-base sm:text-lg leading-relaxed">
-            Backend-focused engineer with strong interest in distributed systems, realtime data pipelines, and resilient service architecture.
-            I design practical systems using Go, gRPC, Redis, and PostgreSQL with careful attention to correctness and developer experience.
+          <p class="mode-recruiter max-w-2xl text-on-surface-variant text-base sm:text-lg leading-relaxed">
+            Backend engineer focused on building reliable systems for realtime products.
+            Strong in Go-first service architecture, pragmatic engineering, and clean developer workflows.
+          </p>
+          <p class="mode-engineer max-w-2xl text-on-surface-variant text-base sm:text-lg leading-relaxed">
+            I build distributed backends with explicit service boundaries, gRPC contracts, queue-safe data paths, and storage layers tuned for predictable latency.
+            My approach prioritizes correctness under concurrency, observability, and maintainable interfaces.
           </p>
           <div class="flex flex-wrap gap-4">
             <a href="#projects" class="float-on-hover px-6 py-3 bg-primary text-on-primary font-headline font-bold uppercase tracking-[0.14em] shadow-[0_0_20px_rgba(185,255,232,0.3)] hover:brightness-110 transition-all">Explore Projects</a>
@@ -273,7 +429,8 @@
         <span class="font-mono text-xs uppercase tracking-[0.28em] text-primary">SYSTEM.CAPABILITIES</span>
       </div>
       <h2 class="font-headline text-4xl sm:text-5xl font-bold tracking-tighter uppercase">Skills Matrix</h2>
-      <p class="mt-4 max-w-3xl text-on-surface-variant leading-relaxed">A practical snapshot of my backend and systems toolkit based on shipped work and current study focus.</p>
+      <p class="mode-recruiter mt-4 max-w-3xl text-on-surface-variant leading-relaxed">A concise snapshot of tools I use to deliver production-ready backend systems.</p>
+      <p class="mode-engineer mt-4 max-w-3xl text-on-surface-variant leading-relaxed">Core stack includes Go microservices, gRPC/Protobuf contracts, PostgreSQL + Redis storage strategy, Linux-first deployment flow, and test/benchmark loops for confidence under load.</p>
 
       <div class="mt-10 grid grid-cols-1 md:grid-cols-12 gap-6">
         <article class="md:col-span-6 bg-surface-container-low border border-outline-variant/20 p-6">
@@ -319,14 +476,16 @@
       </div>
 
       <div class="grid grid-cols-1 md:grid-cols-12 gap-6">
-        <article class="float-on-hover md:col-span-8 bg-surface-container-low border border-outline-variant/20 overflow-hidden">
+        <article class="project-card float-on-hover md:col-span-8 bg-surface-container-low border border-outline-variant/20 overflow-hidden">
           <div class="p-8">
             <div class="flex flex-wrap items-center gap-2 mb-4">
               <span class="font-mono text-[10px] uppercase px-2 py-1 bg-primary/15 text-primary border border-primary/30">Featured</span>
               <span class="font-mono text-[10px] uppercase px-2 py-1 bg-surface-container-highest text-on-surface-variant">Jan 2026 - Mar 2026</span>
             </div>
             <h3 class="font-headline text-3xl font-bold uppercase mb-3">Zaraba</h3>
-            <p class="text-sm text-on-surface-variant leading-relaxed max-w-3xl">Crypto exchange application with realtime trading, order matching, and wallet systems. Designed with a gRPC-first architecture separating API, trading logic, and market services. Implemented fixed-point arithmetic for precise financial calculations.</p>
+            <p class="mode-recruiter text-sm text-on-surface-variant leading-relaxed max-w-3xl">Crypto exchange application with realtime trading, order matching, and wallet systems.</p>
+            <p class="mode-engineer text-sm text-on-surface-variant leading-relaxed max-w-3xl">Designed as a gRPC-first architecture splitting API, trading core, and market/wallet services. Added fixed-point arithmetic to avoid floating-point drift in financial execution paths.</p>
+            <p class="project-thesis mt-3 text-[11px] font-mono uppercase tracking-[0.12em] text-primary">Thesis: deterministic execution over noisy realtime input.</p>
             <div class="mt-5 flex flex-wrap gap-2 text-[10px] font-mono uppercase">
               <span class="px-2 py-1 bg-surface-container-highest">Go</span>
               <span class="px-2 py-1 bg-surface-container-highest">gRPC</span>
@@ -341,10 +500,12 @@
         </article>
 
         <div class="md:col-span-4 grid gap-6">
-          <article class="float-on-hover bg-surface-container-low border border-outline-variant/20 p-6">
+          <article class="project-card float-on-hover bg-surface-container-low border border-outline-variant/20 p-6">
             <h3 class="font-headline text-2xl font-bold uppercase mb-2">CipherBin</h3>
             <p class="font-mono text-[10px] uppercase text-on-surface-variant mb-3">Sept 2025</p>
-            <p class="text-sm text-on-surface-variant leading-relaxed">Ephemeral code-sharing service where snippets auto-expire after a set time. Built with secure session-based authentication, input sanitization, and prepared database statements.</p>
+            <p class="mode-recruiter text-sm text-on-surface-variant leading-relaxed">Ephemeral code-sharing service where snippets auto-expire after a set time.</p>
+            <p class="mode-engineer text-sm text-on-surface-variant leading-relaxed">Implemented secure session auth, input sanitization, and prepared statements with a modular PostgreSQL design using clean architecture boundaries.</p>
+            <p class="project-thesis mt-3 text-[11px] font-mono uppercase tracking-[0.12em] text-primary">Thesis: secure defaults make speed sustainable.</p>
             <p class="mt-3 font-mono text-[10px] uppercase text-primary">Go | PostgreSQL | Templ | Chi</p>
             <div class="mt-4 flex gap-3">
               <a href="https://github.com/kayden-vs/CipherBin" target="_blank" rel="noopener noreferrer" class="text-secondary hover:text-primary text-xs">Repo</a>
@@ -352,16 +513,65 @@
             </div>
           </article>
 
-          <article class="float-on-hover bg-surface-container-low border border-outline-variant/20 p-6">
+          <article class="project-card float-on-hover bg-surface-container-low border border-outline-variant/20 p-6">
             <h3 class="font-headline text-2xl font-bold uppercase mb-2">Sentinel-Proxy</h3>
             <p class="font-mono text-[10px] uppercase text-on-surface-variant mb-3">Mar 2026</p>
-            <p class="text-sm text-on-surface-variant leading-relaxed">Reverse proxy that monitors outgoing traffic to detect suspicious data transfer in realtime. Uses streaming inspection and adaptive threshold-based anomaly detection.</p>
+            <p class="mode-recruiter text-sm text-on-surface-variant leading-relaxed">Reverse proxy that monitors outgoing traffic to detect suspicious data transfer in realtime.</p>
+            <p class="mode-engineer text-sm text-on-surface-variant leading-relaxed">Uses a streaming inspection pipeline and Redis-backed behavior tracking with adaptive thresholds to reduce false positives while preserving detection sensitivity.</p>
+            <p class="project-thesis mt-3 text-[11px] font-mono uppercase tracking-[0.12em] text-primary">Thesis: observe behavior, not just packets.</p>
             <p class="mt-3 font-mono text-[10px] uppercase text-primary">Go | gRPC Streaming | Redis</p>
             <div class="mt-4 flex gap-3">
               <a href="https://github.com/kayden-vs/sentinel-proxy" target="_blank" rel="noopener noreferrer" class="text-secondary hover:text-primary text-xs">Repo</a>
             </div>
           </article>
         </div>
+      </div>
+    </section>
+
+    <section id="system-map" class="reveal max-w-screen-2xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+      <div class="flex items-center gap-3 mb-6">
+        <span class="w-12 h-px bg-primary"></span>
+        <span class="font-mono text-xs uppercase tracking-[0.28em] text-primary">ARCHITECTURE.GRAPH</span>
+      </div>
+      <h2 class="font-headline text-4xl sm:text-5xl font-bold tracking-tighter uppercase">System Map</h2>
+      <p class="mode-recruiter mt-4 max-w-3xl text-on-surface-variant leading-relaxed">Interactive graph of how projects connect to core technologies.</p>
+      <p class="mode-engineer mt-4 max-w-3xl text-on-surface-variant leading-relaxed">Click a node to inspect design intent and dependency relationships between projects, protocols, and storage layers.</p>
+
+      <div class="mt-8 grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-8 bg-surface-container-low border border-outline-variant/20 p-4">
+          <div class="system-map-canvas border border-outline-variant/20" id="system-map-canvas">
+            <svg viewBox="0 0 100 100" preserveAspectRatio="none" class="absolute inset-0 w-full h-full" aria-hidden="true">
+              <line class="map-edge" data-edge="zaraba:grpc" x1="22" y1="25" x2="52" y2="18"></line>
+              <line class="map-edge" data-edge="zaraba:protobuf" x1="22" y1="25" x2="77" y2="25"></line>
+              <line class="map-edge" data-edge="cipherbin:postgresql" x1="22" y1="72" x2="52" y2="82"></line>
+              <line class="map-edge" data-edge="sentinel-proxy:grpc" x1="77" y1="72" x2="52" y2="18"></line>
+              <line class="map-edge" data-edge="sentinel-proxy:redis" x1="77" y1="72" x2="77" y2="50"></line>
+              <line class="map-edge" data-edge="zaraba:go" x1="22" y1="25" x2="35" y2="50"></line>
+              <line class="map-edge" data-edge="cipherbin:go" x1="22" y1="72" x2="35" y2="50"></line>
+              <line class="map-edge" data-edge="sentinel-proxy:go" x1="77" y1="72" x2="35" y2="50"></line>
+            </svg>
+
+            <button class="map-node" data-node="zaraba" style="left: 22%; top: 25%;">Zaraba</button>
+            <button class="map-node" data-node="cipherbin" style="left: 22%; top: 72%;">CipherBin</button>
+            <button class="map-node" data-node="sentinel-proxy" style="left: 77%; top: 72%;">Sentinel-Proxy</button>
+            <button class="map-node" data-node="grpc" style="left: 52%; top: 18%;">gRPC</button>
+            <button class="map-node" data-node="protobuf" style="left: 77%; top: 25%;">Protobuf</button>
+            <button class="map-node" data-node="go" style="left: 35%; top: 50%;">Go</button>
+            <button class="map-node" data-node="postgresql" style="left: 52%; top: 82%;">PostgreSQL</button>
+            <button class="map-node" data-node="redis" style="left: 77%; top: 50%;">Redis</button>
+          </div>
+        </div>
+
+        <aside class="lg:col-span-4 bg-surface-container-low border border-outline-variant/20 p-6">
+          <p class="font-mono text-[10px] uppercase tracking-[0.18em] text-primary mb-2">Selected Node</p>
+          <h3 id="map-node-title" class="font-headline text-2xl font-bold uppercase">Zaraba</h3>
+          <p id="map-node-type" class="mt-2 text-xs uppercase font-mono tracking-[0.14em] text-secondary">Project</p>
+          <p id="map-node-description" class="mt-4 text-sm text-on-surface-variant leading-relaxed"></p>
+          <div class="mt-5">
+            <p class="font-mono text-[10px] uppercase tracking-[0.18em] text-on-surface-variant mb-2">Links</p>
+            <ul id="map-node-links" class="space-y-2 text-sm"></ul>
+          </div>
+        </aside>
       </div>
     </section>
 
@@ -490,9 +700,22 @@
         <a href="https://linkedin.com/in/rohit-roy-vs" target="_blank" rel="noopener noreferrer" class="text-on-surface-variant hover:text-primary">LinkedIn</a>
         <a href="resume.pdf" class="text-on-surface-variant hover:text-primary">Resume</a>
       </div>
-      <p class="font-mono text-[10px] uppercase tracking-[0.2em] text-on-surface-variant">Status: Open to Collaboration</p>
+      <p class="font-mono text-[10px] uppercase tracking-[0.2em] text-on-surface-variant">Credibility: <span id="credibility-text" class="credibility-fade">Finalist // DoubleSlash 4.0 (Cybersecurity Track)</span></p>
     </div>
   </footer>
+
+  <div id="command-palette-overlay" class="palette-overlay">
+    <div class="max-w-2xl mx-auto pt-20 px-4 sm:px-0">
+      <div class="bg-surface-container-low border border-outline-variant/25 shadow-2xl">
+        <div class="flex items-center gap-3 p-3 border-b border-outline-variant/20">
+          <span class="material-symbols-outlined text-primary">terminal</span>
+          <input id="command-palette-input" type="text" class="flex-1 bg-transparent border-none focus:ring-0 p-0 text-sm text-on-surface" placeholder="Search actions... (goto projects, switch mode, open links)" />
+          <span class="font-mono text-[10px] uppercase text-on-surface-variant border border-outline-variant/40 px-2 py-1">Esc</span>
+        </div>
+        <ul id="command-palette-list" class="max-h-[320px] overflow-y-auto p-2 space-y-1"></ul>
+      </div>
+    </div>
+  </div>
 
   <script>
     (function () {
@@ -508,18 +731,182 @@
       const navLinks = Array.from(document.querySelectorAll("[data-nav]"));
       const sectionEls = Array.from(document.querySelectorAll("section[id]"));
       const revealEls = Array.from(document.querySelectorAll(".reveal"));
+      const modeButtons = Array.from(document.querySelectorAll("[data-mode-btn]"));
+      const mapNodes = Array.from(document.querySelectorAll("[data-node]"));
+      const mapEdges = Array.from(document.querySelectorAll("[data-edge]"));
+      const mapNodeTitle = document.getElementById("map-node-title");
+      const mapNodeType = document.getElementById("map-node-type");
+      const mapNodeDescription = document.getElementById("map-node-description");
+      const mapNodeLinks = document.getElementById("map-node-links");
+      const paletteOverlay = document.getElementById("command-palette-overlay");
+      const paletteInput = document.getElementById("command-palette-input");
+      const paletteList = document.getElementById("command-palette-list");
+      const paletteTrigger = document.getElementById("palette-trigger");
+      const credibilityText = document.getElementById("credibility-text");
 
       const history = [];
       let historyIndex = -1;
+      let currentMode = "recruiter";
+      let paletteSelection = 0;
+      let filteredActions = [];
+
+      const credibilityFacts = [
+        "Finalist // DoubleSlash 4.0 (Cybersecurity Track)",
+        "170+ LeetCode solved // 60-day streak",
+        "B.Tech CSE (IoT) // Aug 2023 - May 2027",
+        "Core stack // Go + gRPC + PostgreSQL + Redis"
+      ];
+      let credibilityIndex = 0;
 
       const sections = {
         home: "home",
         skills: "skills",
         projects: "projects",
+        map: "system-map",
+        "system-map": "system-map",
         experience: "experience",
         terminal: "terminal",
         contact: "contact"
       };
+
+      const mapMeta = {
+        zaraba: {
+          title: "Zaraba",
+          type: "Project",
+          description: "Realtime crypto exchange backend with order matching, gRPC service boundaries, and precision-safe arithmetic.",
+          links: [
+            { label: "Repository", href: "https://github.com/kayden-vs/zaraba" },
+            { label: "Live", href: "https://zaraba.onrender.com" }
+          ]
+        },
+        cipherbin: {
+          title: "CipherBin",
+          type: "Project",
+          description: "Ephemeral code-sharing service designed with secure defaults: auth sessions, sanitization, and safe SQL execution.",
+          links: [
+            { label: "Repository", href: "https://github.com/kayden-vs/CipherBin" },
+            { label: "Live", href: "https://cipherbin.onrender.com" }
+          ]
+        },
+        "sentinel-proxy": {
+          title: "Sentinel-Proxy",
+          type: "Project",
+          description: "Streaming reverse-proxy monitor that detects suspicious data transfer using adaptive behavioral thresholds.",
+          links: [
+            { label: "Repository", href: "https://github.com/kayden-vs/sentinel-proxy" }
+          ]
+        },
+        grpc: {
+          title: "gRPC",
+          type: "Protocol",
+          description: "Primary inter-service transport layer for low-overhead, strongly-typed communication.",
+          links: []
+        },
+        protobuf: {
+          title: "Protobuf",
+          type: "Schema",
+          description: "Contract-first schema backbone used for version-safe interfaces and stable service evolution.",
+          links: []
+        },
+        go: {
+          title: "Go",
+          type: "Language",
+          description: "Core implementation language across projects, used for concurrency-safe systems and high runtime simplicity.",
+          links: []
+        },
+        postgresql: {
+          title: "PostgreSQL",
+          type: "Storage",
+          description: "Transactional persistence layer used in CipherBin for durable and secure application state.",
+          links: []
+        },
+        redis: {
+          title: "Redis",
+          type: "Storage",
+          description: "Fast behavior-tracking store used in Sentinel-Proxy for streaming anomaly detection.",
+          links: []
+        }
+      };
+
+      const paletteActions = [
+        {
+          label: "Go to Home",
+          hint: "Section",
+          search: "home root landing",
+          run: function () { jumpTo("home"); }
+        },
+        {
+          label: "Go to Skills",
+          hint: "Section",
+          search: "skills deps",
+          run: function () { jumpTo("skills"); }
+        },
+        {
+          label: "Go to Projects",
+          hint: "Section",
+          search: "projects apps",
+          run: function () { jumpTo("projects"); }
+        },
+        {
+          label: "Go to System Map",
+          hint: "Section",
+          search: "system map graph architecture",
+          run: function () { jumpTo("system-map"); }
+        },
+        {
+          label: "Go to Experience",
+          hint: "Section",
+          search: "experience education achievements",
+          run: function () { jumpTo("experience"); }
+        },
+        {
+          label: "Go to Contact",
+          hint: "Section",
+          search: "contact connect push",
+          run: function () { jumpTo("contact"); }
+        },
+        {
+          label: "Switch to Recruiter Mode",
+          hint: "Mode",
+          search: "recruiter concise mode",
+          run: function () { setMode("recruiter", true); }
+        },
+        {
+          label: "Switch to Engineer Mode",
+          hint: "Mode",
+          search: "engineer deep mode",
+          run: function () { setMode("engineer", true); }
+        },
+        {
+          label: "Focus Terminal",
+          hint: "Utility",
+          search: "terminal shell",
+          run: function () {
+            jumpTo("terminal");
+            setTimeout(function () {
+              input.focus();
+            }, 360);
+          }
+        },
+        {
+          label: "Open Zaraba Live",
+          hint: "External",
+          search: "zaraba live",
+          run: function () { window.open("https://zaraba.onrender.com", "_blank", "noopener,noreferrer"); }
+        },
+        {
+          label: "Open CipherBin Live",
+          hint: "External",
+          search: "cipherbin live",
+          run: function () { window.open("https://cipherbin.onrender.com", "_blank", "noopener,noreferrer"); }
+        },
+        {
+          label: "Download Resume",
+          hint: "Asset",
+          search: "resume pdf",
+          run: function () { window.open("resume.pdf", "_blank", "noopener,noreferrer"); }
+        }
+      ];
 
       const projectDetails = {
         zaraba: {
@@ -578,6 +965,128 @@
         return false;
       }
 
+      function setMode(mode, announce) {
+        if (!["recruiter", "engineer"].includes(mode)) return;
+        currentMode = mode;
+        document.body.setAttribute("data-mode", mode);
+        localStorage.setItem("portfolioMode", mode);
+
+        modeButtons.forEach(function (button) {
+          const active = button.dataset.modeBtn === mode;
+          button.classList.toggle("active", active);
+          button.setAttribute("aria-pressed", active ? "true" : "false");
+        });
+
+        if (announce) {
+          printText("Mode switched to " + mode.toUpperCase() + ".", "text-primary");
+          scrollOutput();
+        }
+      }
+
+      function renderMapNode(nodeId) {
+        const meta = mapMeta[nodeId];
+        if (!meta) return;
+
+        mapNodes.forEach(function (node) {
+          node.classList.toggle("active", node.dataset.node === nodeId);
+        });
+
+        mapEdges.forEach(function (edge) {
+          const pair = edge.dataset.edge.split(":");
+          const isActive = pair[0] === nodeId || pair[1] === nodeId;
+          edge.classList.toggle("active", isActive);
+        });
+
+        if (mapNodeTitle) mapNodeTitle.textContent = meta.title;
+        if (mapNodeType) mapNodeType.textContent = meta.type;
+        if (mapNodeDescription) mapNodeDescription.textContent = meta.description;
+        if (mapNodeLinks) {
+          mapNodeLinks.innerHTML = "";
+          if (!meta.links.length) {
+            const li = document.createElement("li");
+            li.className = "text-on-surface-variant";
+            li.textContent = "No external links for this node.";
+            mapNodeLinks.appendChild(li);
+          } else {
+            meta.links.forEach(function (item) {
+              const li = document.createElement("li");
+              const anchor = document.createElement("a");
+              anchor.href = item.href;
+              anchor.target = "_blank";
+              anchor.rel = "noopener noreferrer";
+              anchor.className = "text-secondary hover:text-primary";
+              anchor.textContent = item.label;
+              li.appendChild(anchor);
+              mapNodeLinks.appendChild(li);
+            });
+          }
+        }
+      }
+
+      function openPalette() {
+        if (!paletteOverlay) return;
+        paletteOverlay.classList.add("open");
+        renderPalette("");
+        if (paletteInput) {
+          paletteInput.value = "";
+          paletteInput.focus();
+        }
+      }
+
+      function closePalette() {
+        if (!paletteOverlay) return;
+        paletteOverlay.classList.remove("open");
+      }
+
+      function isPaletteOpen() {
+        return paletteOverlay && paletteOverlay.classList.contains("open");
+      }
+
+      function renderPalette(query) {
+        if (!paletteList) return;
+        const q = (query || "").trim().toLowerCase();
+        filteredActions = paletteActions.filter(function (action) {
+          if (!q) return true;
+          return (action.label + " " + action.search + " " + action.hint).toLowerCase().includes(q);
+        });
+        paletteSelection = Math.min(paletteSelection, Math.max(filteredActions.length - 1, 0));
+
+        paletteList.innerHTML = "";
+        if (!filteredActions.length) {
+          const empty = document.createElement("li");
+          empty.className = "p-3 text-sm text-on-surface-variant";
+          empty.textContent = "No actions found.";
+          paletteList.appendChild(empty);
+          return;
+        }
+
+        filteredActions.forEach(function (action, index) {
+          const li = document.createElement("li");
+          li.className = "palette-item border border-outline-variant/20 p-3 cursor-pointer text-sm transition-colors";
+          if (index === paletteSelection) li.classList.add("active");
+          li.innerHTML =
+            '<div class="flex items-center justify-between gap-3">' +
+            '<span class="text-on-surface">' + action.label + '</span>' +
+            '<span class="text-[10px] uppercase font-mono text-on-surface-variant">' + action.hint + '</span>' +
+            "</div>";
+          li.addEventListener("mouseenter", function () {
+            paletteSelection = index;
+            renderPalette(q);
+          });
+          li.addEventListener("click", function () {
+            action.run();
+            closePalette();
+          });
+          paletteList.appendChild(li);
+        });
+      }
+
+      function runSelectedPaletteAction() {
+        if (!filteredActions.length) return;
+        filteredActions[paletteSelection].run();
+        closePalette();
+      }
+
       function setActiveNav(id) {
         navLinks.forEach(function (link) {
           const isActive = link.dataset.nav === id;
@@ -593,15 +1102,18 @@
           "whoami                   Identity summary\n" +
           "skills                   Technical skills overview\n" +
           "projects                 List shipped projects\n" +
+          "map                      Jump to interactive system map\n" +
           "show <project>           Detailed project output (zaraba | cipherbin | sentinel-proxy)\n" +
           "education                Education details\n" +
           "achievements             Highlights and milestones\n" +
           "contact                  Email and public channels\n" +
           "social                   Social links\n" +
           "send                     Jump to the contact uplink form\n" +
+          "mode <type>              Switch mode (recruiter | engineer)\n" +
+          "palette                  Open command palette\n" +
           "resume                   Resume file and download path\n" +
           "open <target>            Open known links (github | linkedin | zaraba | cipherbin | sentinel)\n" +
-          "goto <section>           Scroll to section (home/skills/projects/experience/terminal/contact)\n" +
+          "goto <section>           Scroll to section (home/skills/projects/map/experience/terminal/contact)\n" +
           "history                  Show command history\n" +
           "clear                    Clear terminal output"
         );
@@ -673,6 +1185,9 @@
             "   Go, gRPC streaming, Redis\n\n" +
             "Tip: run show zaraba | show cipherbin | show sentinel-proxy"
           );
+        } else if (command === "map") {
+          jumpTo("system-map");
+          printText("System map opened. Click nodes to inspect architecture relationships.", "text-primary");
         } else if (command === "show") {
           const key = args[0];
           const details = projectDetails[key];
@@ -712,6 +1227,17 @@
         } else if (command === "send") {
           jumpTo("contact");
           printText("Opening secure contact uplink. Fill the contact form in the Connect section.", "text-primary");
+        } else if (command === "mode") {
+          const targetMode = args[0];
+          if (!["recruiter", "engineer"].includes(targetMode)) {
+            printText("Invalid mode. Use: mode recruiter | mode engineer", "text-error");
+          } else {
+            setMode(targetMode, false);
+            printText("Mode switched to " + targetMode.toUpperCase() + ".", "text-primary");
+          }
+        } else if (command === "palette") {
+          openPalette();
+          printText("Command palette opened. Search actions instantly.", "text-primary");
         } else if (command === "resume") {
           printHtml(
             'Resume source: resume.pdf<br /><a class="text-secondary hover:text-primary" href="resume.pdf" target="_blank" rel="noopener noreferrer">Download resume.pdf</a>'
@@ -763,6 +1289,8 @@
           contactNext.value = window.location.origin + window.location.pathname + "?submitted=1#contact";
         }
 
+        setMode(localStorage.getItem("portfolioMode") || "recruiter", false);
+
         if (window.location.search.includes("submitted=1") && contactFeedback) {
           contactFeedback.textContent = "Message sent successfully. I will get back to you soon.";
           contactFeedback.classList.remove("hidden");
@@ -799,6 +1327,75 @@
           el.style.transitionDelay = Math.min(index * 80, 320) + "ms";
           revealObserver.observe(el);
         });
+
+        mapNodes.forEach(function (node) {
+          node.addEventListener("click", function () {
+            renderMapNode(node.dataset.node);
+          });
+        });
+        renderMapNode("zaraba");
+
+        if (paletteTrigger) {
+          paletteTrigger.addEventListener("click", openPalette);
+        }
+
+        if (paletteOverlay) {
+          paletteOverlay.addEventListener("click", function (event) {
+            if (event.target === paletteOverlay) {
+              closePalette();
+            }
+          });
+        }
+
+        if (paletteInput) {
+          paletteInput.addEventListener("input", function () {
+            paletteSelection = 0;
+            renderPalette(paletteInput.value);
+          });
+
+          paletteInput.addEventListener("keydown", function (event) {
+            if (!filteredActions.length) return;
+            if (event.key === "ArrowDown") {
+              event.preventDefault();
+              paletteSelection = (paletteSelection + 1) % filteredActions.length;
+              renderPalette(paletteInput.value);
+            } else if (event.key === "ArrowUp") {
+              event.preventDefault();
+              paletteSelection = (paletteSelection - 1 + filteredActions.length) % filteredActions.length;
+              renderPalette(paletteInput.value);
+            } else if (event.key === "Enter") {
+              event.preventDefault();
+              runSelectedPaletteAction();
+            }
+          });
+        }
+
+        document.addEventListener("keydown", function (event) {
+          const isShortcut = (event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k";
+          if (isShortcut) {
+            event.preventDefault();
+            if (isPaletteOpen()) {
+              closePalette();
+            } else {
+              openPalette();
+            }
+          }
+
+          if (event.key === "Escape" && isPaletteOpen()) {
+            closePalette();
+          }
+        });
+
+        if (credibilityText) {
+          setInterval(function () {
+            credibilityText.classList.add("is-fading");
+            setTimeout(function () {
+              credibilityIndex = (credibilityIndex + 1) % credibilityFacts.length;
+              credibilityText.textContent = credibilityFacts[credibilityIndex];
+              credibilityText.classList.remove("is-fading");
+            }, 220);
+          }, 3600);
+        }
 
         setActiveNav("home");
       }
@@ -845,6 +1442,13 @@
           setTimeout(function () {
             input.focus();
           }, 450);
+        });
+      });
+
+      modeButtons.forEach(function (button) {
+        button.addEventListener("click", function () {
+          const mode = button.dataset.modeBtn;
+          setMode(mode, true);
         });
       });
 
