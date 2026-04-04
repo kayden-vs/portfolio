@@ -216,9 +216,9 @@
     .map-node {
       position: absolute;
       transform: translate(-50%, -50%);
-      border: 1px solid rgba(117, 117, 118, 0.4);
-      background: rgba(25, 26, 27, 0.95);
-      color: #ababac;
+      border: 1px solid #3f4346;
+      background: #17191b;
+      color: #c3c6c8;
       font-family: "Space Mono", monospace;
       font-size: 10px;
       text-transform: uppercase;
@@ -229,12 +229,33 @@
       z-index: 2;
     }
 
+    .map-node[data-kind="project"] {
+      color: #d5fff2;
+      border-color: #2dd7be;
+      background: linear-gradient(180deg, #14342f, #0f1f1d);
+      box-shadow: 0 0 0 1px rgba(45, 215, 190, 0.22), 0 0 14px rgba(45, 215, 190, 0.2);
+    }
+
+    .map-node[data-kind="tool"] {
+      color: #cbeeff;
+      border-color: #57bfe7;
+      background: linear-gradient(180deg, #152532, #101a24);
+      box-shadow: 0 0 0 1px rgba(87, 191, 231, 0.18), 0 0 12px rgba(87, 191, 231, 0.16);
+    }
+
     .map-node.active,
     .map-node:hover {
-      color: #b9ffe8;
-      border-color: rgba(185, 255, 232, 0.7);
-      box-shadow: 0 0 18px rgba(185, 255, 232, 0.2);
+      color: #ebfff8;
+      border-color: #5df3d8;
+      box-shadow: 0 0 0 1px rgba(93, 243, 216, 0.3), 0 0 18px rgba(93, 243, 216, 0.28);
       transform: translate(-50%, -50%) scale(1.04);
+    }
+
+    .map-node[data-kind="tool"].active,
+    .map-node[data-kind="tool"]:hover {
+      color: #e6f8ff;
+      border-color: #84dbff;
+      box-shadow: 0 0 0 1px rgba(132, 219, 255, 0.34), 0 0 18px rgba(132, 219, 255, 0.3);
     }
 
     .map-edge {
@@ -392,8 +413,8 @@
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-6">
             <div class="p-4 bg-surface-container-low border border-outline-variant/20">
-              <div class="font-mono text-[10px] uppercase text-on-surface-variant mb-1">Projects Built</div>
-              <div class="font-headline text-3xl font-bold tracking-tighter text-on-surface">3</div>
+              <div class="font-mono text-[10px] uppercase text-on-surface-variant mb-1">Primary Focus</div>
+              <div class="font-headline text-2xl font-bold tracking-tighter text-on-surface">Distributed Systems</div>
             </div>
             <div class="p-4 bg-surface-container-low border border-outline-variant/20">
               <div class="font-mono text-[10px] uppercase text-on-surface-variant mb-1">LeetCode Solved</div>
@@ -551,14 +572,14 @@
               <line class="map-edge" data-edge="sentinel-proxy:go" x1="77" y1="72" x2="35" y2="50"></line>
             </svg>
 
-            <button class="map-node" data-node="zaraba" style="left: 22%; top: 25%;">Zaraba</button>
-            <button class="map-node" data-node="cipherbin" style="left: 22%; top: 72%;">CipherBin</button>
-            <button class="map-node" data-node="sentinel-proxy" style="left: 77%; top: 72%;">Sentinel-Proxy</button>
-            <button class="map-node" data-node="grpc" style="left: 52%; top: 18%;">gRPC</button>
-            <button class="map-node" data-node="protobuf" style="left: 77%; top: 25%;">Protobuf</button>
-            <button class="map-node" data-node="go" style="left: 35%; top: 50%;">Go</button>
-            <button class="map-node" data-node="postgresql" style="left: 52%; top: 82%;">PostgreSQL</button>
-            <button class="map-node" data-node="redis" style="left: 77%; top: 50%;">Redis</button>
+            <button class="map-node" data-kind="project" data-node="zaraba" style="left: 22%; top: 25%;">Zaraba</button>
+            <button class="map-node" data-kind="project" data-node="cipherbin" style="left: 22%; top: 72%;">CipherBin</button>
+            <button class="map-node" data-kind="project" data-node="sentinel-proxy" style="left: 77%; top: 72%;">Sentinel-Proxy</button>
+            <button class="map-node" data-kind="tool" data-node="grpc" style="left: 52%; top: 18%;">gRPC</button>
+            <button class="map-node" data-kind="tool" data-node="protobuf" style="left: 77%; top: 25%;">Protobuf</button>
+            <button class="map-node" data-kind="tool" data-node="go" style="left: 35%; top: 50%;">Go</button>
+            <button class="map-node" data-kind="tool" data-node="postgresql" style="left: 52%; top: 82%;">PostgreSQL</button>
+            <button class="map-node" data-kind="tool" data-node="redis" style="left: 77%; top: 50%;">Redis</button>
           </div>
         </div>
 
