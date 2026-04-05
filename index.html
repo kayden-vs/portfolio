@@ -857,6 +857,18 @@
       padding: 0.3rem 0.45rem;
     }
 
+    .footer-layout {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      align-items: center;
+    }
+
+    .footer-brand,
+    .footer-cred {
+      min-width: 0;
+    }
+
     .footer-social-row {
       display: flex;
       align-items: center;
@@ -899,6 +911,29 @@
 
     .footer-social-link .material-symbols-outlined {
       font-size: 26px;
+    }
+
+    @media (min-width: 768px) {
+      .footer-layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+        align-items: center;
+        column-gap: 1.25rem;
+      }
+
+      .footer-brand {
+        justify-self: start;
+      }
+
+      .footer-social-row {
+        justify-self: center;
+      }
+
+      .footer-cred {
+        justify-self: end;
+        text-align: right;
+        max-width: 34ch;
+      }
     }
 
     @media (max-width: 1024px) {
@@ -1544,8 +1579,8 @@
   </main>
 
   <footer class="border-t border-outline-variant/20 bg-surface py-6 mt-10">
-    <div class="max-w-screen-2xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row gap-4 items-center justify-between">
-      <p class="font-mono text-[10px] uppercase tracking-[0.2em] text-secondary">TERMINAL_AUTHORITY // ROHIT KUMAR ROY</p>
+    <div class="footer-layout max-w-screen-2xl mx-auto px-4 sm:px-6 lg:px-8">
+      <p class="footer-brand font-mono text-[10px] uppercase tracking-[0.2em] text-secondary">TERMINAL_AUTHORITY // ROHIT KUMAR ROY</p>
       <div class="footer-social-row" aria-label="Social links">
         <a href="https://github.com/kayden-vs" target="_blank" rel="noopener noreferrer" class="footer-social-link" aria-label="GitHub" title="GitHub">
           <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false">
@@ -1568,7 +1603,7 @@
           <span class="sr-only">Resume</span>
         </a>
       </div>
-      <p class="font-mono text-[10px] uppercase tracking-[0.2em] text-on-surface-variant"><span id="credibility-text" class="credibility-fade">Finalist // DoubleSlash 4.0 (Cybersecurity Track)</span></p>
+      <p class="footer-cred font-mono text-[10px] uppercase tracking-[0.2em] text-on-surface-variant"><span id="credibility-text" class="credibility-fade">Finalist // DoubleSlash 4.0 (Cybersecurity Track)</span></p>
     </div>
   </footer>
 
