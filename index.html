@@ -239,6 +239,87 @@
       transform: translateY(0);
     }
 
+    .sim-card-shell {
+      border: 1px solid rgba(71, 72, 73, 0.42);
+      background:
+        linear-gradient(180deg, rgba(16, 19, 22, 0.92), rgba(12, 13, 15, 0.9)),
+        #0d0e0f;
+      padding: 0.85rem;
+    }
+
+    .sim-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.55rem;
+    }
+
+    .sim-label {
+      font-family: "Space Mono", monospace;
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #b9ffe8;
+    }
+
+    .sim-control {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      font-family: "Space Mono", monospace;
+      font-size: 10px;
+      color: #bfc3c5;
+    }
+
+    .sim-control input[type="range"] {
+      width: 120px;
+      accent-color: #45fce6;
+    }
+
+    .sim-control-output {
+      min-width: 44px;
+      text-align: right;
+      color: #b9ffe8;
+    }
+
+    .sim-metrics-grid {
+      margin-top: 0.7rem;
+      display: grid;
+      gap: 0.45rem;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .sim-metric {
+      border: 1px solid rgba(71, 72, 73, 0.35);
+      background: rgba(14, 15, 16, 0.76);
+      padding: 0.4rem 0.45rem;
+    }
+
+    .sim-metric-label {
+      font-family: "Space Mono", monospace;
+      font-size: 9px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #8f9598;
+      margin-bottom: 0.18rem;
+    }
+
+    .sim-metric-value {
+      font-family: "Space Grotesk", sans-serif;
+      font-size: 14px;
+      font-weight: 700;
+      color: #b9ffe8;
+    }
+
+    .sentinel-canvas {
+      width: 100%;
+      height: 118px;
+      border: 1px solid rgba(71, 72, 73, 0.38);
+      background: rgba(12, 14, 17, 0.88);
+      display: block;
+    }
+
     .system-map-canvas {
       position: relative;
       min-height: 430px;
@@ -1069,6 +1150,31 @@
             <p class="mode-recruiter text-sm text-on-surface-variant leading-relaxed">Reverse proxy that monitors outgoing traffic to detect suspicious data transfer in realtime.</p>
             <p class="mode-engineer text-sm text-on-surface-variant leading-relaxed">Uses a streaming inspection pipeline and Redis-backed behavior tracking with adaptive thresholds to reduce false positives while preserving detection sensitivity.</p>
             <p class="project-thesis mt-3 text-[11px] font-mono uppercase tracking-[0.12em] text-primary">Thesis: observe behavior, not just packets.</p>
+            <div class="sim-card-shell mt-4" aria-label="Sentinel packet stream simulation">
+              <div class="sim-head">
+                <p class="sim-label">Live Threat Stream</p>
+                <label class="sim-control" for="sentinel-threat-rate">
+                  Threat
+                  <input id="sentinel-threat-rate" type="range" min="2" max="25" step="1" value="8" />
+                  <span id="sentinel-threat-rate-value" class="sim-control-output">8%</span>
+                </label>
+              </div>
+              <canvas id="sentinel-canvas" class="sentinel-canvas mt-3" width="460" height="118"></canvas>
+              <div class="sim-metrics-grid">
+                <div class="sim-metric">
+                  <p class="sim-metric-label">Packets</p>
+                  <p id="sentinel-total" class="sim-metric-value">0</p>
+                </div>
+                <div class="sim-metric">
+                  <p class="sim-metric-label">Malicious</p>
+                  <p id="sentinel-malicious" class="sim-metric-value">0</p>
+                </div>
+                <div class="sim-metric">
+                  <p class="sim-metric-label">Blocked</p>
+                  <p id="sentinel-blocked" class="sim-metric-value">0</p>
+                </div>
+              </div>
+            </div>
             <p class="mt-3 font-mono text-[10px] uppercase text-primary">Go | gRPC Streaming | Redis</p>
             <div class="mt-4 flex gap-3">
               <a href="https://github.com/kayden-vs/sentinel-proxy" target="_blank" rel="noopener noreferrer" class="text-secondary hover:text-primary text-xs">Repo</a>
@@ -1342,6 +1448,12 @@
       const bootSkipBtn = document.getElementById("boot-skip-btn");
       const rootFlash = document.getElementById("root-flash");
       const rootAccessSection = document.getElementById("root-access");
+      const sentinelCanvas = document.getElementById("sentinel-canvas");
+      const sentinelThreatRate = document.getElementById("sentinel-threat-rate");
+      const sentinelThreatRateValue = document.getElementById("sentinel-threat-rate-value");
+      const sentinelTotal = document.getElementById("sentinel-total");
+      const sentinelMalicious = document.getElementById("sentinel-malicious");
+      const sentinelBlocked = document.getElementById("sentinel-blocked");
 
       const history = [];
       let historyIndex = -1;
@@ -1959,6 +2071,122 @@
         closePalette();
       }
 
+      function initSentinelSimulation() {
+        if (!sentinelCanvas || !sentinelThreatRate || !sentinelThreatRateValue || !sentinelTotal || !sentinelMalicious || !sentinelBlocked) return;
+
+        const ctx = sentinelCanvas.getContext("2d");
+        if (!ctx) return;
+
+        let packets = [];
+        let totalCount = 0;
+        let maliciousCount = 0;
+        let blockedCount = 0;
+        let lastSpawn = 0;
+        let threatRate = Number(sentinelThreatRate.value) || 8;
+
+        function resizeCanvas() {
+          const width = sentinelCanvas.clientWidth || 460;
+          sentinelCanvas.width = width;
+          sentinelCanvas.height = 118;
+        }
+
+        function spawnPacket(width, height) {
+          const lanes = [26, 46, 66, 86];
+          const malicious = Math.random() * 100 < threatRate;
+          totalCount += 1;
+          if (malicious) maliciousCount += 1;
+          packets.push({
+            x: -12,
+            y: lanes[Math.floor(Math.random() * lanes.length)],
+            vx: 1.35 + (Math.random() * 1.35),
+            malicious: malicious,
+            blocked: false,
+            targetY: 16,
+            w: 7,
+            h: 4,
+            alpha: 1
+          });
+        }
+
+        function animate(timestamp) {
+          const width = sentinelCanvas.width;
+          const height = sentinelCanvas.height;
+
+          if (timestamp - lastSpawn > 92) {
+            spawnPacket(width, height);
+            lastSpawn = timestamp;
+          }
+
+          const inspectX = width * 0.62;
+
+          ctx.clearRect(0, 0, width, height);
+          ctx.fillStyle = "rgba(12, 15, 18, 0.96)";
+          ctx.fillRect(0, 0, width, height);
+
+          ctx.strokeStyle = "rgba(71, 72, 73, 0.4)";
+          [26, 46, 66, 86].forEach(function (laneY) {
+            ctx.beginPath();
+            ctx.moveTo(0, laneY + 2);
+            ctx.lineTo(width, laneY + 2);
+            ctx.stroke();
+          });
+
+          ctx.fillStyle = "rgba(69, 252, 230, 0.08)";
+          ctx.fillRect(inspectX - 7, 0, 14, height);
+          ctx.fillStyle = "rgba(185, 255, 232, 0.65)";
+          ctx.font = "10px Space Mono";
+          ctx.fillText("inspect", Math.max(4, inspectX - 24), 12);
+
+          ctx.strokeStyle = "rgba(103, 215, 255, 0.45)";
+          ctx.strokeRect(width - 74, 4, 68, 18);
+          ctx.fillStyle = "rgba(103, 215, 255, 0.8)";
+          ctx.fillText("quarantine", width - 70, 17);
+
+          packets = packets.filter(function (packet) {
+            packet.x += packet.vx;
+
+            if (packet.malicious && !packet.blocked && packet.x >= inspectX) {
+              packet.blocked = true;
+              packet.targetY = 14;
+              packet.vx = 2.6;
+              blockedCount += 1;
+            }
+
+            if (packet.blocked) {
+              packet.y += (packet.targetY - packet.y) * 0.13;
+              packet.alpha = Math.max(0.35, packet.alpha - 0.002);
+            }
+
+            ctx.fillStyle = packet.blocked
+              ? "rgba(69, 252, 230," + packet.alpha.toFixed(3) + ")"
+              : (packet.malicious ? "rgba(255, 113, 108, 0.92)" : "rgba(103, 215, 255, 0.88)");
+            ctx.fillRect(packet.x, packet.y, packet.w, packet.h);
+
+            return packet.x < width + 14;
+          });
+
+          sentinelTotal.textContent = String(totalCount);
+          sentinelMalicious.textContent = String(maliciousCount);
+          sentinelBlocked.textContent = String(blockedCount);
+
+          window.requestAnimationFrame(animate);
+        }
+
+        sentinelThreatRate.addEventListener("input", function () {
+          threatRate = Number(sentinelThreatRate.value) || 8;
+          sentinelThreatRateValue.textContent = String(threatRate) + "%";
+        });
+
+        sentinelThreatRateValue.textContent = String(threatRate) + "%";
+        resizeCanvas();
+        window.addEventListener("resize", resizeCanvas);
+        window.requestAnimationFrame(animate);
+      }
+
+      function initProjectSimulations() {
+        initSentinelSimulation();
+      }
+
       function setActiveNav(id) {
         navLinks.forEach(function (link) {
           const isActive = link.dataset.nav === id;
@@ -2377,6 +2605,7 @@
           });
         });
         renderMapNode("zaraba");
+        initProjectSimulations();
 
         if (paletteTrigger) {
           paletteTrigger.addEventListener("click", openPalette);
