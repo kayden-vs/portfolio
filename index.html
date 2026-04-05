@@ -203,6 +203,25 @@
       box-shadow: 0 0 14px rgba(185, 255, 232, 0.35);
     }
 
+    body.mode-glitching::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: 160;
+      pointer-events: none;
+      background:
+        repeating-linear-gradient(0deg, rgba(103, 215, 255, 0.1) 0 2px, transparent 2px 5px),
+        linear-gradient(90deg, rgba(255, 113, 108, 0.08), rgba(69, 252, 230, 0.06), rgba(103, 215, 255, 0.08));
+      mix-blend-mode: screen;
+      animation: modeGlitchFlash 220ms steps(2, end) 1;
+    }
+
+    body.mode-glitching main,
+    body.mode-glitching header,
+    body.mode-glitching aside {
+      animation: modeGlitchShift 220ms ease 1;
+    }
+
     .project-card {
       position: relative;
       overflow: hidden;
@@ -810,6 +829,20 @@
       50% { opacity: 0; }
     }
 
+    @keyframes modeGlitchFlash {
+      0% { opacity: 0; }
+      20% { opacity: 0.6; }
+      55% { opacity: 0.2; }
+      100% { opacity: 0; }
+    }
+
+    @keyframes modeGlitchShift {
+      0% { transform: translateX(0) skewX(0deg); }
+      30% { transform: translateX(1.5px) skewX(0.6deg); }
+      60% { transform: translateX(-1.5px) skewX(-0.6deg); }
+      100% { transform: translateX(0) skewX(0deg); }
+    }
+
     @media (prefers-reduced-motion: reduce) {
       html {
         scroll-behavior: auto;
@@ -836,6 +869,13 @@
       }
 
       .root-signal::before {
+        animation: none;
+      }
+
+      body.mode-glitching::before,
+      body.mode-glitching main,
+      body.mode-glitching header,
+      body.mode-glitching aside {
         animation: none;
       }
     }
@@ -1950,11 +1990,26 @@
         return false;
       }
 
+      function triggerModeGlitch() {
+        document.body.classList.remove("mode-glitching");
+        void document.body.offsetWidth;
+        document.body.classList.add("mode-glitching");
+
+        setTimeout(function () {
+          document.body.classList.remove("mode-glitching");
+        }, 240);
+      }
+
       function setMode(mode, announce) {
         if (!["recruiter", "engineer"].includes(mode)) return;
+        const modeChanged = document.body.hasAttribute("data-mode") && currentMode !== mode;
         currentMode = mode;
         document.body.setAttribute("data-mode", mode);
         localStorage.setItem("portfolioMode", mode);
+
+        if (modeChanged) {
+          triggerModeGlitch();
+        }
 
         modeButtons.forEach(function (button) {
           const active = button.dataset.modeBtn === mode;
