@@ -1378,12 +1378,9 @@
 
           <div class="space-y-4">
             <a href="resume.pdf" class="float-on-hover block w-full bg-primary text-on-primary font-headline font-bold uppercase tracking-[0.16em] px-6 py-4 text-center shadow-[0_0_20px_rgba(185,255,232,0.25)] hover:brightness-110 transition-all">View Resume </a>
-            <form id="contact-form" action="https://formsubmit.co/connect.rohitroy@gmail.com" method="POST" class="space-y-3 p-4 border border-outline-variant/25 bg-surface-container-high">
+            <form id="contact-form" action="https://formspree.io/f/mvzvvjzz" method="POST" class="space-y-3 p-4 border border-outline-variant/25 bg-surface-container-high">
               <input type="hidden" name="_subject" value="Portfolio contact from terminal_authority" />
-              <input type="hidden" name="_template" value="table" />
-              <input type="hidden" name="_captcha" value="true" />
-              <input id="contact-next" type="hidden" name="_next" value="" />
-              <input type="text" name="_honey" class="hidden" tabindex="-1" autocomplete="off" />
+              <input type="text" name="_gotcha" class="hidden" tabindex="-1" autocomplete="off" />
 
               <div>
                 <label for="contact-name" class="block font-mono text-[10px] uppercase tracking-[0.18em] text-on-surface-variant mb-1">Name</label>
@@ -1398,8 +1395,8 @@
                 <textarea id="contact-message" name="message" rows="4" required class="w-full bg-surface border border-outline-variant/40 px-3 py-2 text-sm text-on-surface placeholder:text-on-surface-variant/60 focus:border-primary" placeholder="Tell me about your project or role."></textarea>
               </div>
               <button type="submit" class="float-on-hover w-full px-4 py-3 bg-secondary text-[#003d36] font-headline font-semibold uppercase tracking-[0.14em]">Send Message</button>
-              <p id="contact-feedback" class="hidden text-xs text-primary"></p>
-              <p class="text-[11px] text-on-surface-variant">Powered by FormSubmit</p>
+              <p id="contact-feedback" class="hidden text-xs text-on-surface-variant" aria-live="polite"></p>
+              <p class="text-[11px] text-on-surface-variant">Powered by Formspree</p>
             </form>
           </div>
         </div>
@@ -1465,7 +1462,6 @@
       const terminalWindow = document.getElementById("terminal-window");
       const contactForm = document.getElementById("contact-form");
       const contactFeedback = document.getElementById("contact-feedback");
-      const contactNext = document.getElementById("contact-next");
       const navLinks = Array.from(document.querySelectorAll("[data-nav]"));
       const sectionEls = Array.from(document.querySelectorAll("section[id]"));
       const revealEls = Array.from(document.querySelectorAll(".reveal"));
@@ -1751,6 +1747,23 @@
         block.className = (className || "text-on-surface-variant") + " pl-4 border-l border-primary/20 mb-3 mt-1";
         block.innerHTML = html;
         output.appendChild(block);
+      }
+
+      function setContactFeedback(message, tone) {
+        if (!contactFeedback) return;
+
+        contactFeedback.textContent = message;
+        contactFeedback.classList.remove("hidden", "text-primary", "text-secondary", "text-error", "text-on-surface-variant");
+
+        if (tone === "success") {
+          contactFeedback.classList.add("text-primary");
+        } else if (tone === "pending") {
+          contactFeedback.classList.add("text-secondary");
+        } else if (tone === "error") {
+          contactFeedback.classList.add("text-error");
+        } else {
+          contactFeedback.classList.add("text-on-surface-variant");
+        }
       }
 
       function printNeofetch() {
@@ -2612,16 +2625,7 @@
           revealRootSection();
         }
 
-        if (contactNext) {
-          contactNext.value = window.location.origin + window.location.pathname + "?submitted=1#contact";
-        }
-
         setMode(localStorage.getItem("portfolioMode") || "recruiter", false);
-
-        if (window.location.search.includes("submitted=1") && contactFeedback) {
-          contactFeedback.textContent = "Message sent successfully. I will get back to you soon.";
-          contactFeedback.classList.remove("hidden");
-        }
 
         const sectionObserver = new IntersectionObserver(
           function (entries) {
@@ -2781,10 +2785,50 @@
       });
 
       if (contactForm) {
-        contactForm.addEventListener("submit", function () {
-          if (contactFeedback) {
-            contactFeedback.textContent = "Submitting message...";
-            contactFeedback.classList.remove("hidden");
+        contactForm.addEventListener("submit", async function (event) {
+          event.preventDefault();
+
+          const endpoint = (contactForm.getAttribute("action") || "").trim();
+          if (!endpoint || endpoint.includes("YOUR_FORM_ID")) {
+            setContactFeedback("Form endpoint not configured yet. Add your Formspree form ID first.", "error");
+            return;
+          }
+
+          const submitButton = contactForm.querySelector('button[type="submit"]');
+          if (submitButton) {
+            submitButton.disabled = true;
+          }
+
+          setContactFeedback("Sending message...", "pending");
+
+          try {
+            const response = await fetch(endpoint, {
+              method: "POST",
+              body: new FormData(contactForm),
+              headers: {
+                Accept: "application/json"
+              }
+            });
+
+            const payload = await response.json().catch(function () {
+              return {};
+            });
+
+            if (response.ok) {
+              contactForm.reset();
+              setContactFeedback("Message sent successfully. Thanks, I will get back to you soon.", "success");
+            } else {
+              const errorMessage = payload && Array.isArray(payload.errors) && payload.errors.length
+                ? payload.errors.map(function (item) { return item.message; }).join(" ")
+                : "Message could not be sent right now. Please try again.";
+              setContactFeedback(errorMessage, "error");
+            }
+          } catch (error) {
+            setContactFeedback("Network error. Please try again in a moment.", "error");
+          } finally {
+            if (submitButton) {
+              submitButton.disabled = false;
+            }
           }
         });
       }
