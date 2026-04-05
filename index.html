@@ -427,6 +427,77 @@
       color: #b9ffe8;
     }
 
+    .toast-root {
+      position: fixed;
+      right: 1rem;
+      bottom: 1rem;
+      z-index: 180;
+      pointer-events: none;
+    }
+
+    .success-toast {
+      pointer-events: auto;
+      display: inline-flex;
+      align-items: flex-start;
+      gap: 0.75rem;
+      max-width: min(92vw, 360px);
+      background: #ffffff;
+      color: #111827;
+      border: 1px solid rgba(209, 213, 219, 0.95);
+      border-radius: 0.45rem;
+      padding: 0.8rem;
+      box-shadow: 0 16px 34px rgba(0, 0, 0, 0.35);
+      opacity: 0;
+      transform: translateY(10px) scale(0.98);
+      transition: opacity 180ms ease, transform 180ms ease;
+    }
+
+    .success-toast.show {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    .success-toast-icon {
+      width: 18px;
+      height: 18px;
+      flex: 0 0 18px;
+      margin-top: 0.1rem;
+      color: #22c55e;
+    }
+
+    .success-toast-title {
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: #374151;
+      line-height: 1.2;
+    }
+
+    .success-toast-text {
+      margin-top: 0.2rem;
+      font-size: 0.75rem;
+      color: #6b7280;
+      line-height: 1.35;
+    }
+
+    .success-toast-close {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 22px;
+      height: 22px;
+      border: none;
+      background: transparent;
+      color: #7d838b;
+      cursor: pointer;
+      transition: transform 140ms ease;
+      margin-left: auto;
+      margin-top: -2px;
+    }
+
+    .success-toast-close:active {
+      transform: scale(0.95);
+    }
+
     .credibility-fade {
       transition: opacity 220ms ease;
     }
@@ -870,6 +941,10 @@
 
       .root-signal::before {
         animation: none;
+      }
+
+      .success-toast {
+        transition: none;
       }
 
       body.mode-glitching::before,
@@ -1451,6 +1526,24 @@
     </div>
   </div>
 
+  <div id="toast-root" class="toast-root" aria-live="polite" aria-atomic="true">
+    <div id="contact-success-toast" class="success-toast" role="status" aria-hidden="true">
+      <svg class="success-toast-icon" viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <path d="M16.5 8.31V9a7.5 7.5 0 1 1-4.447-6.855M16.5 3 9 10.508l-2.25-2.25" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+      </svg>
+      <div>
+        <h3 class="success-toast-title">Successfully sent!</h3>
+        <p class="success-toast-text">Your message was delivered. Rohit will get back to you soon.</p>
+      </div>
+      <button id="contact-success-toast-close" type="button" aria-label="Close success notification" class="success-toast-close">
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <rect y="12.532" width="17.498" height="2.1" rx="1.05" transform="rotate(-45.74 0 12.532)" fill="currentColor" fill-opacity="0.7"/>
+          <rect x="12.531" y="13.914" width="17.498" height="2.1" rx="1.05" transform="rotate(-135.74 12.531 13.914)" fill="currentColor" fill-opacity="0.7"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+
   <script>
     (function () {
       const output = document.getElementById("terminal-output");
@@ -1485,6 +1578,8 @@
       const bootSkipBtn = document.getElementById("boot-skip-btn");
       const rootFlash = document.getElementById("root-flash");
       const rootAccessSection = document.getElementById("root-access");
+      const contactSuccessToast = document.getElementById("contact-success-toast");
+      const contactSuccessToastClose = document.getElementById("contact-success-toast-close");
       const sentinelCanvas = document.getElementById("sentinel-canvas");
       const sentinelThreatRate = document.getElementById("sentinel-threat-rate");
       const sentinelThreatRateValue = document.getElementById("sentinel-threat-rate-value");
@@ -1497,6 +1592,7 @@
       let currentMode = "recruiter";
       let paletteSelection = 0;
       let filteredActions = [];
+      let contactToastTimer = null;
 
       const ctfHeaderName = "X-Terminal-Clue";
       const ctfEncodedCommand = "Li91bmxvY2tfcm9vdC5zaA==";
@@ -1764,6 +1860,32 @@
         } else {
           contactFeedback.classList.add("text-on-surface-variant");
         }
+      }
+
+      function hideContactSuccessToast() {
+        if (!contactSuccessToast) return;
+        contactSuccessToast.classList.remove("show");
+        contactSuccessToast.setAttribute("aria-hidden", "true");
+      }
+
+      function showContactSuccessToast() {
+        if (!contactSuccessToast) return;
+
+        if (contactToastTimer) {
+          clearTimeout(contactToastTimer);
+          contactToastTimer = null;
+        }
+
+        contactSuccessToast.setAttribute("aria-hidden", "false");
+        contactSuccessToast.classList.remove("show");
+
+        requestAnimationFrame(function () {
+          contactSuccessToast.classList.add("show");
+        });
+
+        contactToastTimer = setTimeout(function () {
+          hideContactSuccessToast();
+        }, 4200);
       }
 
       function printNeofetch() {
@@ -2817,6 +2939,7 @@
             if (response.ok) {
               contactForm.reset();
               setContactFeedback("Message sent successfully. Thanks, I will get back to you soon.", "success");
+              showContactSuccessToast();
             } else {
               const errorMessage = payload && Array.isArray(payload.errors) && payload.errors.length
                 ? payload.errors.map(function (item) { return item.message; }).join(" ")
@@ -2830,6 +2953,12 @@
               submitButton.disabled = false;
             }
           }
+        });
+      }
+
+      if (contactSuccessToastClose) {
+        contactSuccessToastClose.addEventListener("click", function () {
+          hideContactSuccessToast();
         });
       }
 
