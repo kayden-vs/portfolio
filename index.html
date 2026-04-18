@@ -49,6 +49,13 @@
     };
   </script>
   <style>
+    :root {
+      --radius-infra: 2px;
+      --radius-control: 4px;
+      --radius-human: 9px;
+      --corner-cut-size: 12px;
+    }
+
     html {
       scroll-behavior: smooth;
     }
@@ -56,6 +63,26 @@
     :focus-visible {
       outline: 2px solid #45fce6;
       outline-offset: 2px;
+    }
+
+    .cut-corner {
+      position: relative;
+      clip-path: polygon(0 0, calc(100% - var(--corner-cut-size)) 0, 100% var(--corner-cut-size), 100% 100%, 0 100%);
+    }
+
+    .cut-corner::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: calc(var(--corner-cut-size) + 1px);
+      height: calc(var(--corner-cut-size) + 1px);
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0.05));
+      pointer-events: none;
+    }
+
+    .human-soft {
+      border-radius: calc(var(--radius-human) - 2px);
     }
 
     .material-symbols-outlined {
@@ -227,6 +254,50 @@
     .project-card {
       position: relative;
       overflow: hidden;
+    }
+
+    .project-card,
+    .skills-priority-shell,
+    .skills-icon-card,
+    .skills-track-card,
+    .sim-card-shell,
+    .sim-metric,
+    .system-map-canvas,
+    .map-node,
+    #terminal-window,
+    #terminal-output,
+    .boot-frame,
+    .boot-header,
+    .boot-footer,
+    .boot-log,
+    .root-panel,
+    .root-code,
+    #command-palette-overlay .bg-surface-container-low {
+      border-radius: var(--radius-infra);
+    }
+
+    .mode-btn,
+    #palette-trigger,
+    #open-terminal,
+    #side-terminal,
+    #clear-terminal-btn,
+    .palette-item,
+    .boot-skip-btn,
+    #command-palette-input,
+    #terminal-input,
+    .footer-social-link,
+    #contact-form button[type="submit"] {
+      border-radius: var(--radius-control);
+    }
+
+    #contact-form,
+    .success-toast {
+      border-radius: var(--radius-human);
+    }
+
+    #contact-form input:not([type="hidden"]),
+    #contact-form textarea {
+      border-radius: calc(var(--radius-human) - 1px);
     }
 
     .project-card::before {
@@ -1132,7 +1203,7 @@
             Backend in Go. I've built things that needed to be fast, things that needed to be correct, and one or two things that needed to be both. I prefer explicit over clever, and I'd rather have useful logs than a clean abstraction that hides what's happening.
           </p>
           <div class="flex flex-wrap gap-4">
-            <a href="#projects" class="float-on-hover px-6 py-3 bg-primary text-on-primary font-headline font-bold uppercase tracking-[0.14em] shadow-[0_0_20px_rgba(185,255,232,0.3)] hover:brightness-110 transition-all">Explore Projects</a>
+            <a href="#projects" class="cut-corner float-on-hover px-6 py-3 bg-primary text-on-primary font-headline font-bold uppercase tracking-[0.14em] shadow-[0_0_20px_rgba(185,255,232,0.3)] hover:brightness-110 transition-all">Explore Projects</a>
             <a href="#skills" class="float-on-hover px-6 py-3 border border-outline-variant/30 bg-surface-container-high text-secondary font-headline font-semibold uppercase tracking-[0.14em] hover:bg-surface-container-highest transition-all">View Stack</a>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-6">
@@ -1530,7 +1601,7 @@
           </div>
 
           <div class="space-y-4">
-            <a href="resume.pdf" class="float-on-hover block w-full bg-primary text-on-primary font-headline font-bold uppercase tracking-[0.16em] px-6 py-4 text-center shadow-[0_0_20px_rgba(185,255,232,0.25)] hover:brightness-110 transition-all">View Resume </a>
+            <a href="resume.pdf" class="human-soft float-on-hover block w-full bg-primary text-on-primary font-headline font-bold uppercase tracking-[0.16em] px-6 py-4 text-center shadow-[0_0_20px_rgba(185,255,232,0.25)] hover:brightness-110 transition-all">View Resume </a>
             <form id="contact-form" action="https://formspree.io/f/mvzvvjzz" method="POST" class="space-y-3 p-4 border border-outline-variant/25 bg-surface-container-high">
               <input type="hidden" name="_subject" value="Portfolio contact from terminal_authority" />
               <input type="text" name="_gotcha" class="hidden" tabindex="-1" autocomplete="off" />
@@ -1571,7 +1642,7 @@
         <div class="root-code mt-6">./unlock_root.sh --status=granted --channel=interview-fast-track</div>
 
         <div class="mt-7 flex flex-wrap gap-3">
-          <a href="mailto:connect.rohitroy@gmail.com?subject=ROOT%20ACCESS%20Interview%20Request&body=Hi%20Rohit%2C%0A%0AI%20unlocked%20the%20root%20section%20on%20your%20portfolio.%20Let's%20schedule%20an%20interview.%0A" class="float-on-hover px-5 py-3 bg-primary text-on-primary font-headline font-bold uppercase tracking-[0.12em]">Direct Interview Uplink</a>
+          <a href="mailto:connect.rohitroy@gmail.com?subject=ROOT%20ACCESS%20Interview%20Request&body=Hi%20Rohit%2C%0A%0AI%20unlocked%20the%20root%20section%20on%20your%20portfolio.%20Let's%20schedule%20an%20interview.%0A" class="cut-corner float-on-hover px-5 py-3 bg-primary text-on-primary font-headline font-bold uppercase tracking-[0.12em]">Direct Interview Uplink</a>
           <a href="https://linkedin.com/in/rohit-roy-vs" target="_blank" rel="noopener noreferrer" class="float-on-hover px-5 py-3 border border-outline-variant/35 bg-surface-container-high text-secondary font-headline font-semibold uppercase tracking-[0.12em]">Message on LinkedIn</a>
         </div>
       </div>
