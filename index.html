@@ -412,6 +412,85 @@
       display: block;
     }
 
+    /* JobRadar animation */
+    .jobradar-sim {
+      position: relative;
+      width: 100%;
+      height: 120px;
+      background: rgba(12, 14, 17, 0.92);
+      border: 1px solid rgba(71, 72, 73, 0.38);
+      overflow: hidden;
+      margin-top: 0.75rem;
+    }
+
+    .jobradar-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Internship section */
+    .internship-card {
+      position: relative;
+      overflow: hidden;
+      border: 1px solid rgba(69, 252, 230, 0.28);
+      background:
+        radial-gradient(circle at 10% 15%, rgba(69, 252, 230, 0.08), transparent 38%),
+        radial-gradient(circle at 85% 80%, rgba(103, 215, 255, 0.07), transparent 34%),
+        #121315;
+    }
+
+    .internship-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: repeating-linear-gradient(
+        90deg,
+        rgba(71, 72, 73, 0.08) 0,
+        rgba(71, 72, 73, 0.08) 1px,
+        transparent 1px,
+        transparent 48px
+      );
+      pointer-events: none;
+    }
+
+    .internship-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      font-family: "Space Mono", monospace;
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: #45fce6;
+      border: 1px solid rgba(69, 252, 230, 0.45);
+      background: rgba(8, 24, 22, 0.8);
+      padding: 0.4rem 0.65rem;
+    }
+
+    .internship-badge::before {
+      content: "";
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: #45fce6;
+      box-shadow: 0 0 10px rgba(69, 252, 230, 0.7);
+      animation: rootSignalPulse 1.2s ease-in-out infinite;
+    }
+
+    .internship-tech-chip {
+      display: inline-block;
+      border: 1px solid rgba(71, 72, 73, 0.45);
+      background: rgba(13, 14, 15, 0.82);
+      color: #c9ccce;
+      font-family: "Space Mono", monospace;
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      padding: 0.3rem 0.5rem;
+    }
+
     .system-map-canvas {
       position: relative;
       min-height: 430px;
@@ -1144,6 +1223,7 @@
         <a href="#skills" data-nav="skills" class="nav-link text-on-surface-variant hover:text-secondary transition-colors">Skills</a>
         <a href="#projects" data-nav="projects" class="nav-link text-on-surface-variant hover:text-secondary transition-colors">Projects</a>
         <a href="#system-map" data-nav="system-map" class="nav-link text-on-surface-variant hover:text-secondary transition-colors">Map</a>
+        <a href="#internship" data-nav="internship" class="nav-link text-on-surface-variant hover:text-secondary transition-colors">Internship</a>
         <a href="#experience" data-nav="experience" class="nav-link text-on-surface-variant hover:text-secondary transition-colors">Experience</a>
         <a href="#contact" data-nav="contact" class="nav-link text-on-surface-variant hover:text-secondary transition-colors">Connect</a>
       </div>
@@ -1178,6 +1258,10 @@
     <a href="#system-map" data-nav="system-map" class="side-link flex flex-col items-center gap-1 text-on-surface-variant hover:text-secondary transition-colors">
       <span class="material-symbols-outlined">hub</span>
       <span class="font-mono text-[10px] uppercase">MAP</span>
+    </a>
+    <a href="#internship" data-nav="internship" class="side-link flex flex-col items-center gap-1 text-on-surface-variant hover:text-secondary transition-colors">
+      <span class="material-symbols-outlined">work</span>
+      <span class="font-mono text-[10px] uppercase">WORK</span>
     </a>
     <a href="#contact" data-nav="contact" class="side-link flex flex-col items-center gap-1 text-on-surface-variant hover:text-secondary transition-colors">
       <span class="material-symbols-outlined">send</span>
@@ -1270,6 +1354,13 @@
               </div>
             </article>
             <article class="skills-icon-card">
+              <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/typescript/typescript-original.svg" alt="TypeScript icon" loading="lazy" />
+              <div>
+                <p class="skills-icon-name">TypeScript</p>
+                <p class="skills-icon-note">Type-safe JS layer</p>
+              </div>
+            </article>
+            <article class="skills-icon-card">
               <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/python/python-original.svg" alt="Python icon" loading="lazy" />
               <div>
                 <p class="skills-icon-name">Python</p>
@@ -1330,6 +1421,13 @@
               <div>
                 <p class="skills-icon-name">Git</p>
                 <p class="skills-icon-note">Versioned team flow</p>
+              </div>
+            </article>
+            <article class="skills-icon-card">
+              <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/githubactions/githubactions-original.svg" alt="GitHub Actions icon" loading="lazy" />
+              <div>
+                <p class="skills-icon-name">GitHub Actions</p>
+                <p class="skills-icon-note">CI/CD pipelines</p>
               </div>
             </article>
           </div>
@@ -1397,15 +1495,32 @@
         </article>
 
         <article class="project-card float-on-hover md:col-span-4 bg-surface-container-low border border-outline-variant/20 p-6 h-full">
-            <h3 class="font-headline text-2xl font-bold uppercase mb-2">CipherBin</h3>
-            <p class="font-mono text-[10px] uppercase text-on-surface-variant mb-3">Sept 2025</p>
-            <p class="mode-recruiter text-sm text-on-surface-variant leading-relaxed">Ephemeral code-sharing service where snippets auto-expire after a set time.</p>
-            <p class="mode-engineer text-sm text-on-surface-variant leading-relaxed">Implemented secure session auth, input sanitization, and prepared statements with a modular PostgreSQL design using clean architecture boundaries.</p>
-            <p class="project-thesis mt-3 text-[11px] font-mono uppercase tracking-[0.12em] text-primary">Thesis: secure defaults make speed sustainable.</p>
-            <p class="mt-3 font-mono text-[10px] uppercase text-primary">Go | PostgreSQL | Templ | Chi</p>
+            <h3 class="font-headline text-2xl font-bold uppercase mb-2">JobRadar</h3>
+            <p class="font-mono text-[10px] uppercase text-on-surface-variant mb-3">Apr 2025 - May 2025</p>
+            <p class="mode-recruiter text-sm text-on-surface-variant leading-relaxed">Automated job discovery pipeline that aggregates 10+ sources, deduplicates listings, scores matches with AI, and sends Telegram alerts every morning.</p>
+            <p class="mode-engineer text-sm text-on-surface-variant leading-relaxed">Multi-stage pipeline: source fetchers (ATS APIs, YC, Internshala, RSS, HN, Reddit) → normalized MD5 dedup → rule-based prefilter (cuts ~95% AI cost) → Groq LLM scorer → Telegram push. Built with Python, SQLite, and zero paid infra.</p>
+            <p class="project-thesis mt-3 text-[11px] font-mono uppercase tracking-[0.12em] text-primary">Thesis: filter ruthlessly before scoring expensively.</p>
+            <!-- JobRadar Radar Sweep Animation -->
+            <div class="jobradar-sim mt-4" aria-label="JobRadar pipeline simulation" id="jobradar-sim">
+              <canvas id="jobradar-canvas" class="jobradar-canvas"></canvas>
+            </div>
+            <div class="sim-metrics-grid mt-2">
+              <div class="sim-metric">
+                <p class="sim-metric-label">Fetched</p>
+                <p id="jobradar-fetched" class="sim-metric-value">0</p>
+              </div>
+              <div class="sim-metric">
+                <p class="sim-metric-label">Filtered</p>
+                <p id="jobradar-filtered" class="sim-metric-value">0</p>
+              </div>
+              <div class="sim-metric">
+                <p class="sim-metric-label">Alerted</p>
+                <p id="jobradar-alerted" class="sim-metric-value">0</p>
+              </div>
+            </div>
+            <p class="mt-3 font-mono text-[10px] uppercase text-primary">Python | Groq LLM | SQLite | Telegram Bot API</p>
             <div class="mt-4 flex gap-3">
-              <a href="https://github.com/kayden-vs/CipherBin" target="_blank" rel="noopener noreferrer" class="text-secondary hover:text-primary text-xs">Repo</a>
-              <a href="https://cipherbin.onrender.com" target="_blank" rel="noopener noreferrer" class="text-secondary hover:text-primary text-xs">Live</a>
+              <a href="https://github.com/kayden-vs/jobradar" target="_blank" rel="noopener noreferrer" class="text-secondary hover:text-primary text-xs">Repo</a>
             </div>
         </article>
 
@@ -1446,17 +1561,18 @@
             </div>
         </article>
 
-        <article class="project-card float-on-hover md:col-span-4 bg-surface-container-low border border-outline-variant/20 p-6 opacity-90 h-full">
+        <article class="project-card float-on-hover md:col-span-4 bg-surface-container-low border border-outline-variant/20 p-6 h-full">
             <div class="flex items-center justify-between gap-3 mb-2">
-              <h3 class="font-headline text-2xl font-bold uppercase">Flipkart Price Tracker</h3>
+              <h3 class="font-headline text-2xl font-bold uppercase">CipherBin</h3>
             </div>
-            <p class="font-mono text-[10px] uppercase text-on-surface-variant mb-3">Mar 2025 - Jun 2025</p>
-            <p class="mode-recruiter text-sm text-on-surface-variant leading-relaxed">Scrapy-based deal tracker that scans Flipkart listings, validates price history, and sends Telegram alerts for strong discounts.</p>
-            <p class="mode-engineer text-sm text-on-surface-variant leading-relaxed">Built with Python + Scrapy using configurable search terms, multi-layout selectors, retry/rate-limit settings, PriceHistory.app verification, and dotenv-based Telegram credentials.</p>
-            <p class="project-thesis mt-3 text-[11px] font-mono uppercase tracking-[0.12em] text-primary">Thesis: signal quality over noisy price drops.</p>
-            <p class="mt-3 font-mono text-[10px] uppercase text-primary">Python | Scrapy | REST API | Telegram Bot API</p>
+            <p class="font-mono text-[10px] uppercase text-on-surface-variant mb-3">Sept 2025</p>
+            <p class="mode-recruiter text-sm text-on-surface-variant leading-relaxed">Ephemeral code-sharing service where snippets auto-expire after a set time.</p>
+            <p class="mode-engineer text-sm text-on-surface-variant leading-relaxed">Implemented secure session auth, input sanitization, and prepared statements with a modular PostgreSQL design using clean architecture boundaries.</p>
+            <p class="project-thesis mt-3 text-[11px] font-mono uppercase tracking-[0.12em] text-primary">Thesis: secure defaults make speed sustainable.</p>
+            <p class="mt-3 font-mono text-[10px] uppercase text-primary">Go | PostgreSQL | Templ | Chi</p>
             <div class="mt-4 flex gap-3">
-              <a href="https://github.com/kayden-vs/flipkart-scraper" target="_blank" rel="noopener noreferrer" class="text-secondary hover:text-primary text-xs">Repo</a>
+              <a href="https://github.com/kayden-vs/CipherBin" target="_blank" rel="noopener noreferrer" class="text-secondary hover:text-primary text-xs">Repo</a>
+              <a href="https://cipherbin.onrender.com" target="_blank" rel="noopener noreferrer" class="text-secondary hover:text-primary text-xs">Live</a>
             </div>
         </article>
       </div>
@@ -1483,19 +1599,19 @@
               <line class="map-edge" data-edge="zaraba:go" x1="22" y1="25" x2="35" y2="50"></line>
               <line class="map-edge" data-edge="cipherbin:go" x1="22" y1="72" x2="35" y2="50"></line>
               <line class="map-edge" data-edge="sentinel-proxy:go" x1="77" y1="72" x2="35" y2="50"></line>
-              <line class="map-edge" data-edge="flipkart-scraper:python" x1="77" y1="12" x2="52" y2="50"></line>
-              <line class="map-edge" data-edge="flipkart-scraper:scrapy" x1="77" y1="12" x2="65" y2="34"></line>
+              <line class="map-edge" data-edge="jobradar:python" x1="77" y1="12" x2="52" y2="50"></line>
+              <line class="map-edge" data-edge="jobradar:sqlite" x1="77" y1="12" x2="65" y2="34"></line>
             </svg>
 
             <button class="map-node" data-kind="project" data-node="zaraba" style="left: 22%; top: 25%;">Zaraba</button>
             <button class="map-node" data-kind="project" data-node="cipherbin" style="left: 22%; top: 72%;">CipherBin</button>
             <button class="map-node" data-kind="project" data-node="sentinel-proxy" style="left: 77%; top: 72%;">Sentinel-Proxy</button>
-            <button class="map-node" data-kind="project" data-node="flipkart-scraper" style="left: 77%; top: 12%;">Flipkart Tracker</button>
+            <button class="map-node" data-kind="project" data-node="jobradar" style="left: 77%; top: 12%;">JobRadar</button>
             <button class="map-node" data-kind="tool" data-node="grpc" style="left: 52%; top: 18%;">gRPC</button>
             <button class="map-node" data-kind="tool" data-node="protobuf" style="left: 77%; top: 25%;">Protobuf</button>
             <button class="map-node" data-kind="tool" data-node="go" style="left: 35%; top: 50%;">Go</button>
             <button class="map-node" data-kind="tool" data-node="python" style="left: 52%; top: 50%;">Python</button>
-            <button class="map-node" data-kind="tool" data-node="scrapy" style="left: 65%; top: 34%;">Scrapy</button>
+            <button class="map-node" data-kind="tool" data-node="sqlite" style="left: 65%; top: 34%;">SQLite</button>
             <button class="map-node" data-kind="tool" data-node="postgresql" style="left: 52%; top: 82%;">PostgreSQL</button>
             <button class="map-node" data-kind="tool" data-node="redis" style="left: 77%; top: 50%;">Redis</button>
           </div>
@@ -1511,6 +1627,42 @@
             <ul id="map-node-links" class="space-y-2 text-sm"></ul>
           </div>
         </aside>
+      </div>
+    </section>
+
+    <section id="internship" class="reveal max-w-screen-2xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+      <div class="flex items-center gap-3 mb-6">
+        <span class="w-12 h-px bg-primary"></span>
+        <span class="font-mono text-xs uppercase tracking-[0.28em] text-primary">ACTIVE.DEPLOYMENT</span>
+      </div>
+      <div class="internship-card p-7 sm:p-10 relative z-0">
+        <div class="flex flex-wrap items-start justify-between gap-5 mb-7">
+          <div>
+            <p class="font-mono text-[10px] uppercase tracking-[0.22em] text-secondary mb-3">Backend Developer Intern &nbsp;·&nbsp; May 2026 – Nov 2026</p>
+            <h2 class="font-headline text-5xl sm:text-6xl font-bold tracking-tighter uppercase text-on-surface">Journalyst</h2>
+            <a href="https://journalyst.trade" target="_blank" rel="noopener noreferrer" class="mt-2 inline-flex items-center gap-1 text-on-surface-variant hover:text-primary text-sm font-mono transition-colors">
+              journalyst.trade
+              <span class="material-symbols-outlined text-base">open_in_new</span>
+            </a>
+          </div>
+          <div class="hidden sm:flex flex-col items-end gap-1 pt-1">
+            <p class="font-mono text-[10px] uppercase tracking-[0.18em] text-on-surface-variant">6 months</p>
+            <p class="font-headline text-base font-bold text-primary">AI Trade Journal</p>
+          </div>
+        </div>
+
+        <p class="mode-recruiter text-sm text-on-surface-variant leading-relaxed max-w-2xl">Backend intern at Journalyst, an AI-powered trade journal built for active traders. Writing production TypeScript that handles real financial data.</p>
+        <p class="mode-engineer text-sm text-on-surface-variant leading-relaxed max-w-2xl">Writing tRPC routers, CSV parsers for broker exports, Drizzle ORM queries, and BullMQ background jobs. Real production code handling actual traders' financial data.</p>
+
+        <div class="skills-chip-row mt-6">
+          <span>TypeScript</span>
+          <span>tRPC</span>
+          <span>Drizzle ORM</span>
+          <span>BullMQ</span>
+          <span>PostgreSQL</span>
+          <span>Node.js</span>
+          <span>Redis</span>
+        </div>
       </div>
     </section>
 
@@ -1778,6 +1930,7 @@
         projects: "projects",
         map: "system-map",
         "system-map": "system-map",
+        internship: "internship",
         experience: "experience",
         terminal: "terminal",
         contact: "contact"
@@ -1793,13 +1946,12 @@
             { label: "Live", href: "https://zaraba.onrender.com" }
           ]
         },
-        cipherbin: {
-          title: "CipherBin",
+        jobradar: {
+          title: "JobRadar",
           type: "Project",
-          description: "Ephemeral code-sharing service designed with secure defaults: auth sessions, sanitization, and safe SQL execution.",
+          description: "Automated job discovery pipeline aggregating 10+ sources with multi-key dedup, zero-cost rule prefilter (~95% AI cost savings), Groq LLM scoring, and Telegram alerts.",
           links: [
-            { label: "Repository", href: "https://github.com/kayden-vs/CipherBin" },
-            { label: "Live", href: "https://cipherbin.onrender.com" }
+            { label: "Repository", href: "https://github.com/kayden-vs/jobradar" }
           ]
         },
         "sentinel-proxy": {
@@ -1810,12 +1962,13 @@
             { label: "Repository", href: "https://github.com/kayden-vs/sentinel-proxy" }
           ]
         },
-        "flipkart-scraper": {
-          title: "Flipkart Price Tracker",
+        cipherbin: {
+          title: "CipherBin",
           type: "Project",
-          description: "Low-priority Scrapy project for Flipkart deal discovery with price-history validation and Telegram alerts.",
+          description: "Ephemeral code-sharing service designed with secure defaults: auth sessions, sanitization, and safe SQL execution.",
           links: [
-            { label: "Repository", href: "https://github.com/kayden-vs/flipkart-scraper" }
+            { label: "Repository", href: "https://github.com/kayden-vs/CipherBin" },
+            { label: "Live", href: "https://cipherbin.onrender.com" }
           ]
         },
         grpc: {
@@ -1839,13 +1992,13 @@
         python: {
           title: "Python",
           type: "Language",
-          description: "Scripting and scraping runtime used for the Flipkart tracker workflow.",
+          description: "Scripting runtime powering JobRadar's multi-source fetchers, pipeline prefilter, and Groq AI scorer.",
           links: []
         },
-        scrapy: {
-          title: "Scrapy",
-          type: "Framework",
-          description: "Spider framework powering multi-query crawl, extraction logic, and retry-based scraping behavior.",
+        sqlite: {
+          title: "SQLite",
+          type: "Storage",
+          description: "Persistent deduplication store used in JobRadar to prevent repeat alerts across pipeline runs.",
           links: []
         },
         postgresql: {
@@ -1886,6 +2039,12 @@
           hint: "Section",
           search: "system map graph architecture",
           run: function () { jumpTo("system-map"); }
+        },
+        {
+          label: "Go to Internship",
+          hint: "Section",
+          search: "internship journalyst work job",
+          run: function () { jumpTo("internship"); }
         },
         {
           label: "Go to Experience",
@@ -1944,10 +2103,16 @@
           run: function () { window.open("https://cipherbin.onrender.com", "_blank", "noopener,noreferrer"); }
         },
         {
-          label: "Open Flipkart Tracker Repo",
+          label: "Open JobRadar Repo",
           hint: "External",
-          search: "flipkart scraper tracker github",
-          run: function () { window.open("https://github.com/kayden-vs/flipkart-scraper", "_blank", "noopener,noreferrer"); }
+          search: "jobradar job radar github",
+          run: function () { window.open("https://github.com/kayden-vs/jobradar", "_blank", "noopener,noreferrer"); }
+        },
+        {
+          label: "View Journalyst",
+          hint: "External",
+          search: "journalyst internship trade",
+          run: function () { window.open("https://journalyst.trade", "_blank", "noopener,noreferrer"); }
         },
         {
           label: "Download Resume",
@@ -1964,11 +2129,11 @@
           repo: "https://github.com/kayden-vs/zaraba",
           live: "https://zaraba.onrender.com"
         },
-        cipherbin: {
-          title: "CipherBin",
-          text: "Ephemeral code sharing service with auto-expiring snippets, secure sessions, and input sanitization.",
-          repo: "https://github.com/kayden-vs/CipherBin",
-          live: "https://cipherbin.onrender.com"
+        jobradar: {
+          title: "JobRadar",
+          text: "Automated job discovery pipeline: 10+ source fetchers, dual-key MD5 dedup, smart rule prefilter (~95% AI cost savings), Groq LLM scoring (1-10), and Telegram push alerts. Built with Python and zero paid infra.",
+          repo: "https://github.com/kayden-vs/jobradar",
+          live: "N/A"
         },
         "sentinel-proxy": {
           title: "Sentinel-Proxy",
@@ -1976,11 +2141,11 @@
           repo: "https://github.com/kayden-vs/sentinel-proxy",
           live: "N/A"
         },
-        "flipkart-scraper": {
-          title: "Flipkart Price Tracker",
-          text: "Scrapy-based tracker that scans configured Flipkart searches, verifies deals with PriceHistory.app, and dispatches Telegram alerts for stronger discount signals.",
-          repo: "https://github.com/kayden-vs/flipkart-scraper",
-          live: "N/A"
+        cipherbin: {
+          title: "CipherBin",
+          text: "Ephemeral code sharing service with auto-expiring snippets, secure sessions, and input sanitization.",
+          repo: "https://github.com/kayden-vs/CipherBin",
+          live: "https://cipherbin.onrender.com"
         }
       };
 
@@ -2089,8 +2254,9 @@
           "Name: Rohit Kumar Roy",
           "Role: Backend Systems Engineer",
           "Education: B.Tech CSE (IoT) 2023-2027",
-          "Stack: Go, gRPC, PostgreSQL, Redis",
-          "Projects: Zaraba, CipherBin, Sentinel-Proxy",
+          "Stack: Go, TypeScript, gRPC, PostgreSQL, Redis",
+          "Projects: Zaraba, JobRadar, Sentinel-Proxy, CipherBin",
+          "Internship: Backend Dev @ Journalyst (May 2026)",
           "Achievement: DoubleSlash 4.0 Finalist",
           "CP: 200+ LeetCode (60-day streak)",
           "",
@@ -2133,17 +2299,21 @@
           "Email: connect.rohitroy@gmail.com\n\n" +
           "## Education\n" +
           "- B.Tech, Computer Science and Engineering (IoT), Techno Main Salt Lake (Aug 2023 - May 2027)\n\n" +
+          "## Experience\n" +
+          "- Backend Developer Intern @ Journalyst (May 2026 - Nov 2026)\n" +
+          "  tRPC routers, CSV broker parsers, Drizzle ORM queries, BullMQ background jobs\n\n" +
           "## Technical Skills\n" +
-          "- Languages: Go, Python\n" +
-          "- Backend & Systems: gRPC, Protobuf, REST APIs, Microservices, Concurrency, System Design\n" +
-          "- Databases & Storage: PostgreSQL, Redis, MySQL\n" +
-          "- DevOps & Infrastructure: Docker, CI/CD (GitHub Actions)\n" +
+          "- Languages: Go, TypeScript, Python\n" +
+          "- Backend & Systems: gRPC, Protobuf, tRPC, REST APIs, Microservices, Concurrency, System Design\n" +
+          "- Databases & Storage: PostgreSQL, Redis, MySQL, SQLite, Drizzle ORM\n" +
+          "- DevOps & Infrastructure: Docker, CI/CD (GitHub Actions), BullMQ\n" +
           "- Observability & Testing: Prometheus, Unit & Integration Testing, Benchmarking\n" +
           "- Tools & Systems: Linux, Git\n\n" +
           "## Projects\n" +
           "- Zaraba: realtime exchange, order matching, gRPC architecture, fixed-point arithmetic\n" +
-          "- CipherBin: ephemeral code sharing, auth sessions, secure SQL operations\n" +
-          "- Sentinel-Proxy: streaming traffic inspection, adaptive threshold anomaly detection\n\n" +
+          "- JobRadar: automated job pipeline, 10+ sources, Groq AI scoring, Telegram alerts\n" +
+          "- Sentinel-Proxy: streaming traffic inspection, adaptive threshold anomaly detection\n" +
+          "- CipherBin: ephemeral code sharing, auth sessions, secure SQL operations\n\n" +
           "## Achievements\n" +
           "- Finalist, DoubleSlash 4.0 (Cybersecurity Track)\n" +
           "- 200+ LeetCode solved (60-day streak)";
@@ -2157,10 +2327,10 @@
           owner: "Rohit Kumar Roy",
           role: "Backend Systems Engineer",
           endpoint: "api.rohitroy.com/skills",
-          languages: ["Go", "Python"],
-          backend_systems: ["gRPC", "Protobuf", "REST APIs", "Microservices", "Concurrency", "System Design"],
-          databases_storage: ["PostgreSQL", "Redis", "MySQL"],
-          devops_infra: ["Docker", "CI/CD (GitHub Actions)"],
+          languages: ["Go", "TypeScript", "Python"],
+          backend_systems: ["gRPC", "Protobuf", "tRPC", "REST APIs", "Microservices", "Concurrency", "System Design"],
+          databases_storage: ["PostgreSQL", "Redis", "MySQL", "SQLite", "Drizzle ORM"],
+          devops_infra: ["Docker", "CI/CD (GitHub Actions)", "BullMQ"],
           observability_testing: ["Prometheus", "Unit Testing", "Integration Testing", "Benchmarking"],
           tools_systems: ["Linux", "Git"]
         };
@@ -2539,8 +2709,176 @@
         window.requestAnimationFrame(animate);
       }
 
+      function initJobRadarSimulation() {
+        const canvas = document.getElementById("jobradar-canvas");
+        if (!canvas) return;
+        const ctx = canvas.getContext("2d");
+        if (!ctx) return;
+
+        const fetchedEl = document.getElementById("jobradar-fetched");
+        const filteredEl = document.getElementById("jobradar-filtered");
+        const alertedEl = document.getElementById("jobradar-alerted");
+
+        let angle = 0;
+        let blips = [];
+        let fetchedCount = 0;
+        let filteredCount = 0;
+        let alertedCount = 0;
+        let frameCount = 0;
+
+        const SOURCES = ["ATS", "YC", "HN", "Scrapy", "Reddit", "RSS", "Cutshort"];
+        const COLORS = { safe: "rgba(69,252,230,0.88)", ai: "rgba(185,255,232,0.95)", filtered: "rgba(255,113,108,0.7)" };
+
+        function resize() {
+          canvas.width = canvas.clientWidth || 340;
+          canvas.height = canvas.clientHeight || 120;
+        }
+
+        function spawnBlip(cx, cy, radius) {
+          const sourceAngle = Math.random() * Math.PI * 2;
+          const dist = (0.3 + Math.random() * 0.6) * radius;
+          const isFiltered = Math.random() < 0.72;
+          const isAlerted = !isFiltered && Math.random() < 0.35;
+          fetchedCount += 1;
+          if (isFiltered) filteredCount += 1;
+          else if (isAlerted) alertedCount += 1;
+          blips.push({
+            x: cx + Math.cos(sourceAngle) * dist,
+            y: cy + Math.sin(sourceAngle) * dist,
+            age: 0,
+            maxAge: 90 + Math.floor(Math.random() * 60),
+            filtered: isFiltered,
+            alerted: isAlerted,
+            size: isAlerted ? 4.5 : 2.8
+          });
+        }
+
+        function draw() {
+          resize();
+          const W = canvas.width;
+          const H = canvas.height;
+          const cx = W * 0.38;
+          const cy = H / 2;
+          const radius = Math.min(cx, cy) - 6;
+
+          ctx.clearRect(0, 0, W, H);
+
+          // Background
+          ctx.fillStyle = "rgba(12,14,17,0.96)";
+          ctx.fillRect(0, 0, W, H);
+
+          // Radar rings
+          [0.33, 0.66, 1].forEach(function(r) {
+            ctx.beginPath();
+            ctx.arc(cx, cy, radius * r, 0, Math.PI * 2);
+            ctx.strokeStyle = "rgba(69,252,230,0.12)";
+            ctx.lineWidth = 1;
+            ctx.stroke();
+          });
+
+          // Cross hairs
+          ctx.strokeStyle = "rgba(69,252,230,0.1)";
+          ctx.beginPath(); ctx.moveTo(cx - radius, cy); ctx.lineTo(cx + radius, cy); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(cx, cy - radius); ctx.lineTo(cx, cy + radius); ctx.stroke();
+
+          // Sweep gradient
+          const sweepGrad = ctx.createConicalGradient
+            ? ctx.createConicalGradient(cx, cy, angle - 0.9, angle)
+            : null;
+
+          // Sweep line
+          const sweepEndX = cx + Math.cos(angle) * radius;
+          const sweepEndY = cy + Math.sin(angle) * radius;
+          ctx.beginPath();
+          ctx.moveTo(cx, cy);
+          ctx.lineTo(sweepEndX, sweepEndY);
+          ctx.strokeStyle = "rgba(69,252,230,0.75)";
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+
+          // Sweep fade arc (glow trail)
+          const trailLen = Math.PI / 3;
+          const grad = ctx.createRadialGradient(cx, cy, 0, cx, cy, radius);
+          grad.addColorStop(0, "rgba(69,252,230,0.0)");
+          grad.addColorStop(1, "rgba(69,252,230,0.04)");
+          ctx.beginPath();
+          ctx.moveTo(cx, cy);
+          ctx.arc(cx, cy, radius, angle - trailLen, angle);
+          ctx.closePath();
+          ctx.fillStyle = grad;
+          ctx.fill();
+
+          // Center dot
+          ctx.beginPath();
+          ctx.arc(cx, cy, 3, 0, Math.PI * 2);
+          ctx.fillStyle = "rgba(69,252,230,0.9)";
+          ctx.fill();
+
+          // Blips
+          blips = blips.filter(function(b) {
+            b.age += 1;
+            const life = 1 - b.age / b.maxAge;
+            const alpha = life < 0.3 ? life / 0.3 : 1;
+            if (b.alerted) {
+              // Pulsing ring for alerted jobs
+              ctx.beginPath();
+              ctx.arc(b.x, b.y, b.size + (1 - life) * 6, 0, Math.PI * 2);
+              ctx.strokeStyle = "rgba(185,255,232," + (alpha * 0.5).toFixed(2) + ")";
+              ctx.lineWidth = 1;
+              ctx.stroke();
+              ctx.beginPath();
+              ctx.arc(b.x, b.y, b.size, 0, Math.PI * 2);
+              ctx.fillStyle = "rgba(185,255,232," + alpha.toFixed(2) + ")";
+              ctx.fill();
+            } else if (b.filtered) {
+              ctx.beginPath();
+              ctx.arc(b.x, b.y, b.size * 0.7, 0, Math.PI * 2);
+              ctx.fillStyle = "rgba(255,113,108," + (alpha * 0.45).toFixed(2) + ")";
+              ctx.fill();
+            } else {
+              ctx.beginPath();
+              ctx.arc(b.x, b.y, b.size, 0, Math.PI * 2);
+              ctx.fillStyle = "rgba(69,252,230," + alpha.toFixed(2) + ")";
+              ctx.fill();
+            }
+            return b.age < b.maxAge;
+          });
+
+          // Right panel: source labels
+          const panelX = cx + radius + 14;
+          ctx.font = "9px Space Mono";
+          ctx.fillStyle = "rgba(185,255,232,0.55)";
+          ctx.fillText("SOURCES", panelX, cy - 42);
+          SOURCES.forEach(function(src, i) {
+            const py = cy - 28 + i * 13;
+            ctx.fillStyle = "rgba(171,171,172,0.5)";
+            ctx.fillText("[" + src + "]", panelX, py);
+          });
+
+          // Spawn blips every ~40 frames when sweep is near 0
+          frameCount += 1;
+          if (frameCount % 38 === 0) {
+            const count = 2 + Math.floor(Math.random() * 4);
+            for (let i = 0; i < count; i++) spawnBlip(cx, cy, radius);
+          }
+
+          angle = (angle + 0.022) % (Math.PI * 2);
+
+          if (fetchedEl) fetchedEl.textContent = String(fetchedCount);
+          if (filteredEl) filteredEl.textContent = String(filteredCount);
+          if (alertedEl) alertedEl.textContent = String(alertedCount);
+
+          window.requestAnimationFrame(draw);
+        }
+
+        resize();
+        window.addEventListener("resize", resize);
+        window.requestAnimationFrame(draw);
+      }
+
       function initProjectSimulations() {
         initSentinelSimulation();
+        initJobRadarSimulation();
       }
 
       function setActiveNav(id) {
@@ -2563,8 +2901,9 @@
           "whoami                   Identity summary\n" +
           "skills                   Technical skills overview\n" +
           "projects                 List shipped projects\n" +
+          "internship               Current internship details\n" +
           "map                      Jump to interactive system map\n" +
-          "show <project>           Detailed project output (zaraba | cipherbin | sentinel-proxy | flipkart-scraper)\n" +
+          "show <project>           Detailed project output (zaraba | jobradar | sentinel-proxy | cipherbin)\n" +
           "education                Education details\n" +
           "achievements             Highlights and milestones\n" +
           "contact                  Email and public channels\n" +
@@ -2573,8 +2912,8 @@
           "mode <type>              Switch mode (recruiter | engineer)\n" +
           "palette                  Open command palette\n" +
           "resume                   Resume file and download path\n" +
-          "open <target>            Open known links (github | linkedin | zaraba | cipherbin | sentinel | flipkart)\n" +
-          "goto <section>           Scroll to section (home/skills/projects/map/experience/terminal/contact)\n" +
+          "open <target>            Open known links (github | linkedin | zaraba | cipherbin | sentinel | jobradar | journalyst)\n" +
+          "goto <section>           Scroll to section (home/skills/projects/map/internship/experience/terminal/contact)\n" +
           "history                  Show command history\n" +
           "clear                    Clear terminal output"
         );
@@ -2669,23 +3008,37 @@
           );
         } else if (command === "skills") {
           printText(
-            "LANGUAGES: Go, Python\n" +
-            "BACKEND: gRPC, Protobuf, REST APIs, Microservices, Concurrency\n" +
-            "DATABASES: PostgreSQL, Redis, MySQL\n" +
-            "DEVOPS: Docker, CI/CD (GitHub Actions), Linux\n" +
+            "LANGUAGES: Go, TypeScript, Python\n" +
+            "BACKEND: gRPC, Protobuf, tRPC, REST APIs, Microservices, Concurrency\n" +
+            "DATABASES: PostgreSQL, Redis, MySQL, SQLite, Drizzle ORM\n" +
+            "DEVOPS: Docker, CI/CD (GitHub Actions), BullMQ, Linux\n" +
             "QUALITY: Prometheus, Unit & Integration Testing, Benchmarking"
+          );
+        } else if (command === "internship") {
+          printText(
+            "ROLE: Backend Developer Intern\n" +
+            "COMPANY: Journalyst (journalyst.trade)\n" +
+            "DURATION: May 2026 - Nov 2026 (6 months)\n" +
+            "STACK: TypeScript, tRPC, Drizzle ORM, BullMQ, PostgreSQL, Redis\n\n" +
+            "RESPONSIBILITIES:\n" +
+            "  - Writing tRPC routers for type-safe API contracts\n" +
+            "  - Building CSV parsers for broker export formats\n" +
+            "  - Authoring Drizzle ORM queries for financial data\n" +
+            "  - Implementing BullMQ background jobs for async processing\n\n" +
+            "CONTEXT: Journalyst is an AI-powered trade journal platform.\n" +
+            "Real production code. Real traders' financial data."
           );
         } else if (command === "projects") {
           printText(
             "1) Zaraba (Jan 2026 - Mar 2026)\n" +
             "   Go, gRPC, Protobuf, Templ\n" +
-            "2) CipherBin (Sept 2025)\n" +
-            "   Go, PostgreSQL, Templ, Chi\n" +
+            "2) JobRadar (Apr 2025 - May 2025)\n" +
+            "   Python, Groq LLM, SQLite, Telegram Bot API\n" +
             "3) Sentinel-Proxy (Mar 2026)\n" +
             "   Go, gRPC streaming, Redis\n" +
-            "4) Flipkart Price Tracker (Mar 2025 - Jun 2025) [Low Priority]\n" +
-            "   Python, Scrapy, PriceHistory API, Telegram Bot API\n\n" +
-            "Tip: run show zaraba | show cipherbin | show sentinel-proxy | show flipkart-scraper"
+            "4) CipherBin (Sept 2025)\n" +
+            "   Go, PostgreSQL, Templ, Chi\n\n" +
+            "Tip: run show zaraba | show jobradar | show sentinel-proxy | show cipherbin"
           );
         } else if (command === "map") {
           jumpTo("system-map");
@@ -2694,7 +3047,7 @@
           const key = args[0];
           const details = projectDetails[key];
           if (!details) {
-            printText("Unknown project. Use: show zaraba | show cipherbin | show sentinel-proxy | show flipkart-scraper", "text-error");
+            printText("Unknown project. Use: show zaraba | show jobradar | show sentinel-proxy | show cipherbin", "text-error");
           } else {
             printText(
               "PROJECT: " + details.title + "\n" +
@@ -2752,11 +3105,12 @@
             zaraba: "https://zaraba.onrender.com",
             cipherbin: "https://cipherbin.onrender.com",
             sentinel: "https://github.com/kayden-vs/sentinel-proxy",
-            flipkart: "https://github.com/kayden-vs/flipkart-scraper"
+            jobradar: "https://github.com/kayden-vs/jobradar",
+            journalyst: "https://journalyst.trade"
           };
           const url = map[target];
           if (!url) {
-            printText("Unknown target. Use: open github | open linkedin | open zaraba | open cipherbin | open sentinel | open flipkart", "text-error");
+            printText("Unknown target. Use: open github | open linkedin | open zaraba | open cipherbin | open sentinel | open jobradar | open journalyst", "text-error");
           } else {
             window.open(url, "_blank", "noopener,noreferrer");
             printText("Opened: " + url, "text-primary");
@@ -2765,7 +3119,7 @@
           const section = args[0];
           const id = sections[section];
           if (!id) {
-            printText("Unknown section. Use: goto home|skills|projects|experience|terminal|contact", "text-error");
+            printText("Unknown section. Use: goto home|skills|projects|map|internship|experience|terminal|contact", "text-error");
           } else {
             jumpTo(id);
             printText("Jumped to section: " + section, "text-primary");
