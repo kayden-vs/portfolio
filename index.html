@@ -205,33 +205,6 @@
       transform: translateY(-3px);
     }
 
-    body[data-mode="recruiter"] .mode-engineer {
-      display: none !important;
-    }
-
-    body[data-mode="engineer"] .mode-recruiter {
-      display: none !important;
-    }
-
-    .mode-btn {
-      border: 1px solid rgba(117, 117, 118, 0.35);
-      background: #121315;
-      color: #ababac;
-      padding: 0.35rem 0.6rem;
-      font-family: "Space Mono", monospace;
-      font-size: 10px;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      transition: all 180ms ease;
-    }
-
-    .mode-btn.active {
-      background: #b9ffe8;
-      color: #006653;
-      border-color: #b9ffe8;
-      box-shadow: 0 0 14px rgba(185, 255, 232, 0.35);
-    }
-
     body.mode-glitching::before {
       content: "";
       position: fixed;
@@ -1177,13 +1150,6 @@
       .success-toast {
         transition: none;
       }
-
-      body.mode-glitching::before,
-      body.mode-glitching main,
-      body.mode-glitching header,
-      body.mode-glitching aside {
-        animation: none;
-      }
     }
   </style>
 </head>
@@ -1231,10 +1197,6 @@
         <button id="palette-trigger" class="hidden sm:inline-flex px-2 py-1 text-[10px] font-mono uppercase tracking-[0.14em] text-on-surface-variant border border-outline-variant/30 hover:text-primary hover:border-primary/50 transition-all" aria-label="Open command palette">
           Ctrl+K
         </button>
-        <div class="hidden md:flex items-center gap-1 bg-surface-container-high border border-outline-variant/30 p-1">
-          <button class="mode-btn" data-mode-btn="recruiter" aria-pressed="false">Recruiter</button>
-          <button class="mode-btn" data-mode-btn="engineer" aria-pressed="false">Engineer</button>
-        </div>
         <button id="open-terminal" class="p-2 rounded border border-outline-variant/30 text-primary hover:bg-surface-container-high transition-all" aria-label="Jump to terminal section">
           <span class="material-symbols-outlined">terminal</span>
         </button>
@@ -1280,10 +1242,7 @@
             ROHIT_KUMAR_ROY
             <span class="block mt-2 text-primary terminal-glow text-2xl sm:text-3xl lg:text-4xl">&gt; BUILDING_RELIABLE_BACKENDS</span>
           </h1>
-          <p class="mode-recruiter max-w-2xl text-on-surface-variant text-base sm:text-lg leading-relaxed">
-            Backend engineer with a bias toward reliability. I write Go, design APIs that don't surprise you, and build systems I'd actually want to debug. 3rd year CS at TMSL, Kolkata.
-          </p>
-          <p class="mode-engineer max-w-2xl text-on-surface-variant text-base sm:text-lg leading-relaxed">
+          <p class="max-w-2xl text-on-surface-variant text-base sm:text-lg leading-relaxed">
             Backend in Go. I've built things that needed to be fast, things that needed to be correct, and one or two things that needed to be both. I prefer explicit over clever, and I'd rather have useful logs than a clean abstraction that hides what's happening.
           </p>
           <div class="flex flex-wrap gap-4">
@@ -1333,8 +1292,7 @@
         <div class="skills-focus-grid">
           <div>
             <h2 class="mt-4 font-headline text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tighter uppercase">Skills Command Center</h2>
-            <p class="mode-recruiter mt-4 max-w-2xl text-on-surface-variant leading-relaxed">This is the strongest signal in my portfolio: the backend stack I actively use to ship reliable products, from protocol contracts to runtime observability.</p>
-            <p class="mode-engineer mt-4 max-w-2xl text-on-surface-variant leading-relaxed">Go-first services with gRPC and Protobuf interfaces, PostgreSQL and Redis data paths, Linux and Docker deployment, and Prometheus-led health tracking for stable production behavior.</p>
+            <p class="mt-4 max-w-2xl text-on-surface-variant leading-relaxed">Go-first services with gRPC and Protobuf interfaces, PostgreSQL and Redis data paths, Linux and Docker deployment, and Prometheus-led health tracking for stable production behavior.</p>
 
             <div class="skills-chip-row">
               <span>Go-first architecture</span>
@@ -1478,8 +1436,7 @@
               <span class="font-mono text-[10px] uppercase px-2 py-1 bg-surface-container-highest text-on-surface-variant">Jan 2026 - Mar 2026</span>
             </div>
             <h3 class="font-headline text-3xl font-bold uppercase mb-3">Zaraba</h3>
-            <p class="mode-recruiter text-sm text-on-surface-variant leading-relaxed max-w-3xl">Crypto exchange application with realtime trading, order matching, and wallet systems.</p>
-            <p class="mode-engineer text-sm text-on-surface-variant leading-relaxed max-w-3xl">Designed as a gRPC-first architecture splitting API, trading core, and market/wallet services. Added fixed-point arithmetic to avoid floating-point drift in financial execution paths.</p>
+            <p class="text-sm text-on-surface-variant leading-relaxed max-w-3xl">Designed as a gRPC-first architecture splitting API, trading core, and market/wallet services. Added fixed-point arithmetic to avoid floating-point drift in financial execution paths.</p>
             <p class="project-thesis mt-3 text-[11px] font-mono uppercase tracking-[0.12em] text-primary">Thesis: deterministic execution over noisy realtime input.</p>
             <div class="mt-5 flex flex-wrap gap-2 text-[10px] font-mono uppercase">
               <span class="px-2 py-1 bg-surface-container-highest">Go</span>
@@ -1497,8 +1454,7 @@
         <article class="project-card float-on-hover md:col-span-4 bg-surface-container-low border border-outline-variant/20 p-6 h-full">
             <h3 class="font-headline text-2xl font-bold uppercase mb-2">JobRadar</h3>
             <p class="font-mono text-[10px] uppercase text-on-surface-variant mb-3">Apr 2025 - May 2025</p>
-            <p class="mode-recruiter text-sm text-on-surface-variant leading-relaxed">Automated job discovery pipeline that aggregates 10+ sources, deduplicates listings, scores matches with AI, and sends Telegram alerts every morning.</p>
-            <p class="mode-engineer text-sm text-on-surface-variant leading-relaxed">Multi-stage pipeline: source fetchers (ATS APIs, YC, Internshala, RSS, HN, Reddit) → normalized MD5 dedup → rule-based prefilter (cuts ~95% AI cost) → Groq LLM scorer → Telegram push. Built with Python, SQLite, and zero paid infra.</p>
+            <p class="text-sm text-on-surface-variant leading-relaxed">Multi-stage pipeline: source fetchers (ATS APIs, YC, Internshala, RSS, HN, Reddit) → normalized MD5 dedup → rule-based prefilter (cuts ~95% AI cost) → Groq LLM scorer → Telegram push. Built with Python, SQLite, and zero paid infra.</p>
             <p class="project-thesis mt-3 text-[11px] font-mono uppercase tracking-[0.12em] text-primary">Thesis: filter ruthlessly before scoring expensively.</p>
             <!-- JobRadar Radar Sweep Animation -->
             <div class="jobradar-sim mt-4" aria-label="JobRadar pipeline simulation" id="jobradar-sim">
@@ -1527,8 +1483,7 @@
         <article class="project-card float-on-hover md:col-span-4 bg-surface-container-low border border-outline-variant/20 p-6 h-full">
             <h3 class="font-headline text-2xl font-bold uppercase mb-2">Sentinel-Proxy</h3>
             <p class="font-mono text-[10px] uppercase text-on-surface-variant mb-3">Mar 2026</p>
-            <p class="mode-recruiter text-sm text-on-surface-variant leading-relaxed">Reverse proxy that monitors outgoing traffic to detect suspicious data transfer in realtime.</p>
-            <p class="mode-engineer text-sm text-on-surface-variant leading-relaxed">Uses a streaming inspection pipeline and Redis-backed behavior tracking with adaptive thresholds to reduce false positives while preserving detection sensitivity.</p>
+            <p class="text-sm text-on-surface-variant leading-relaxed">Uses a streaming inspection pipeline and Redis-backed behavior tracking with adaptive thresholds to reduce false positives while preserving detection sensitivity.</p>
             <p class="project-thesis mt-3 text-[11px] font-mono uppercase tracking-[0.12em] text-primary">Thesis: observe behavior, not just packets.</p>
             <div class="sim-card-shell mt-4" aria-label="Sentinel packet stream simulation">
               <div class="sim-head">
@@ -1566,8 +1521,7 @@
               <h3 class="font-headline text-2xl font-bold uppercase">CipherBin</h3>
             </div>
             <p class="font-mono text-[10px] uppercase text-on-surface-variant mb-3">Sept 2025</p>
-            <p class="mode-recruiter text-sm text-on-surface-variant leading-relaxed">Ephemeral code-sharing service where snippets auto-expire after a set time.</p>
-            <p class="mode-engineer text-sm text-on-surface-variant leading-relaxed">Implemented secure session auth, input sanitization, and prepared statements with a modular PostgreSQL design using clean architecture boundaries.</p>
+            <p class="text-sm text-on-surface-variant leading-relaxed">Implemented secure session auth, input sanitization, and prepared statements with a modular PostgreSQL design using clean architecture boundaries.</p>
             <p class="project-thesis mt-3 text-[11px] font-mono uppercase tracking-[0.12em] text-primary">Thesis: secure defaults make speed sustainable.</p>
             <p class="mt-3 font-mono text-[10px] uppercase text-primary">Go | PostgreSQL | Templ | Chi</p>
             <div class="mt-4 flex gap-3">
@@ -1584,8 +1538,7 @@
         <span class="font-mono text-xs uppercase tracking-[0.28em] text-primary">ARCHITECTURE.GRAPH</span>
       </div>
       <h2 class="font-headline text-4xl sm:text-5xl font-bold tracking-tighter uppercase">System Map</h2>
-      <p class="mode-recruiter mt-4 max-w-3xl text-on-surface-variant leading-relaxed">Interactive graph of how projects connect to core technologies.</p>
-      <p class="mode-engineer mt-4 max-w-3xl text-on-surface-variant leading-relaxed">Click a node to inspect design intent and dependency relationships between projects, protocols, and storage layers.</p>
+      <p class="mt-4 max-w-3xl text-on-surface-variant leading-relaxed">Click a node to inspect design intent and dependency relationships between projects, protocols, and storage layers.</p>
 
       <div class="mt-8 grid grid-cols-1 lg:grid-cols-12 gap-6">
         <div class="lg:col-span-8 bg-surface-container-low border border-outline-variant/20 p-4">
@@ -1651,8 +1604,7 @@
           </div>
         </div>
 
-        <p class="mode-recruiter text-sm text-on-surface-variant leading-relaxed max-w-2xl">Backend intern at Journalyst, an AI-powered trade journal built for active traders. Writing production TypeScript that handles real financial data.</p>
-        <p class="mode-engineer text-sm text-on-surface-variant leading-relaxed max-w-2xl">Writing tRPC routers, CSV parsers for broker exports, Drizzle ORM queries, and BullMQ background jobs. Real production code handling actual traders' financial data.</p>
+        <p class="text-sm text-on-surface-variant leading-relaxed max-w-2xl">Writing tRPC routers, CSV parsers for broker exports, Drizzle ORM queries, and BullMQ background jobs. Real production code handling actual traders' financial data.</p>
 
         <div class="skills-chip-row mt-6">
           <span>TypeScript</span>
@@ -1875,7 +1827,6 @@
       const navLinks = Array.from(document.querySelectorAll("[data-nav]"));
       const sectionEls = Array.from(document.querySelectorAll("section[id]"));
       const revealEls = Array.from(document.querySelectorAll(".reveal"));
-      const modeButtons = Array.from(document.querySelectorAll("[data-mode-btn]"));
       const mapNodes = Array.from(document.querySelectorAll("[data-node]"));
       const mapEdges = Array.from(document.querySelectorAll("[data-edge]"));
       const mapNodeTitle = document.getElementById("map-node-title");
@@ -1906,7 +1857,7 @@
 
       const history = [];
       let historyIndex = -1;
-      let currentMode = "recruiter";
+      let currentMode = "engineer";
       let paletteSelection = 0;
       let filteredActions = [];
       let contactToastTimer = null;
@@ -2057,18 +2008,6 @@
           hint: "Section",
           search: "contact connect push",
           run: function () { jumpTo("contact"); }
-        },
-        {
-          label: "Switch to Recruiter Mode",
-          hint: "Mode",
-          search: "recruiter concise mode",
-          run: function () { setMode("recruiter", true); }
-        },
-        {
-          label: "Switch to Engineer Mode",
-          hint: "Mode",
-          search: "engineer deep mode",
-          run: function () { setMode("engineer", true); }
         },
         {
           label: "Focus Terminal",
@@ -2249,7 +2188,7 @@
           "Kernel: Linux (web runtime)",
           "Shell: zsh-inspired web shell",
           "Theme: Terminal Authority Dark",
-          "Mode: " + currentMode.toUpperCase(),
+          "Mode: ENGINEER",
           "",
           "Name: Rohit Kumar Roy",
           "Role: Backend Systems Engineer",
@@ -2460,37 +2399,10 @@
         return false;
       }
 
-      function triggerModeGlitch() {
-        document.body.classList.remove("mode-glitching");
-        void document.body.offsetWidth;
-        document.body.classList.add("mode-glitching");
-
-        setTimeout(function () {
-          document.body.classList.remove("mode-glitching");
-        }, 240);
-      }
-
       function setMode(mode, announce) {
-        if (!["recruiter", "engineer"].includes(mode)) return;
-        const modeChanged = document.body.hasAttribute("data-mode") && currentMode !== mode;
-        currentMode = mode;
-        document.body.setAttribute("data-mode", mode);
-        localStorage.setItem("portfolioMode", mode);
-
-        if (modeChanged) {
-          triggerModeGlitch();
-        }
-
-        modeButtons.forEach(function (button) {
-          const active = button.dataset.modeBtn === mode;
-          button.classList.toggle("active", active);
-          button.setAttribute("aria-pressed", active ? "true" : "false");
-        });
-
-        if (announce) {
-          printText("Mode switched to " + mode.toUpperCase() + ".", "text-primary");
-          scrollOutput();
-        }
+        currentMode = "engineer";
+        document.body.setAttribute("data-mode", "engineer");
+        localStorage.setItem("portfolioMode", "engineer");
       }
 
       function renderMapNode(nodeId) {
@@ -2909,7 +2821,6 @@
           "contact                  Email and public channels\n" +
           "social                   Social links\n" +
           "send                     Jump to the contact uplink form\n" +
-          "mode <type>              Switch mode (recruiter | engineer)\n" +
           "palette                  Open command palette\n" +
           "resume                   Resume file and download path\n" +
           "open <target>            Open known links (github | linkedin | zaraba | cipherbin | sentinel | jobradar | journalyst)\n" +
@@ -2979,7 +2890,7 @@
           const sudoAction = args.join(" ");
           if (sudoAction === "hire rohit") {
             const mailto = "mailto:connect.rohitroy@gmail.com?subject=Interview%20Opportunity%20for%20Rohit%20Kumar%20Roy&body=Hi%20Rohit%2C%0A%0AI%20came%20through%20your%20portfolio%20and%20would%20like%20to%20discuss%20an%20opportunity.%0A";
-            printText("[sudo] password for recruiter: ********", "text-on-surface-variant");
+            printText("[sudo] password for rohit: ********", "text-on-surface-variant");
             printText("Access granted. Deploying celebratory signal storm...", "text-primary");
             triggerTerminalAsciiConfetti();
             setTimeout(function () {
@@ -3083,13 +2994,7 @@
           jumpTo("contact");
           printText("Opening secure contact uplink. Fill the contact form in the Connect section.", "text-primary");
         } else if (command === "mode") {
-          const targetMode = args[0];
-          if (!["recruiter", "engineer"].includes(targetMode)) {
-            printText("Invalid mode. Use: mode recruiter | mode engineer", "text-error");
-          } else {
-            setMode(targetMode, false);
-            printText("Mode switched to " + targetMode.toUpperCase() + ".", "text-primary");
-          }
+          printText("Mode switching is disabled. Engineer mode is permanently active.", "text-on-surface-variant");
         } else if (command === "palette") {
           openPalette();
           printText("Command palette opened. Search actions instantly.", "text-primary");
@@ -3161,7 +3066,7 @@
           { line: "[ 0.702 ] Loading skill modules [Go,gRPC,Docker] [ OK ]", delay: 190 },
           { line: "[ 0.896 ] Synchronizing project manifests ........ [ OK ]", delay: 175 },
           { line: "[ 1.072 ] Bringing up Sentinel signatures ........ [ OK ]", delay: 170 },
-          { line: "[ 1.253 ] Activating recruiter/engineer modes .... [ OK ]", delay: 180 },
+          { line: "[ 1.253 ] Activating engineer mode profile ....... [ OK ]", delay: 180 },
           { line: "[ 1.442 ] Wiring command palette shortcuts ....... [ OK ]", delay: 175 },
           { line: "[ 1.628 ] Handshake root@portfolio:~ ............ [ OK ]", delay: 165 },
           { line: "[ 1.804 ] Boot target reached: web-session ....... [ OK ]", delay: 165 }
@@ -3266,7 +3171,7 @@
           revealRootSection();
         }
 
-        setMode(localStorage.getItem("portfolioMode") || "recruiter", false);
+        setMode("engineer", false);
 
         const sectionObserver = new IntersectionObserver(
           function (entries) {
@@ -3418,12 +3323,6 @@
         });
       });
 
-      modeButtons.forEach(function (button) {
-        button.addEventListener("click", function () {
-          const mode = button.dataset.modeBtn;
-          setMode(mode, true);
-        });
-      });
 
       if (contactForm) {
         contactForm.addEventListener("submit", async function (event) {
