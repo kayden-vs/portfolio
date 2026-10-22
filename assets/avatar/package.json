@@ -1,0 +1,1 @@
+{"name":"portfolio-dot","private":true,"type":"module","license":"AGPL-3.0-only","scripts":{"build":"esbuild companion.js --bundle --format=iife --minify --outfile=renderer.js --legal-comments=inline"},"dependencies":{"@bible-strong/avatar-web":"0.1.0"},"devDependencies":{"esbuild":"0.28.2"}}
