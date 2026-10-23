@@ -361,7 +361,9 @@
     },
     { passive: true },
   );
-  document.addEventListener("pointerleave", () => {
+  document.addEventListener("pointerleave", (event) => {
+    // A lifted finger ends its pointer immediately; it must not cancel the tap's remark.
+    if (event.pointerType === "touch") return;
     pointerSeen = false;
     clearTimeout(hoverTimer);
     hoverTarget = null;
@@ -1057,7 +1059,8 @@
       ],
     };
     if (command === "snack") feedKirby();
-    else if (terminalReactions[command]) react(...terminalReactions[command]);
+    else if (Object.hasOwn(terminalReactions, command))
+      react(...terminalReactions[command]);
     else if (!commands.includes(command))
       react(
         "confused",

@@ -47,6 +47,7 @@ Use Node.js and Playwright with Chromium installed. A regular local Playwright i
 ```sh
 PLAYWRIGHT_MODULE=/absolute/path/to/playwright/index.mjs node scripts/verify.mjs
 PLAYWRIGHT_MODULE=/absolute/path/to/playwright/index.mjs node scripts/verify-dot.mjs
+PLAYWRIGHT_MODULE=/absolute/path/to/playwright/index.mjs node scripts/verify-kirby.mjs
 ```
 
 The local preview server must be running. Set `PORTFOLIO_URL` to test a different preview address. Browser installation paths can be configured through Playwright's standard `PLAYWRIGHT_BROWSERS_PATH` environment variable. Reports and screenshots are written to the ignored `artifacts/` directory.

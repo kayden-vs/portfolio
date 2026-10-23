@@ -524,6 +524,37 @@ h2 em {
     color 0.2s,
     border-color 0.2s;
 }
+.project-writing {
+  margin-top: 22px;
+  max-width: 35em;
+  font: 16px/1.55 var(--sans);
+  color: var(--muted);
+}
+.project-writing summary {
+  width: fit-content;
+  cursor: pointer;
+}
+.project-writing summary::marker {
+  font-size: 0.75em;
+}
+.project-writing summary:hover,
+.project-writing a:hover {
+  color: var(--accent);
+}
+.project-writing ul {
+  list-style: none;
+  padding: 0 0 0 16px;
+  margin: 16px 0 0;
+  border-left: 1px solid var(--line);
+}
+.project-writing li + li {
+  margin-top: 14px;
+}
+.project-writing a {
+  text-decoration: underline;
+  text-decoration-color: var(--line);
+  text-underline-offset: 4px;
+}
 .project-links a:hover {
   color: var(--accent);
   border-color: var(--accent);

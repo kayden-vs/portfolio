@@ -31,7 +31,7 @@ try {
     await page.waitForTimeout(400);
     assert.ok(
       (await avatar.innerHTML()) !== initial,
-      `${url}: Dot reacts to opening the guide`,
+      `${url}: Kirby reacts to opening the guide`,
     );
     await page.locator("#dot-follow").click();
     await page.mouse.move(330, 300);
@@ -43,7 +43,7 @@ try {
           el.classList.contains("following") &&
           el.getBoundingClientRect().left < 450,
       );
-    assert.ok(follows, `${url}: visible Dot follows the pointer`);
+    assert.ok(follows, `${url}: visible Kirby follows the pointer`);
     await page.locator("#dot-launcher").click();
     assert.equal(
       await page

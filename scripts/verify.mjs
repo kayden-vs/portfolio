@@ -101,14 +101,14 @@ try {
   await page.waitForTimeout(950);
   await page.locator("#dot-launcher").click();
   check(
-    "Dot opens a visible guide",
+    "Kirby opens a visible guide",
     await page.locator("#dot-panel").isVisible(),
   );
   await page.locator("#dot-follow").click();
   await page.mouse.move(330, 300);
   await page.waitForTimeout(650);
   check(
-    "Dot follows the cursor when invited",
+    "Kirby follows the cursor when invited",
     await page
       .locator("#dot-character")
       .evaluate(
@@ -119,7 +119,7 @@ try {
   );
   await page.locator("#dot-launcher").click();
   check(
-    "Dot can return to its dock",
+    "Kirby can return to its dock",
     !(await page
       .locator("#dot-character")
       .evaluate((el) => el.classList.contains("following"))),
@@ -128,12 +128,12 @@ try {
   await page.locator("#dot-launcher").click();
   await page.locator("#dot-hide").click();
   check(
-    "Dot can be hidden",
+    "Kirby can be hidden",
     !(await page.locator("#dot-character").isVisible()),
   );
   await page.locator("#dot-launcher").click();
   check(
-    "Dot can be restored",
+    "Kirby can be restored",
     await page.locator("#dot-character").isVisible(),
   );
   await page.locator("#dot-close").click();
@@ -387,7 +387,7 @@ try {
       .evaluate((element) => element.classList.contains("motion-paused")),
   );
   check(
-    "Reduced motion keeps Dot docked",
+    "Reduced motion keeps Kirby docked",
     !(await page
       .locator("#dot-character")
       .evaluate((el) => el.classList.contains("following"))),
@@ -451,6 +451,7 @@ try {
       fullPage: true,
     });
   }
+  assert.deepEqual(errors, [], "No JavaScript runtime errors");
   check("No JavaScript runtime errors", errors.length === 0);
   const noJS = await browser.newContext({
     javaScriptEnabled: false,
