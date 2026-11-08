@@ -1,6 +1,6 @@
 # Rohit Kumar Roy — Portfolio
 
-An interactive editorial portfolio with readable prose, expressive serif headings, flowing blue contours, and warm copper accents. Plain HTML, CSS, and JavaScript; no application framework or production build step. The existing Vercel project can continue serving the repository root.
+An interactive editorial portfolio with readable prose, expressive serif headings, blue-ink notebook details, butter-yellow paper, and pink primary actions. Plain HTML, CSS, and JavaScript; no application framework or production build step. The existing Vercel project can continue serving the repository root.
 
 ## Local preview
 

@@ -1321,7 +1321,7 @@
     for (let line = 0; line < 31; line++) {
       ctx.beginPath();
       ctx.strokeStyle =
-        line % 5 === 0 ? "rgba(67,107,147,.18)" : "rgba(67,107,147,.09)";
+        line % 5 === 0 ? "rgba(36,72,204,.12)" : "rgba(36,72,204,.055)";
       for (let x = -30; x <= width + 30; x += 9) {
         const t = x / width;
         let y =
@@ -1353,7 +1353,7 @@
           Math.sin(t * 5.5 + time * 0.00013 + line * 0.12) * 62 -
           Math.sin(t * 2.1) * 45;
         ctx.beginPath();
-        ctx.fillStyle = "#bd6341";
+        ctx.fillStyle = "#59658b";
         ctx.arc(x, y, 2.4, 0, Math.PI * 2);
         ctx.fill();
       }
@@ -1387,7 +1387,7 @@
     ctx.clearRect(0, 0, w, h);
     const gate = w * 0.54;
     ctx.lineWidth = 1;
-    ctx.strokeStyle = "#b7c9df";
+    ctx.strokeStyle = "#c4cfec";
     for (let lane = 0; lane < 5; lane++) {
       const y = 32 + lane * ((h - 58) / 4);
       ctx.beginPath();
@@ -1395,15 +1395,15 @@
       ctx.lineTo(w - 20, y);
       ctx.stroke();
     }
-    ctx.fillStyle = "#c1d2e6";
+    ctx.fillStyle = "#d6e0f6";
     ctx.fillRect(gate - 14, 12, 28, h - 20);
-    ctx.strokeStyle = "#5a7ca6";
+    ctx.strokeStyle = "#59658b";
     ctx.beginPath();
     ctx.moveTo(gate, 12);
     ctx.lineTo(gate, h - 8);
     ctx.stroke();
     ctx.font = '14px "DM Sans", sans-serif';
-    ctx.fillStyle = "#405c7f";
+    ctx.fillStyle = "#304ca1";
     ctx.textAlign = "left";
     ctx.fillText("Incoming", 20, 17);
     ctx.textAlign = "right";
@@ -1416,7 +1416,7 @@
       if (particle.threat && x > gate) return;
       const alpha = particle.threat && x > gate - 18 ? (gate - x) / 18 : 1;
       ctx.globalAlpha = Math.max(0, alpha);
-      ctx.fillStyle = particle.threat ? "#be6745" : "#486e9d";
+      ctx.fillStyle = particle.threat ? "#985c4b" : "#4a5e96";
       ctx.fillRect(x - 4, y - 2, 8, 4);
       ctx.globalAlpha = 1;
     });
