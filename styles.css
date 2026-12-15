@@ -26,6 +26,7 @@
   --red: #fe401c;
   --gutter: 4.4vw;
   --ease: cubic-bezier(0.16, 0.84, 0.26, 1);
+  --settle: cubic-bezier(0.22, 1, 0.36, 1);
   --nav: clamp(74px, 11.5svh, 124px);
   --small: clamp(14px, 1.08vw, 19px);
   scrollbar-width: none;
@@ -184,10 +185,11 @@ nav a:is(:hover, [aria-current]):after {
   width: max-content;
   line-height: 1.28;
   transition:
-    background 0.42s var(--ease),
-    border-color 0.4s,
-    color 0.4s,
-    transform 0.5s var(--ease);
+    background-color 0.28s,
+    border-color 0.28s,
+    color 0.28s,
+    transform 0.4s var(--ease),
+    scale 0.36s var(--settle);
 }
 .btn svg,
 .socials svg,
@@ -215,6 +217,15 @@ nav a:is(:hover, [aria-current]):after {
   border-color: var(--red);
   transform: translateY(-3px);
 }
+.audio,
+.socials a,
+.text-link,
+.job h3 a,
+footer a,
+dt,
+.email a {
+  transition: color 0.25s;
+}
 .audio span {
   height: 44px;
   gap: 2.7px;
@@ -241,7 +252,12 @@ nav a:is(:hover, [aria-current]):after {
   height: 1.2em;
 }
 .audio:is(:hover, [aria-pressed="true"]) i {
-  animation: wave 0.75s infinite alternate ease-in-out;
+  height: 1.42em;
+  animation-name: wave;
+  animation-duration: 0.68s;
+  animation-iteration-count: infinite;
+  animation-direction: alternate;
+  animation-timing-function: ease-in-out;
 }
 .audio[aria-pressed="true"] {
   color: var(--red);
@@ -257,13 +273,13 @@ nav a:is(:hover, [aria-current]):after {
 }
 @keyframes wave {
   0% {
-    height: 4px;
+    transform: scaleY(0.21);
   }
   60% {
-    height: 1.42em;
+    transform: scaleY(1);
   }
   100% {
-    height: 7px;
+    transform: scaleY(0.34);
   }
 }
 .stage .model {
@@ -407,18 +423,29 @@ section[tabindex="-1"]:focus {
 }
 header {
   position: fixed;
-  transition:
-    transform 0.62s var(--ease),
-    background 0.32s,
-    height 0.53s var(--ease);
+  transition: transform 0.46s var(--settle);
 }
-header.floating {
-  height: clamp(67px, 8.7svh, 100px);
-  background: #f6f4edeb;
-  backdrop-filter: blur(16px);
+header:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: #f6f4edfa;
+  opacity: 0;
+  transition: opacity 0.26s;
 }
-header.away:not(:focus-within):not(.expanded) {
-  transform: translateY(-106%);
+header.floating:before,
+header.expanded:before {
+  opacity: 1;
+}
+@media (min-width: 881px) {
+  header.floating {
+    transform: translateY(-12%);
+  }
+}
+header.away:not(:has(:focus-visible)):not(.expanded) {
+  transform: translateY(-102%);
+  transition-duration: 0.32s;
 }
 #home h1 {
   color: #f63917;
@@ -428,23 +455,49 @@ header.away:not(:focus-within):not(.expanded) {
   width: min(58vw, 81svh);
   top: 29.5%;
 }
-.model {
-  opacity: 0;
-  transition: opacity 0.57s ease;
+/* The first live frame has the same pose as the loading image. */
+.portrait {
+  position: absolute;
+  inset: 0 0 auto;
+  aspect-ratio: 1;
+  pointer-events: none;
+  --rise: 8%;
+  animation: appear 0.92s 0.12s var(--settle) backwards;
 }
-.ready .model {
-  opacity: 1;
+.portrait:empty {
+  background: url(assets/studio/avatar.webp) center / contain no-repeat;
 }
-.intro,
-.socials,
+.stage:not(#avatar) .model {
+  animation: fade-in 0.32s ease-out backwards;
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+.intro > *,
+#home .socials,
 .hint,
 .scroll {
-  animation: appear 0.86s 0.15s var(--ease) backwards;
+  animation: appear 0.72s var(--delay, 0.16s) var(--settle) backwards;
+}
+.intro p {
+  --delay: 0.22s;
+}
+.intro .btn {
+  --delay: 0.28s;
+}
+#home .socials,
+.scroll {
+  --delay: 0.36s;
+}
+.hint {
+  --delay: 0.53s;
 }
 @keyframes appear {
   from {
-    opacity: 0.01;
-    transform: translateY(22px);
+    opacity: 0;
+    translate: 0 var(--rise, 18px);
   }
 }
 .hint {
@@ -577,6 +630,10 @@ header.away:not(:focus-within):not(.expanded) {
   min-height: 4.25em;
   text-wrap: balance;
 }
+.caption-copy {
+  --rise: 0.5em;
+  animation: appear 0.32s var(--settle) backwards;
+}
 #caption strong {
   font-weight: 750;
   padding-right: 0.46em;
@@ -597,7 +654,7 @@ header.away:not(:focus-within):not(.expanded) {
   padding: 1.47em 0;
   text-align: left;
   gap: 1.5em;
-  transition: color 0.4s;
+  transition: color 0.26s;
 }
 .work-link:last-child {
   border-block-end: 1px solid #ffffff4a;
@@ -605,11 +662,12 @@ header.away:not(:focus-within):not(.expanded) {
 .work-name {
   font: 610 min(4.22vw, 88px)/1.15 Archivo;
   letter-spacing: -0.059em;
-  transition: transform 0.62s var(--ease);
+  transition: transform 0.42s var(--settle);
 }
 .serial {
   font: 450 0.91em Chivo;
   color: #d7cfc5;
+  transition: color 0.26s;
 }
 .work-link svg {
   margin-left: auto;
@@ -797,7 +855,9 @@ dd {
   position: relative;
   border-top: 1px solid #30130e8f;
   padding: 1.65em 3em 1.65em 0;
-  transition: padding 0.5s var(--ease);
+}
+.pr > :is(div, p) {
+  transition: transform 0.42s var(--settle);
 }
 .pr:last-child {
   border-bottom: 1px solid #30130e8f;
@@ -829,10 +889,10 @@ dd {
   width: 2.2em;
   transition: transform 0.52s var(--ease);
 }
-.pr:hover {
-  padding-left: 0.62em;
+.pr:is(:hover, :focus-visible) > :is(div, p) {
+  transform: translateX(0.6rem);
 }
-.pr:hover > svg {
+.pr:is(:hover, :focus-visible) > svg {
   transform: translateX(0.34em);
 }
 /* Profile */
@@ -1015,28 +1075,23 @@ footer .socials {
   opacity: 1;
   scale: 1;
 }
-.reveal {
+.reveal:not(.in) {
   opacity: 0;
-  transform: translateY(34px);
-  transition:
-    transform 0.92s var(--ease),
-    opacity 0.7s;
-}
-/* Keep the full heading observable until it enters the viewport. */
-.title.reveal.in {
-  animation: uncover 0.87s var(--ease);
-}
-@keyframes uncover {
-  from {
-    clip-path: inset(-15% -5% 100%);
-  }
-  to {
-    clip-path: inset(-15% -5% -15%);
-  }
 }
 .reveal.in {
+  animation: appear 0.64s var(--delay, 0s) var(--settle) backwards;
+}
+.title.reveal,
+#hello.reveal {
+  --rise: 0.34em;
+  animation-duration: 0.78s;
+}
+.title.in > span {
+  animation: fade-in 0.34s 0.26s backwards;
+}
+.reveal:not(.in):focus-within {
   opacity: 1;
-  transform: none;
+  animation: none;
 }
 /* Details */
 body:has(dialog[open]) {
@@ -1056,25 +1111,27 @@ dialog {
   scrollbar-color: #615a52 transparent;
   font-size: clamp(15px, 1.2vw, 18px);
   transition:
-    opacity 0.28s,
-    transform 0.44s var(--ease),
-    display 0.44s allow-discrete,
-    overlay 0.44s allow-discrete;
+    opacity 0.22s ease-out,
+    transform 0.38s var(--settle),
+    display 0.38s allow-discrete,
+    overlay 0.38s allow-discrete;
 }
 dialog::backdrop {
   background: #14110faa;
-  backdrop-filter: blur(14px);
+  backdrop-filter: blur(6px);
   transition:
-    opacity 0.35s,
-    display 0.45s allow-discrete,
-    overlay 0.45s allow-discrete;
+    opacity 0.24s,
+    display 0.24s allow-discrete,
+    overlay 0.24s allow-discrete;
 }
 dialog:not([open]),
 dialog:not([open])::backdrop {
   opacity: 0;
 }
 dialog:not([open]) {
-  transform: translateY(40px) scale(0.95);
+  pointer-events: none;
+  transform: translateY(12px) scale(0.985);
+  transition-duration: 0.18s;
 }
 @starting-style {
   dialog[open],
@@ -1082,7 +1139,7 @@ dialog:not([open]) {
     opacity: 0;
   }
   dialog[open] {
-    transform: translateY(55px) scale(0.95);
+    transform: translateY(24px) scale(0.975);
   }
 }
 .dismiss {
@@ -1352,10 +1409,6 @@ dialog li.visited {
   .expanded #menu i:last-child {
     transform: translateY(-3.5px) rotate(-45deg);
   }
-  header.expanded {
-    background: var(--paper);
-    transform: none;
-  }
   nav {
     flex-direction: column;
     align-items: stretch;
@@ -1365,11 +1418,14 @@ dialog li.visited {
     padding: 2vw var(--gutter) 6vw;
     background: var(--paper);
     box-shadow: 0 4em 5em #21150725;
-    clip-path: inset(0 0 110%);
     visibility: hidden;
+    opacity: 0;
+    transform: translateY(-10px);
+    pointer-events: none;
     transition:
-      clip-path 0.56s var(--ease),
-      visibility 0.5s;
+      transform 0.28s var(--ease),
+      opacity 0.18s,
+      visibility 0s 0.18s;
   }
   nav a {
     font: 605 clamp(27px, 7vw, 48px)/1.06 Archivo;
@@ -1385,8 +1441,27 @@ dialog li.visited {
     border-radius: 50%;
   }
   .expanded nav {
-    clip-path: inset(0 0 -200%);
+    pointer-events: auto;
     visibility: visible;
+    opacity: 1;
+    transform: none;
+    transition-delay: 0s;
+  }
+  .expanded nav a {
+    --rise: 0.32em;
+    animation: appear 0.36s var(--settle) backwards;
+  }
+  .expanded nav a:nth-child(2) {
+    animation-delay: 30ms;
+  }
+  .expanded nav a:nth-child(3) {
+    animation-delay: 60ms;
+  }
+  .expanded nav a:nth-child(4) {
+    animation-delay: 90ms;
+  }
+  .expanded nav a:nth-child(5) {
+    animation-delay: 120ms;
   }
   #home {
     height: max(100svh, 720px);
@@ -1764,7 +1839,6 @@ dialog li.visited {
 }
 .still .reveal {
   opacity: 1;
-  transform: none;
 }
 @media (prefers-reduced-motion: reduce) {
   html,
@@ -1780,8 +1854,8 @@ dialog li.visited {
 .word > * {
   transform-box: fill-box;
   transform-origin: 50% 100%;
-  animation: type-in 0.88s var(--ease) both;
-  animation-delay: calc(0.046s * var(--order, 0));
+  animation: type-in 0.78s var(--settle) both;
+  animation-delay: calc(0.038s * var(--order, 0));
 }
 .word > *:nth-child(2) {
   --order: 1;
@@ -1806,11 +1880,8 @@ dialog li.visited {
 }
 @keyframes type-in {
   from {
-    transform: translateY(14%) scaleY(0.63) rotate(4deg);
-    opacity: 0.18;
-  }
-  62% {
-    transform: translateY(0) scaleY(1.018);
+    transform: translateY(12%) scaleY(0.78) rotate(2deg);
+    opacity: 0.12;
   }
   to {
     transform: none;
@@ -1992,7 +2063,21 @@ html.lenis body {
   display: grid;
   place-items: center;
   flex: none;
-  transition: background 0.4s;
+  transition:
+    background-color 0.24s,
+    color 0.24s,
+    scale 0.36s var(--settle);
+}
+.preview-bar button svg {
+  transition: transform 0.32s var(--ease);
+}
+.preview-bar button:hover svg {
+  transform: translateX(0.12em);
+}
+.btn:active,
+.preview-bar button:active {
+  scale: 0.96;
+  transition-duration: 0.1s;
 }
 .preview-bar button:hover {
   color: var(--ink);
@@ -2093,6 +2178,7 @@ html.lenis body {
     top: 8%;
   }
 }
+.flat .portrait,
 .flat .model,
 .flat #keys .hand {
   display: none;

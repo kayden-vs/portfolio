@@ -1,4 +1,5 @@
 import * as T from "three";
+import { keycaps } from "./keyboard.js";
 import {
   finish,
   steel,
@@ -18,17 +19,15 @@ import {
   disk,
   cable,
   ring,
-  graphic,
+  textureCanvas,
   pi,
 } from "./shapes.js";
 
 function print(parent, w, h, x, y, z, draw, density = 512) {
   let sheet = null,
     ctx;
-  if (typeof document !== "undefined") {
-    const c = document.createElement("canvas");
-    c.width = density;
-    c.height = Math.round((density * h) / w);
+  const c = textureCanvas(density, Math.round((density * h) / w));
+  if (c) {
     sheet = new T.CanvasTexture(c);
     sheet.anisotropy = 4;
     ctx = c.getContext("2d");
@@ -52,6 +51,16 @@ function text(ctx, ink, font, str, x, y, align = "left") {
   ctx.textAlign = align;
   ctx.fillText(str, x, y);
 }
+async function badgePhoto() {
+  if (typeof document !== "undefined") {
+    const photo = document.querySelector(".photo img");
+    await photo.decode();
+    return photo;
+  }
+  const response = await fetch(new URL("rohit.webp", import.meta.url));
+  return createImageBitmap(await response.blob());
+}
+
 export function badge(redraw) {
   const root = new T.Group(),
     card = group(root, 0, -0.574, 0);
@@ -84,24 +93,26 @@ export function badge(redraw) {
           );
           text(c, ink, "bold italic 46px sans-serif", "— Rohit", 36, 822);
         } else {
-          const photo = new Image();
-          photo.onload = () => {
-            c.save();
-            c.beginPath();
-            c.roundRect(27, 151, w - 54, 563, 18);
-            c.clip();
-            c.drawImage(
-              photo,
-              27,
-              124,
-              w - 54,
-              ((w - 54) * photo.height) / photo.width,
-            );
-            c.restore();
-            texture.needsUpdate = true;
-            redraw();
-          };
-          photo.src = "assets/studio/rohit.webp";
+          badgePhoto()
+            .then((photo) => {
+              c.save();
+              c.beginPath();
+              c.roundRect(27, 151, w - 54, 563, 18);
+              c.clip();
+              c.drawImage(
+                photo,
+                27,
+                124,
+                w - 54,
+                ((w - 54) * (photo.naturalHeight || photo.height)) /
+                  (photo.naturalWidth || photo.width),
+              );
+              c.restore();
+              photo.close?.();
+              texture.needsUpdate = true;
+              redraw();
+            })
+            .catch(() => {});
           text(c, ink, "bold italic 58px sans-serif", "RR.", 30, 99);
           text(
             c,
@@ -145,60 +156,48 @@ export function keyboard() {
   box(body, rubber, 4.85, 3.448, 0.54, 0.248, 0, 0, -0.136);
   box(body, ivory, 4.88, 3.477, 0.46, 0.196, 0, 0, 0.074);
   box(body, navy, 4.577, 3.14, 0.24, 0.115, 0, 0, 0.23);
-  const rows = [
-    ["Go", "C++", "TS", "Py", "JS", "SQL"],
-    ["API", "gRPC", "Kafka", "REST", "Proto", "{}"],
-    ["Pg", "SQL", "Redis", "DB", "ORM", "Git"],
-    ["Test", "OTel", "CI", "AWS", "Linux", "↵"],
-  ];
-  const categories = [
-    [0, 0, 0, 0, 0, 0],
-    [1, 1, 1, 1, 1, 1],
-    [2, 2, 2, 2, 2, 4],
-    [3, 3, 4, 4, 4, 4],
-  ];
   const caps = [],
     bone = finish(0xf0ece1, 0.285),
     grey = finish(0x817d76, 0.31);
-  rows.forEach((row, r) =>
-    row.forEach((label, i) => {
-      const g = group(body, (i - 2.5) * 0.74, (1.5 - r) * 0.75, 0.388);
-      const accent = (r === 0 && !i) || (r === 3 && i === 5),
-        dark = r === 3 || i === 5;
-      const mat = accent ? orange : dark ? grey : bone;
-      const cap = box(g, mat, 0.704, 0.704, 0.448, 0.064);
-      const p = cap.geometry.attributes.position;
-      for (let j = 0; j < p.count; j++) {
-        const f = 1 - 0.21 * (p.getZ(j) + 0.224);
-        p.setX(j, p.getX(j) * f);
-        p.setY(j, p.getY(j) * f);
-      }
-      cap.geometry.computeVertexNormals();
-      const ink = print(
-        g,
-        0.576,
-        0.567,
-        0,
-        0,
-        0.225,
-        (c, w, h) => {
-          text(
-            c,
-            accent || dark ? "#fffcef" : "#191817",
-            "bold " +
-              (label.length > 3 ? 51 : label === "↵" ? 134 : 87) +
-              "px sans-serif",
-            label,
-            w / 2,
-            h * 0.62,
-            "center",
-          );
-        },
-        256,
-      );
-      caps.push({ g, cap, mat, label, category: categories[r][i] });
-    }),
-  );
+  keycaps.forEach(({ label, category }, index) => {
+    const i = index % 6,
+      r = Math.floor(index / 6);
+    const g = group(body, (i - 2.5) * 0.74, (1.5 - r) * 0.75, 0.388);
+    const accent = (r === 0 && !i) || (r === 3 && i === 5),
+      dark = r === 3 || i === 5;
+    const mat = accent ? orange : dark ? grey : bone;
+    const cap = box(g, mat, 0.704, 0.704, 0.448, 0.064);
+    const p = cap.geometry.attributes.position;
+    for (let j = 0; j < p.count; j++) {
+      const f = 1 - 0.21 * (p.getZ(j) + 0.224);
+      p.setX(j, p.getX(j) * f);
+      p.setY(j, p.getY(j) * f);
+    }
+    cap.geometry.computeVertexNormals();
+    print(
+      g,
+      0.576,
+      0.567,
+      0,
+      0,
+      0.225,
+      (c, w, h) => {
+        text(
+          c,
+          accent || dark ? "#fffcef" : "#191817",
+          "bold " +
+            w * (label.length > 3 ? 0.2 : label === "↵" ? 0.52 : 0.34) +
+            "px sans-serif",
+          label,
+          w / 2,
+          h * 0.62,
+          "center",
+        );
+      },
+      160,
+    );
+    caps.push({ g, cap, mat, category });
+  });
   for (const s of [-1, 1])
     for (let k = 0; k < 10; k++) {
       box(
@@ -259,12 +258,13 @@ export function merge() {
   mesh(root, metal, new T.TubeGeometry(path, 48, 0.237, 32, false));
   return { root };
 }
-const two = (n) => String(n).padStart(2, "0");
 const matrixFont = "bold 25px monospace";
-function raster(c, index, t, phase) {
+const inks = ["#fd6934", "#bbff5f", "#ffcf45", "#8bc9ff", "#d3a9ff"];
+// Paint the grid, glow and lettering only when the project changes.
+function displayBase(c, index) {
   const w = c.canvas.width,
     h = c.canvas.height;
-  const ink = ["#fd6934", "#bbff5f", "#ffcf45", "#8bc9ff", "#d3a9ff"][index];
+  const ink = inks[index];
   c.save();
   c.translate(w * 0.5, h * 0.5);
   c.beginPath();
@@ -272,7 +272,7 @@ function raster(c, index, t, phase) {
   c.clip();
   c.fillStyle = "#121518";
   c.fillRect(-w / 2, -h / 2, w, h);
-  let radial = c.createRadialGradient(0, 0, 0, 0, 0, w * 0.6);
+  const radial = c.createRadialGradient(0, 0, 0, 0, 0, w * 0.6);
   radial.addColorStop(0, ink + "38");
   radial.addColorStop(1, ink + "02");
   c.fillStyle = radial;
@@ -292,6 +292,29 @@ function raster(c, index, t, phase) {
     -h / 2 + 50,
     "right",
   );
+  c.shadowBlur = 14;
+  text(
+    c,
+    ink,
+    "bold 54px monospace",
+    ["RELAY", "ZARABA", "JOBRADAR", "SENTINEL-PROXY", "CIPHERBIN"][index],
+    0,
+    h * 0.38,
+    "center",
+  );
+  c.restore();
+}
+
+function raster(c, base, index, t, phase) {
+  const { width: w, height: h } = base;
+  const ink = inks[index];
+  c.save();
+  c.drawImage(base, 0, 0);
+  c.translate(w * 0.5, h * 0.5);
+  c.beginPath();
+  c.roundRect(-w / 2, -h / 2, w, h, 46);
+  c.clip();
+  c.strokeStyle = c.fillStyle = c.shadowColor = ink;
   c.shadowBlur = 14;
   function circle(x, y, r, fill = false) {
     c.beginPath();
@@ -314,8 +337,12 @@ function raster(c, index, t, phase) {
       c.bezierCurveTo(35, 0, -50, i * 108, 134, i * 108);
       c.lineWidth = 5;
       c.stroke();
-      const x = (t * 0.48 + i * 0.27 + 2) % 1;
-      circle(-131 + 265 * x, i * 108 * (x * x * (3 - 2 * x)), 12, true);
+      // Follow the same cubic as the branch, including its horizontal bend.
+      const u = (t * 0.48 + i * 0.27 + 2) % 1;
+      const v = 1 - u;
+      const x =
+        -131 * v ** 3 + 3 * 35 * v * v * u - 3 * 50 * v * u * u + 134 * u ** 3;
+      circle(x, i * 108 * u * u * (3 - 2 * u), 12, true);
       c.lineWidth = 10;
       circle(157, i * 108, 20);
     }
@@ -340,6 +367,7 @@ function raster(c, index, t, phase) {
     c.lineWidth = 8;
     line(0, 0, 127, 0);
   } else if (index === 3) {
+    c.beginPath();
     for (let j = 0; j < 10; j++)
       for (let k = 0; k < 11; k++) {
         const x = k * 24 - 120,
@@ -349,8 +377,9 @@ function raster(c, index, t, phase) {
           j > Math.abs(x) / 59 - 0.5 &&
           Math.sin(t * 3 + k + j) > -0.84
         )
-          c.fillRect(x, y, 16, 16);
+          c.rect(x, y, 16, 16);
       }
+    c.fill();
   } else {
     c.textAlign = "center";
     for (let i = -2; i <= 2; i++) {
@@ -369,23 +398,19 @@ function raster(c, index, t, phase) {
     }
   }
   c.restore();
-  text(
-    c,
-    ink,
-    "bold 54px monospace",
-    ["RELAY", "ZARABA", "JOBRADAR", "SENTINEL-PROXY", "CIPHERBIN"][index],
-    0,
-    h * 0.38,
-    "center",
-  );
   c.shadowBlur = 0;
   c.fillStyle = "#0d101552";
-  for (let j = -h / 2; j < h / 2; j += 4) c.fillRect(-w / 2, j, w, 1.4);
+  c.beginPath();
+  for (let j = -h / 2; j < h / 2; j += 4) c.rect(-w / 2, j, w, 1.4);
+  c.fill();
   c.fillStyle = "#fffdde0e";
   c.fillRect(-w / 2, (Math.sin(t * 1.2) * h) / 2, w, 9);
   if (phase < 1) {
-    c.fillStyle = ink + "e3";
-    c.fillRect(-w / 2, h * (phase - 0.5), w, 10);
+    const scan = h * (phase - 0.5);
+    c.fillStyle = "#12151888";
+    c.fillRect(-w / 2, scan, w, h);
+    c.fillStyle = ink + "bb";
+    c.fillRect(-w / 2, scan, w, 6);
   }
   c.restore();
 }
@@ -453,17 +478,25 @@ export function computer() {
     256,
   );
   screen.material.defines.DISPLAY = 1;
+  const base =
+    screen.paper &&
+    textureCanvas(screen.paper.canvas.width, screen.paper.canvas.height);
   let last = -10,
     show = -1,
     switchTime = -5;
-  function draw(t, index) {
-    if (index !== show) {
+  function draw(t, index, paused) {
+    const changed = index !== show;
+    if (changed) {
+      displayBase(base.getContext("2d"), index);
       show = index;
       switchTime = t;
     }
-    const phase = Math.min(1, (t - switchTime) * 3.8);
-    if (t - last < 1 / 20 && phase === 1) return;
-    raster(screen.paper, index, t, t === 0 ? 1 : phase);
+    if (paused) switchTime = -5;
+    const phase = Math.min(1, (t - switchTime) * 4.2);
+    // Keep the beam moving during a switch, then refresh the illustration
+    // independently of the monitor's full-rate 3D motion.
+    if (!changed && !paused && t - last < 1 / 30 && phase === 1) return;
+    raster(screen.paper, base, index, t, phase);
     screen.material.uniforms.art.value.needsUpdate = true;
     last = t;
   }

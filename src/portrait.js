@@ -39,12 +39,12 @@ const pads = finish(0x13121a, 0.32),
   red = finish(0xff3a13, 0.48);
 function hair(head) {
   const t = group(head);
-  ell(t, strands[0], 1.184, 1.118, 1.014, 0, 0.369, -0.166, 0.94, 48);
-  ell(t, strands[3], 1.12, 0.78, 0.887, -0.006, 0.918, 0.108, 0.93, 44);
+  ell(t, strands[0], 1.184, 1.118, 1.014, 0, 0.369, -0.166, 0.94, 32);
+  ell(t, strands[3], 1.12, 0.78, 0.887, -0.006, 0.918, 0.108, 0.93, 28);
   let n = 0;
   // Long clumps with rolled tips, swept up at the crown and forward at the fringe.
   function lock(path, d = 1) {
-    sweep(t, strands[n++ % 5], path, d, 26, 14);
+    sweep(t, strands[n++ % 5], path, d, 17, 10);
   }
   for (const s of [-1, 1]) {
     for (let j = 0; j < 5; j++) {
@@ -254,26 +254,26 @@ export function cans(head) {
       i <= 1 || i >= 31 ? 0.05 : 0.095,
     ]);
   }
-  sweep(set, rubber, arc, 2.25, 64, 12);
+  sweep(set, rubber, arc, 2.25, 44, 10);
   sweep(
     set,
     red,
     arc.map(([x, y, z, w]) => [x * 1.04, y * 1.062, z, w * 0.7]),
     3.3,
-    64,
-    12,
+    44,
+    10,
   );
   for (const s of [-1, 1]) {
     const pod = group(set, s * 1.243, -0.09, 0.006);
     pod.rotation.set(0.086, s * 0.11, s * 0.099);
-    ell(pod, pads, 0.251, 0.563, 0.518, 0, 0, 0, 0.7, 36);
-    ring(pod, navy, 0.443, 0.015, s * 0.176, 0, 0, "x", 52).scale.y = 1.1;
+    ell(pod, pads, 0.251, 0.563, 0.518, 0, 0, 0, 0.7, 28);
+    ring(pod, navy, 0.443, 0.015, s * 0.176, 0, 0, "x", 40).scale.y = 1.1;
     const cup = group(pod, s * 0.33, 0.025, 0.0);
-    ell(cup, tomato, 0.218, 0.542, 0.509, -s * 0.01, 0.004, 0.0, 0.65, 36);
-    ell(cup, red, 0.225, 0.522, 0.488, s * 0.035, 0.006, 0.0, 0.732, 44);
-    disk(cup, silver, 0.352, 0.051, s * 0.214, 0.01, 0, "x", 0.352, 60);
-    disk(cup, tomato, 0.34, 0.058, s * 0.224, 0.01, 0, "x", 0.34, 60);
-    disk(cup, red, 0.315, 0.065, s * 0.237, 0.01, 0, "x", 0.315, 60);
+    ell(cup, tomato, 0.218, 0.542, 0.509, -s * 0.01, 0.004, 0.0, 0.65, 28);
+    ell(cup, red, 0.225, 0.522, 0.488, s * 0.035, 0.006, 0.0, 0.732, 32);
+    disk(cup, silver, 0.352, 0.051, s * 0.214, 0.01, 0, "x", 0.352, 40);
+    disk(cup, tomato, 0.34, 0.058, s * 0.224, 0.01, 0, "x", 0.34, 40);
+    disk(cup, red, 0.315, 0.065, s * 0.237, 0.01, 0, "x", 0.315, 40);
     for (let k = -1; k < 2; k++)
       box(
         cup,
@@ -289,7 +289,7 @@ export function cans(head) {
     disk(cup, steel, 0.084, 0.29, s * 0.019, 0.561, 0);
     box(cup, red, 0.204, 0.274, 0.327, 0.072, s * -0.044, 0.748, -0.042);
     disk(cup, steel, 0.054, 0.024, s * 0.071, 0.713, -0.044, "x");
-    ell(cup, light, 0.031, 0.046, 0.049, s * 0.171, -0.27, 0.303);
+    ell(cup, light, 0.031, 0.046, 0.049, s * 0.171, -0.27, 0.303, 1, 10);
     for (let i = 0; i < 4; i++)
       ell(
         cup,
@@ -301,13 +301,13 @@ export function cans(head) {
         -0.032 - i * 0.05,
         0.433 - i * 0.01,
         0.79,
-        12,
+        8,
       );
   }
   return set;
 }
 function features(head) {
-  const cranium = ell(head, face, 1.169, 1.24, 1.09, 0, 0.02, 0, 0.894, 84);
+  const cranium = ell(head, face, 1.169, 1.24, 1.09, 0, 0.02, 0, 0.894, 64);
   const geo = cranium.geometry,
     p = geo.attributes.position;
   for (let i = 0; i < p.count; i++) {
@@ -323,7 +323,7 @@ function features(head) {
     const socket = group(head, s * 0.422, -0.103, 1.054);
     socket.rotation.y = s * 0.28;
     const eye = group(socket);
-    ell(eye, pupil, 0.105, 0.169, 0.064, 0, 0, 0.0, 1, 32);
+    ell(eye, pupil, 0.105, 0.169, 0.064, 0, 0, 0.0, 1, 22);
     ell(eye, light, 0.029, 0.038, 0.012, -0.033, 0.074, 0.055, 1, 14);
     ell(eye, white, 0.012, 0.013, 0.006, 0.034, -0.07, 0.058, 1, 12);
     eyes.push(eye);
@@ -358,7 +358,7 @@ function features(head) {
       0.79,
     );
   }
-  ell(head, nose, 0.166, 0.142, 0.158, 0, -0.309, 1.101, 0.92, 42);
+  ell(head, nose, 0.166, 0.142, 0.158, 0, -0.309, 1.101, 0.92, 26);
   sweep(
     head,
     lips,
@@ -377,8 +377,8 @@ function features(head) {
 function jacket(root) {
   ell(root, skin, 0.506, 0.634, 0.49, 0, -1.278, -0.057, 0.85);
   const t = group(root, 0, -2.15, -0.122);
-  ell(t, cotton, 1.835, 1.182, 0.74, 0, -0.52, 0.0, 0.8, 52);
-  ell(t, coal, 1.445, 0.793, 1.097, 0.0, 0.54, -0.401, 0.82, 52);
+  ell(t, cotton, 1.835, 1.182, 0.74, 0, -0.52, 0.0, 0.8, 36);
+  ell(t, coal, 1.445, 0.793, 1.097, 0.0, 0.54, -0.401, 0.82, 32);
   for (const s of [-1, 1]) {
     ell(
       t,
@@ -390,7 +390,7 @@ function jacket(root) {
       -0.671,
       0.05,
       0.9,
-      38,
+      26,
     ).rotation.z = s * 0.33;
     sweep(
       t,
@@ -403,8 +403,8 @@ function jacket(root) {
         [s * 0.12, 0.573, -0.62, 0.464],
       ],
       0.86,
-      42,
-      32,
+      28,
+      18,
     );
     sweep(t, coal, [
       [s * 0.03, 0.132, 0.719, 0.024],

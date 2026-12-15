@@ -57,14 +57,25 @@ export function cable(p, m, r, coords, n = 36) {
   let path = new T.CatmullRomCurve3(coords.map((v) => new T.Vector3(...v)));
   return mesh(p, m, new T.TubeGeometry(path, n, r, 9, false));
 }
+// Texture drawing also runs in the render worker. The offline geometry
+// bake has no canvas and only needs the dimensions of the printed planes.
+export function textureCanvas(width, height) {
+  if (typeof document === "undefined")
+    return typeof OffscreenCanvas === "undefined"
+      ? null
+      : new OffscreenCanvas(width, height);
+  const canvas = document.createElement("canvas");
+  canvas.width = width;
+  canvas.height = height;
+  return canvas;
+}
+
 export function graphic(p, w, h, x, y, z, draw) {
   let map = null;
-  if (typeof document !== "undefined") {
-    let c = document.createElement("canvas");
-    c.width = 768;
-    c.height = Math.round((768 * h) / w);
-    let ctx = c.getContext("2d");
-    ctx.scale(768 / w, 768 / w);
+  const c = textureCanvas(320, Math.round((320 * h) / w));
+  if (c) {
+    const ctx = c.getContext("2d");
+    ctx.scale(c.width / w, c.width / w);
     draw(ctx, w, h);
     map = new T.CanvasTexture(c);
     map.anisotropy = 4;

@@ -4,7 +4,7 @@ A single-page backend engineering portfolio. [Experience](index.html#experience)
 
 ## Preview
 
-The checked-in bundle works on a static HTTP host. From the repository root run
+The checked-in scripts work on a static HTTP host. From the repository root run
 
 ```sh
 python3 -m http.server 4173 --bind 127.0.0.1
@@ -32,10 +32,10 @@ Use Node.js 22.12 or newer and npm. Run `npm ci`, then `npm run dev` to build an
 | Regenerate ambient occlusion before building after a geometry change | `npm run bake` |
 | Bake only the keyboard and ID pass | `npm run bake -- keys badge` |
 | Render the fallback images using a running local server | `npm run posters` |
-| Check interactions, links, layouts, form outcomes and the WebGL fallback | `npm test` |
+| Check interactions, layouts, forms, rendering pauses and browser fallbacks | `npm test` |
 | Capture the desktop and mobile sections | `npm run preview` |
 | Record the site in Chromium | `npm run walkthrough` |
 
 The browser scripts expect the local server above. They use Playwright and Chromium. Run `npx playwright install chromium` if needed, including the FFmpeg runtime used for recordings. The environment variables `PORTFOLIO_URL` and `CHROMIUM_PATH` override the defaults. Tests intercept contact form requests. Captures stay in `artifacts/studio/`.
 
-Edit `index.html` for the profile and contribution copy, `app.js` for the project data and interactions, `styles.css` for layout, and `soundtrack.js` for the score. The [studio notes](docs/studio.md) cover the scene, materials, motion and sources. The static host serves the prebuilt `assets/studio/site.js`. Rebuild it after editing `src/`.
+Edit `index.html` for the profile and contribution copy, `app.js` for the project data and interactions, `styles.css` for layout, and `soundtrack.js` for the score. The [studio notes](docs/studio.md) cover the scene, materials, motion and sources. The static host serves `assets/studio/site.js` for the page and `assets/studio/renderer.js` for WebGL. Rebuild both with `npm run build` after editing `src/`.

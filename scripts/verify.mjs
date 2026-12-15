@@ -219,6 +219,62 @@ async function touch() {
     "PASS Touch menu, multi-section navigation, reduced motion and audio",
   );
 }
+async function rendering() {
+  const p = await pageWith();
+  await p.addInitScript(() => {
+    // Count submitted frames separately from the page's animation clock.
+    window.framesSent = 0;
+    const send = Worker.prototype.postMessage;
+    Worker.prototype.postMessage = function (data, ...args) {
+      if (data?.views) window.framesSent++;
+      return send.call(this, data, ...args);
+    };
+  });
+  await p.goto(base);
+  await p.waitForSelector("#avatar canvas");
+  await p.waitForFunction(() => window.framesSent > 2);
+  async function checkIdle() {
+    const frames = await p.evaluate(() => window.framesSent);
+    await p.evaluate(async () => {
+      for (let i = 0; i < 12; i++) await new Promise(requestAnimationFrame);
+    });
+    assert.equal(await p.evaluate(() => window.framesSent), frames);
+    return frames;
+  }
+  await jump(p, "work");
+  await p.click("#computer");
+  const covered = await checkIdle();
+  await p.keyboard.press("Escape");
+  await p.waitForFunction((n) => window.framesSent > n, covered);
+  await p.emulateMedia({ reducedMotion: "reduce" });
+  await p.waitForSelector("html.still");
+  await p.waitForTimeout(250);
+  const paused = await checkIdle();
+  await p.click("#step-next");
+  await p.waitForFunction((n) => window.framesSent > n, paused);
+  await checkIdle();
+  await p.emulateMedia({ reducedMotion: "no-preference" });
+  await p.waitForFunction((n) => window.framesSent > n + 3, paused);
+  await p.close();
+
+  const local = await pageWith({ reducedMotion: "reduce" });
+  await local.addInitScript(() => {
+    window.Worker = undefined;
+  });
+  await local.goto(base);
+  await local.waitForSelector("#avatar canvas");
+  assert(
+    await local.locator("#avatar canvas").evaluate((c) => !!c.getContext("2d")),
+  );
+  await jump(local, "skills");
+  await local.waitForSelector("#keys canvas");
+  await local.click("#keys");
+  await local.waitForSelector("#skills .lit");
+  await local.close();
+  console.log(
+    "PASS Worker pause, resume, reduced-motion redraw and local WebGL fallback",
+  );
+}
 async function layout() {
   const p = await pageWith({ reducedMotion: "reduce" });
   await p.addInitScript(() => {
@@ -317,6 +373,7 @@ try {
   if (errors.length) console.log(JSON.stringify(errors));
   await testDesk();
   await touch();
+  await rendering();
   assert.deepEqual(errors, []);
   console.log("All browser checks passed");
 } finally {

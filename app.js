@@ -35,6 +35,7 @@
   updateMotion();
   const menu = $("#menu");
   function toggle(open) {
+    if (menu.getAttribute("aria-expanded") === String(open)) return;
     menu.setAttribute("aria-expanded", open);
     $("header").classList.toggle("expanded", open);
     if (open) $("nav a").focus({ preventScroll: true });
@@ -47,28 +48,29 @@
     if (!$("header").contains(e.target)) toggle(false);
   });
 
-  let current = 0,
-    last = 0;
+  let current = -1,
+    last = 0,
+    starts = [];
   const header = $("header"),
     navLinks = $$("nav a");
   function track() {
     const top = window.scrollY;
-    current = Math.max(
+    const next = Math.max(
       0,
-      sections.findLastIndex(
-        (s) => s.getBoundingClientRect().top <= innerHeight * 0.45,
-      ),
+      starts.findLastIndex((start) => start <= top + innerHeight * 0.45),
     );
     header.classList.toggle("floating", top > 24);
-    if (top < innerHeight * 0.26 || last - top > 3)
+    // Accumulate small trackpad deltas and ignore changes of direction
+    // caused by a single pixel at the end of a gesture.
+    if (top < innerHeight * 0.26 || last - top > 8) {
       header.classList.remove("away");
-    if (
-      top >= innerHeight * 0.26 &&
-      top - last > 3 &&
-      !header.classList.contains("expanded")
-    )
+      last = top;
+    } else if (top - last > 8 && !header.classList.contains("expanded")) {
       header.classList.add("away");
-    last = top;
+      last = top;
+    }
+    if (current === next) return;
+    current = next;
     const id = sections[current].id;
     for (const a of navLinks) {
       if (a.hash === "#" + id) a.setAttribute("aria-current", "location");
@@ -76,25 +78,29 @@
     }
     document.body.dataset.page = id;
   }
+  function measure() {
+    starts = sections.map((s) => s.getBoundingClientRect().top + scrollY);
+    track();
+  }
+  const layout = new ResizeObserver(measure);
+  sections.forEach((section) => layout.observe(section));
   addEventListener("scroll", track, { passive: true });
-  addEventListener("resize", track);
-  track();
-  const reveal = new IntersectionObserver(
-    (entries) => {
-      for (const entry of entries)
-        if (entry.isIntersecting) {
-          entry.target.classList.add("in");
-          reveal.unobserve(entry.target);
-        }
-    },
-    { threshold: 0.04 },
-  );
-  $$(
-    ".title, .job, .pr, #skills dl>div,.background article,.album,#about .copy p",
-  ).forEach((el) => {
-    el.classList.add("reveal");
-    reveal.observe(el);
+  addEventListener("resize", measure);
+  measure();
+  const reveal = new IntersectionObserver((entries) => {
+    // Only stagger siblings that actually arrived together.
+    const counts = new Map();
+    for (const { target, isIntersecting } of entries) {
+      if (!isIntersecting) continue;
+      const group = target.parentElement;
+      const i = counts.get(group) || 0;
+      if (i) target.style.setProperty("--delay", Math.min(i, 4) * 46 + "ms");
+      counts.set(group, i + 1);
+      target.classList.add("in");
+      reveal.unobserve(target);
+    }
   });
+
   const works = [
     {
       id: "relay",
@@ -169,7 +175,7 @@
     url("https://github.com/kayden-vs/" + (w.repo || w.id), "GitHub");
 
   const sheet = $("#project");
-  let active = 0;
+  let active = -1;
   const buttons = works.map((w, i) => {
     const b = document.createElement("button");
     b.className = "work-link";
@@ -197,7 +203,14 @@
     $("#projects").append(b);
     return b;
   });
+  $$(
+    ".title, .job, .pr, #skills dl > div, .background article, .album, #about .copy > :not(.title), .work-link, .preview-bar, .stage .hand, #hello, .reach",
+  ).forEach((el) => {
+    el.classList.add("reveal");
+    reveal.observe(el);
+  });
   function choose(i) {
+    if (active === i) return;
     active = i;
     window.projectIndex = i;
     buttons.forEach((b, j) => b.classList.toggle("active", i === j));
@@ -205,13 +218,13 @@
     document.body.dataset.project = w.id;
     $("#computer").setAttribute("aria-label", "Open " + w.name + " project");
     $("#caption").innerHTML =
-      "<strong>" +
+      '<div class="caption-copy"><strong>' +
       w.name +
       "</strong> " +
       w.desc +
       " <span>" +
       w.stack +
-      "</span>";
+      "</span></div>";
     window.dispatchEvent(new CustomEvent("selectproject", { detail: i }));
   }
   choose(0);

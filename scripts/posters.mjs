@@ -9,6 +9,11 @@ try {
     viewport: { width: 1040, height: 1040 },
     reducedMotion: "reduce",
   });
+  // Capture synchronously so a previous worker frame cannot land after
+  // the camera or project changes and get saved as the next poster.
+  await page.addInitScript(() => {
+    window.Worker = undefined;
+  });
   await page.goto(base);
   await page.waitForSelector("body.ready");
   await page.addStyleTag({
@@ -24,6 +29,8 @@ try {
     merge: ["merge"],
     headset: ["headset"],
   })) {
+    if (process.argv.length > 2 && !process.argv.slice(2).includes(id))
+      continue;
     for (const [i, name] of images.entries()) {
       const encoded = await page.evaluate(
         async ({ id, i }) => {
@@ -46,7 +53,10 @@ try {
       const img = sharp(buffer);
       if ((await img.stats()).channels[3].mean < 10)
         throw Error("Missing image: " + name);
-      await img.webp({ quality: 90 }).toFile("assets/studio/" + name + ".webp");
+      await img
+        .resize(1040)
+        .webp({ quality: 90 })
+        .toFile("assets/studio/" + name + ".webp");
       console.log(name);
     }
   }

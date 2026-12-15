@@ -1,19 +1,17 @@
 import Lenis from "lenis";
 export function navigation() {
   let lenis;
-  // Run the scroll clock before the WebGL frame. Touch scrolling, browser
-  // history and nested dialogs retain the browser's own scrolling.
+  // Keep touch, browser history and nested dialogs native.
   function reset() {
     lenis?.destroy();
     lenis = null;
     if (document.documentElement.classList.contains("still")) return;
     lenis = new Lenis({
       autoRaf: true,
-      lerp: 0.116,
+      lerp: 0.165,
       syncTouch: false,
       stopInertiaOnNavigate: true,
-      prevent: (node) =>
-        node.nodeName === "DIALOG" || !!document.querySelector("dialog[open]"),
+      prevent: (node) => node.nodeName === "DIALOG",
     });
   }
   reset();
@@ -34,7 +32,7 @@ export function navigation() {
     if (link.hash !== location.hash) history.pushState(null, "", link.hash);
     const distance = Math.abs(section.getBoundingClientRect().top);
     lenis.scrollTo(section, {
-      duration: Math.min(1.75, 0.74 + (0.215 * distance) / innerHeight),
+      duration: Math.min(1.42, 0.52 + (0.19 * distance) / innerHeight),
       easing: (x) => x * x * (3 - 2 * x),
       onComplete: () => {
         section.tabIndex = -1;
