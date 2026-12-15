@@ -14,6 +14,8 @@ const stages = new Map(
   ]),
 );
 const skills = [...document.querySelectorAll("#skills dl>div")];
+const contributions = document.querySelectorAll(".pr");
+const middleContribution = (contributions.length - 1) / 2;
 const dialogs = [...document.querySelectorAll("dialog")];
 const pointer = { x: 0, y: 0 };
 let worker,
@@ -150,7 +152,7 @@ skills.forEach((row, i) => {
   row.onpointerenter = () => highlight(i);
   row.onpointerleave = () => highlight(null);
 });
-document.querySelectorAll(".pr").forEach((link, i) => {
+contributions.forEach((link, i) => {
   const point = () => {
     pr = i;
     redraw("merge");
@@ -345,7 +347,7 @@ function render() {
       }
     }
     if (id === "merge") {
-      const target = pr === null ? 0 : (pr - 1.5) * 0.285;
+      const target = pr === null ? 0 : (pr - middleContribution) * 0.285;
       m.twist = paused ? target : damp(m.twist, target, 7, dt);
     }
     m.dirty = false;

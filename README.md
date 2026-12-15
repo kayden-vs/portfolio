@@ -18,7 +18,7 @@ Open [the site](http://127.0.0.1:4173/). Opening the HTML file directly or using
 - Use the monitor arrows, hover over a project or focus its title to preview it. Click a project or the screen for the engineering notes, code and links. Relay, Zaraba and JobRadar include local simulations. Sentinel-Proxy includes an adjustable traffic example.
 - Drag the pass beside the Journalyst internship to swing it. Click it to read a note on the reverse.
 - Press a mechanical key to light up its skill family. While Skills is in view, letter keys also select a matching keycap.
-- Open Source links directly to the four merged pull requests. The [verification notes](docs/contributions.md) summarize their code and tests.
+- Open Source links directly to the merged pull requests. The [verification notes](docs/contributions.md) summarize their code and tests.
 - Use the footer to pause motion. The setting persists locally, and system reduced motion takes precedence.
 - The contact form uses the existing Formspree endpoint. A failed submission preserves the text and provides the email address.
 

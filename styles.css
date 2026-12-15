@@ -905,6 +905,7 @@ dd {
 }
 #about .copy p {
   max-width: 35em;
+  text-wrap: pretty;
 }
 .text-link {
   width: fit-content;
@@ -1729,6 +1730,9 @@ dialog li.visited {
   }
   .album {
     padding: 6vw 9vw 6vw 7vw;
+  }
+  .photo span {
+    padding-right: 10%;
   }
   .background {
     gap: 2.28em;

@@ -140,12 +140,17 @@ async function testDesk() {
     [
       "/uber-go/nilaway/pull/577",
       "/uber-go/nilaway/pull/578",
-      "/oras-project/oras/pull/2577",
+      "/nats-io/natscli/pull/1779",
       "/usememos/memos/pull/6753",
+      "/oras-project/oras/pull/2577",
     ],
   );
   await p.click("#merge");
   await jump(p, "about");
+  assert.equal(
+    await p.getByRole("link", { name: /Hashnode/ }).getAttribute("href"),
+    "https://rohitroy.hashnode.dev/",
+  );
   assert(
     await p
       .locator(".photo img")
@@ -187,7 +192,7 @@ async function testDesk() {
   await p.waitForSelector("html.still");
   await p.close();
   console.log(
-    "PASS Four contribution links, portrait, mocked form failure and success, persisted motion",
+    "PASS Five contribution links in order, portrait, mocked form failure and success, persisted motion",
   );
 }
 async function touch() {
