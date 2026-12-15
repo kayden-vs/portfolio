@@ -1,5 +1,6 @@
 import * as T from "three";
 import { keycaps } from "./keyboard.js";
+import { legends } from "./legends.js";
 import {
   finish,
   steel,
@@ -150,6 +151,39 @@ export function badge(redraw) {
   box(card, steel, 0.485, 0.152, 0.19, 0.03, 0, 2.523, 0);
   return { root, card };
 }
+// Original switch legends for concepts without a product mark.
+const symbols = {
+  database:
+    "M3 6a9 4 0 1 0 18 0a9 4 0 1 0-18 0M3 6v12a9 4 0 0 0 18 0V6M3 12a9 4 0 0 0 18 0",
+  api: "M6 7 1 12l5 5M18 7l5 5-5 5M15 3 9 21",
+  wire: "m12 1 10 5.5v11L12 23 2 17.5v-11ZM2 6.5l10 5.6 10-5.6M12 12v11M7 4l10 5.5",
+};
+
+function paintLegend(ctx, w, h, { label, icon, size }, ink) {
+  ctx.fillStyle = ctx.strokeStyle = ink;
+  ctx.translate(w / 2, h / 2);
+  if (!icon) {
+    ctx.textBaseline = "middle";
+    text(ctx, ink, "bold 56px sans-serif", label, 0, 2, "center");
+    return;
+  }
+  ctx.scale((w * size) / 24, (h * size) / 24);
+  ctx.translate(-12, -12);
+  const shape = new Path2D(legends[icon] || symbols[icon]);
+  if (symbols[icon]) {
+    ctx.lineWidth = icon === "api" ? 2.8 : 2.2;
+    ctx.lineCap = ctx.lineJoin = "round";
+    ctx.stroke(shape);
+  } else {
+    ctx.fill(shape);
+    if (["postgresql", "mysql", "linux", "githubactions"].includes(icon)) {
+      ctx.lineWidth = 0.34;
+      ctx.lineJoin = "round";
+      ctx.stroke(shape);
+    }
+  }
+}
+
 export function keyboard() {
   const root = new T.Group();
   const body = group(root);
@@ -158,8 +192,8 @@ export function keyboard() {
   box(body, navy, 4.577, 3.14, 0.24, 0.115, 0, 0, 0.23);
   const caps = [],
     bone = finish(0xf0ece1, 0.285),
-    grey = finish(0x817d76, 0.31);
-  keycaps.forEach(({ label, category }, index) => {
+    grey = finish(0x504d49, 0.31);
+  keycaps.forEach((legend, index) => {
     const i = index % 6,
       r = Math.floor(index / 6);
     const g = group(body, (i - 2.5) * 0.74, (1.5 - r) * 0.75, 0.388);
@@ -181,22 +215,11 @@ export function keyboard() {
       0,
       0,
       0.225,
-      (c, w, h) => {
-        text(
-          c,
-          accent || dark ? "#fffcef" : "#191817",
-          "bold " +
-            w * (label.length > 3 ? 0.2 : label === "↵" ? 0.52 : 0.34) +
-            "px sans-serif",
-          label,
-          w / 2,
-          h * 0.62,
-          "center",
-        );
-      },
-      160,
+      (c, w, h) =>
+        paintLegend(c, w, h, legend, accent || dark ? "#fffcef" : "#151410"),
+      192,
     );
-    caps.push({ g, cap, mat, category });
+    caps.push({ g, cap, mat, category: legend.category });
   });
   for (const s of [-1, 1])
     for (let k = 0; k < 10; k++) {
@@ -233,7 +256,7 @@ export function keyboard() {
   disk(port, rubber, 0.132, 0.375, 2.136, 0.85, 0.091, "x");
   disk(port, silver, 0.095, 0.156, 2.391, 0.85, 0.091, "x");
   ring(port, steel, 0.115, 0.023, 2.24, 0.85, 0.091, "x");
-  return { root, body, caps };
+  return { root, body, caps, grey };
 }
 export function merge() {
   const root = new T.Group();

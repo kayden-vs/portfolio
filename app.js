@@ -110,9 +110,11 @@
       repo: "Relay",
       stack: "Go · PostgreSQL · Docker · OpenTelemetry · Prometheus",
       intro:
-        "What happens if a worker crashes halfway through a delivery? I’m building a self-hosted webhook engine that can pick up where it left off.",
+        "I’m building a self-hosted webhook engine. If a worker crashes mid-delivery, another worker can take over when the lease expires.",
       notes:
-        "I store each event and its delivery jobs in one transaction, with an idempotency key to handle repeat submissions. Workers lease jobs and retry with exponential backoff and jitter. Hierarchical fair scheduling, distributed concurrency limits and backpressure keep a failing endpoint from starving others. My multi-merchant payment simulator uses a transactional outbox, duplicate detection and injected failures to test recovery.",
+        "I save the event and its delivery jobs in one transaction. An idempotency key catches repeat submissions. Workers retry with exponential backoff and jitter.",
+      testing:
+        "Hierarchical fair scheduling, distributed concurrency limits and backpressure stop a failing endpoint from blocking others. I test recovery by injecting failures into a multi-merchant payment simulator with a transactional outbox and duplicate detection.",
       demo: "Simulate a retry",
     },
     {
@@ -138,7 +140,16 @@
         "I got tired of checking the same job boards every morning. JobRadar checks 10+ sources, filters out roughly 90% of listings before AI scoring and sends the matches to Telegram.",
       notes:
         "SQLite tracks listings across runs. Scheduling the EC2 instance to start for a search and shut down afterwards cut compute costs by 99% compared with leaving it on all day.",
-      extra: `<a href="https://rohitroy.hashnode.dev/i-tested-12-job-search-tools-they-all-failed-the-same-way">Why I built my own job search ↗</a><a href="https://rohitroy.hashnode.dev/how-i-run-an-ai-powered-job-pipeline-every-day-for-almost-nothing">Running the pipeline on a budget ↗</a>`,
+      articles: [
+        [
+          "i-tested-12-job-search-tools-they-all-failed-the-same-way",
+          "Why I built my own job search",
+        ],
+        [
+          "how-i-run-an-ai-powered-job-pipeline-every-day-for-almost-nothing",
+          "Running the pipeline on a budget",
+        ],
+      ],
       demo: "Find a match",
     },
     {
@@ -183,9 +194,11 @@
     b.innerHTML =
       '<span class="serial">0' +
       (i + 1) +
-      '</span><span class="work-name">' +
+      '</span><span class="work-info"><span class="work-name">' +
       w.name +
-      "</span>" +
+      "</span><span class='work-kind'>" +
+      w.desc +
+      "</span></span>" +
       arrow;
     b.onpointermove = (e) => {
       if (
@@ -220,9 +233,7 @@
     $("#caption").innerHTML =
       '<div class="caption-copy"><strong>' +
       w.name +
-      "</strong> " +
-      w.desc +
-      " <span>" +
+      "</strong><span>" +
       w.stack +
       "</span></div>";
     window.dispatchEvent(new CustomEvent("selectproject", { detail: i }));
@@ -257,16 +268,29 @@
   let timer;
   function details(w) {
     const steps = trace[w.id];
+    $(".label", sheet).innerHTML =
+      w.desc + (w.date ? `<span>${w.date}</span>` : "");
     $("article", sheet).innerHTML = `
- <div class="label">${w.desc}</div>
+ <div class="project-heading">
  <h2 id="project-title">${w.name}</h2>
- ${w.date ? '<div class="period">' + w.date + "</div>" : ""}
- <p>${w.intro}</p><p>${w.notes}</p><div class="stack">${w.stack}</div>
+ <div class="actions">${source(w)} ${w.live ? url(w.live, "Live version") : ""}</div>
+ </div>
+ <p class="lead">${w.intro}</p>
+ ${
+   steps
+     ? `<div class="simulation">
+ <div class="actions"><button id="play" class="btn"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M6 4v16l14-8z"/></svg>${w.demo}</button><output aria-live="polite">Local simulation</output></div>
+ <ol>${steps.map((s) => "<li>" + s + "</li>").join("")}</ol>
+ </div>`
+     : ""
+ }
+ <p>${w.notes}</p>
+ ${w.testing ? `<p>${w.testing}</p>` : ""}
  ${w.extra || ""}
- ${steps ? `<ol>${steps.map((s) => "<li>" + s + "</li>").join("")}</ol><div class="actions"><button id="play" class="btn primary">${w.demo}</button><output aria-live="polite">Local simulation</output></div>` : ""}
- <div class="actions">${source(w)} ${w.live ? url(w.live, "Live version") : ""}</div>`;
+ ${w.articles ? `<div class="articles">${w.articles.map(([slug, text]) => url("https://rohitroy.hashnode.dev/" + slug, text)).join("")}</div>` : ""}
+ <div class="stack">${w.stack}</div>`;
     sheet.showModal();
-    sheet.scrollTop = 0;
+    $("article", sheet).scrollTop = 0;
     if (steps)
       $("#play").onclick = () => {
         const button = $("#play");
@@ -274,9 +298,11 @@
         const items = $$("li", sheet);
         let tick = 0;
         function advance() {
-          items.forEach((item, i) =>
-            item.classList.toggle("visited", i <= tick),
-          );
+          items.forEach((item, i) => {
+            item.classList.toggle("visited", i <= tick);
+            if (i === tick) item.setAttribute("aria-current", "step");
+            else item.removeAttribute("aria-current");
+          });
           $("output", sheet).textContent = steps[tick++];
           if (tick === steps.length) {
             clearInterval(timer);

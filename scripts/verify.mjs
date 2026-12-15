@@ -83,11 +83,27 @@ async function testDesk() {
   await p.waitForTimeout(380);
   assert.equal(await p.getAttribute("#badge", "aria-pressed"), "true");
   await jump(p, "skills");
+  assert.equal(await p.locator("#skills [data-key]").count(), 24);
+  await p.locator('#skills [data-key="10"]').hover();
+  assert.equal(await p.textContent(".key-label"), "PostgreSQL");
+  await p.mouse.move(5, 5);
+  await p.locator(".key-label").waitFor({ state: "hidden" });
+  await p.locator("#keys").focus();
+  await p.keyboard.press("Escape");
   await p.locator("#keys").press("Enter");
   await p.waitForSelector("#skills .lit");
+  assert.equal(await p.textContent(".key-label"), "Go");
+  await p.keyboard.press("ArrowRight");
+  assert.equal(await p.textContent(".key-label"), "C++");
+  await p.keyboard.press("ArrowDown");
+  assert.equal(await p.textContent(".key-label"), "gRPC");
+  assert.equal(await p.textContent("#skills .sounding"), "gRPC");
   await p.locator("#keys").click();
+  await p.keyboard.press("Escape");
   await p.keyboard.press("d");
   assert.equal(await p.textContent("#skills .lit dt"), "Data");
+  await p.keyboard.press("d");
+  assert.equal(await p.textContent(".key-label"), "Docker");
   console.log(
     "PASS WebGL, music toggles, experience, skills, drag and keyboard control",
   );
@@ -121,9 +137,20 @@ async function testDesk() {
       /^https:\/\/github.com\/kayden-vs\//,
     );
     if (i < 3) {
+      assert(
+        await p.locator("#play").evaluate((button) => {
+          const rect = button.getBoundingClientRect();
+          const panel = button.closest("article").getBoundingClientRect();
+          return rect.top >= panel.top && rect.bottom <= panel.bottom;
+        }),
+        "Simulation should be visible when the notes open",
+      );
       await p.click("#play");
       await p.waitForSelector("#project li.visited:nth-child(2)");
-      if (!i) await p.waitForSelector("#project li:last-child.visited");
+      if (!i)
+        await p.waitForSelector(
+          '#project li:last-child.visited[aria-current="step"]',
+        );
     }
     if (i === 3) {
       await p.fill("#threat-rate", "52");
@@ -209,6 +236,10 @@ async function touch() {
   await at(p, "skills");
   assert.equal(await p.getAttribute("#menu", "aria-expanded"), "false");
   await p.tap("#keys");
+  assert.equal(
+    await p.textContent(".key-label"),
+    await p.textContent("#skills .sounding"),
+  );
   await p.waitForSelector("#skills .lit");
   await jump(p, "home");
   await p.emulateMedia({ reducedMotion: "reduce" });
@@ -219,6 +250,20 @@ async function touch() {
   await p.tap("#headset");
   await p.tap('footer a[href="#home"]');
   await at(p, "home");
+  await p.tap(".scroll");
+  await at(p, "work");
+  await p.tap(".work-link");
+  await p.waitForSelector("#project[open]");
+  const panel = p.locator("#project article");
+  assert(await panel.evaluate((el) => el.scrollHeight > el.clientHeight));
+  const close = p.locator("#project .dismiss");
+  const initial = await close.boundingBox();
+  await panel.evaluate((el) => {
+    el.scrollTop = el.scrollHeight;
+  });
+  assert.deepEqual(await close.boundingBox(), initial);
+  await close.tap();
+  await p.waitForSelector("#project", { state: "hidden" });
   await p.close();
   console.log(
     "PASS Touch menu, multi-section navigation, reduced motion and audio",

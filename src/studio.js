@@ -1,5 +1,5 @@
 import { navigation } from "./scroll";
-import { keycaps } from "./keyboard";
+import { setupKeyboard } from "./keyboard-controls";
 
 navigation();
 const rendererURL = new URL("renderer.js", document.currentScript.src);
@@ -13,7 +13,6 @@ const stages = new Map(
     { el, dirty: true, rotate: 0, angle: 0, twist: 0, velocity: 0, press: -5 },
   ]),
 );
-const skills = [...document.querySelectorAll("#skills dl>div")];
 const contributions = document.querySelectorAll(".pr");
 const middleContribution = (contributions.length - 1) / 2;
 const dialogs = [...document.querySelectorAll("dialog")];
@@ -35,8 +34,7 @@ let worker,
   pr = null,
   skill = null,
   held = null,
-  key = -1,
-  serial = 0;
+  key = -1;
 
 function redraw(id) {
   if (id) stages.get(id).dirty = true;
@@ -55,7 +53,8 @@ function fallback() {
   for (const id of ["keys", "merge"]) stages.get(id).el.disabled = true;
 }
 
-function present(id, image) {
+function present(id, image, centers) {
+  if (centers) updateSwitches(centers);
   const stage = stages.get(id);
   if (!stage.surface) {
     const surface = document.createElement("canvas");
@@ -85,14 +84,13 @@ function receive(data) {
     document.body.classList.remove("flat");
     for (const id of ["keys", "merge"]) stages.get(id).el.disabled = false;
     resize();
-  } else if (data.image) present(data.id, data.image);
+  } else if (data.image) present(data.id, data.image, data.centers);
   else if (data.done) {
     busy = false;
     if (pending) render();
   } else if (data.dirty) redraw(data.dirty);
   else if (data.lost) fallback();
   else if (data.unavailable) startLocal();
-  else if (data.serial === serial) press(data.key);
 }
 
 async function startLocal() {
@@ -129,28 +127,13 @@ function start() {
 
 const playChime = (detail) =>
   window.dispatchEvent(new CustomEvent("chime", { detail }));
-function highlight(category) {
+const board = stages.get("keys");
+const updateSwitches = setupKeyboard(board.el, (index, category, play) => {
+  key = index;
   skill = category;
-  skills.forEach((row, i) => row.classList.toggle("lit", i === category));
+  board.press = play ? t : -5;
+  if (play) playChime(category);
   redraw("keys");
-}
-
-function press(index) {
-  serial++;
-  key =
-    index < 0
-      ? keycaps.findIndex(
-          (o) => o.category === ((skill ?? -1) + 1) % skills.length,
-        )
-      : index;
-  stages.get("keys").press = t;
-  highlight(keycaps[key].category);
-  playChime(skill);
-}
-
-skills.forEach((row, i) => {
-  row.onpointerenter = () => highlight(i);
-  row.onpointerleave = () => highlight(null);
 });
 contributions.forEach((link, i) => {
   const point = () => {
@@ -169,7 +152,7 @@ contributions.forEach((link, i) => {
 
 for (const [id, m] of stages) {
   const { el } = m;
-  if (id === "computer") continue;
+  if (id === "computer" || id === "keys") continue;
   let ignore = false;
   if (id === "badge" || id === "merge") {
     el.addEventListener("pointerdown", (e) => {
@@ -210,18 +193,6 @@ for (const [id, m] of stages) {
       el.setAttribute("aria-pressed", el.classList.toggle("backside"));
       return;
     }
-    if (id === "keys") {
-      if (!e.detail || !m.surface) return press(-1);
-      const r = m.surface.getBoundingClientRect();
-      const pick = {
-        x: ((e.clientX - r.left) * 2) / r.width - 1,
-        y: 1 - ((e.clientY - r.top) * 2) / r.height,
-        serial: ++serial,
-      };
-      if (worker) worker.postMessage({ pick });
-      else local.pick(pick);
-      return;
-    }
     m.press = t;
     if (id === "badge") {
       m.rotate += PI;
@@ -247,25 +218,6 @@ addEventListener("pointermove", (e) => {
 document.addEventListener("pointerleave", () => {
   pointer.x = pointer.y = 0;
 });
-document.addEventListener("keydown", (e) => {
-  if (
-    e.metaKey ||
-    e.ctrlKey ||
-    e.altKey ||
-    e.repeat ||
-    !running ||
-    document.body.dataset.page !== "skills" ||
-    dialogs.some((d) => d.open)
-  )
-    return;
-  const code = e.key.toLowerCase();
-  if (!/^[a-z]$/.test(code)) return;
-  const match = keycaps.findIndex((c) =>
-    c.label.toLowerCase().startsWith(code),
-  );
-  if (match !== -1) press(match);
-});
-
 addEventListener("selectproject", () => redraw("computer"));
 addEventListener("motionchange", resize);
 addEventListener("resize", resize);

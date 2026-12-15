@@ -115,20 +115,20 @@ export function createRenderer(canvas, notify, present) {
     return state;
   }
 
-  // Pick against the posed keys, including their staggered entrance.
-  const ray = new T.Raycaster();
-  function pick({ x, y, serial }) {
-    const board = scenes.get("keys");
-    let key = -1;
-    if (board) {
-      ray.setFromCamera({ x, y }, board.camera);
-      const hit = ray.intersectObjects(
-        board.caps.map((o) => o.cap),
-        false,
-      )[0];
-      if (hit) key = board.caps.findIndex((o) => o.cap === hit.object);
-    }
-    notify({ key, serial });
+  // Send the switch centers with the exact frame being displayed. Project
+  // the resting height so a rising key never moves its own hit target.
+  const point = new T.Vector3();
+  function switchCenters(board) {
+    const centers = new Float32Array(board.caps.length * 2);
+    board.caps.forEach(({ g }, i) => {
+      point
+        .set(g.position.x, g.position.y, 0.388 + 0.224)
+        .applyMatrix4(board.body.matrixWorld)
+        .project(board.camera);
+      centers[2 * i] = (1 + point.x) / 2;
+      centers[2 * i + 1] = (1 - point.y) / 2;
+    });
+    return centers;
   }
 
   function pose(m, view, frame) {
@@ -169,14 +169,15 @@ export function createRenderer(canvas, notify, present) {
       }
       case "keys":
         root.rotation.set(
-          0.55 + 0.113 * y,
+          0.46 + 0.085 * y,
           -0.191 + 0.11 * x + out * 0.37,
           -0.276 - 0.039 * sin(t * 0.52) + out * 0.071,
           "ZXY",
         );
         m.caps.forEach((o, i) => {
-          const lit = o.category === skill;
-          const press = !paused && i === key && age < 0.27;
+          const selected = i === key;
+          const lit = key < 0 ? o.category === skill : selected;
+          const press = !paused && selected && age < 0.13;
           // Settle the caps in a diagonal wave as the board enters view.
           const wave =
             1 -
@@ -185,12 +186,16 @@ export function createRenderer(canvas, notify, present) {
               0.11,
               0.56,
             );
-          o.cap.material = lit ? orange : o.mat;
+          // Only the active switch (or group) carries the red accent.
+          const neutral = skill !== null && o.mat === orange ? m.grey : o.mat;
+          o.cap.material = lit ? orange : neutral;
           o.g.rotation.x = -0.62 * wave;
           o.g.position.z = damped(
             o.g.position.z,
-            press ? 0.187 : (lit ? 0.495 : 0.388) + 0.94 * wave,
-            press ? 38 : 13,
+            press
+              ? 0.21
+              : (selected ? 0.58 : lit ? 0.475 : 0.388) + 0.94 * wave,
+            press ? 44 : 18,
           );
         });
         break;
@@ -251,11 +256,11 @@ export function createRenderer(canvas, notify, present) {
       const model = scenes.get(view.id) || mount(view.id);
       pose(model, view, frame);
       renderer.render(model.scene, model.camera);
-      present(view.id, canvas);
+      present(view.id, canvas, model.caps ? switchCenters(model) : undefined);
     }
     if (solo) tune(solo, performance.now() - start);
   }
-  return { render, pick };
+  return { render };
 }
 
 if (typeof document === "undefined") {
@@ -263,19 +268,16 @@ if (typeof document === "undefined") {
   const studio = createRenderer(
     new OffscreenCanvas(1, 1),
     send,
-    (id, canvas) => {
+    (id, canvas, centers) => {
       const image = canvas.transferToImageBitmap();
-      self.postMessage({ id, image }, [image]);
+      self.postMessage({ id, image, centers }, [image]);
     },
   );
   if (!studio) send({ unavailable: true });
   else {
     self.onmessage = ({ data }) => {
-      if (data.pick) studio.pick(data.pick);
-      else {
-        studio.render(data);
-        send({ done: true });
-      }
+      studio.render(data);
+      send({ done: true });
     };
     send({ started: true });
   }

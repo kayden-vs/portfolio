@@ -58,7 +58,7 @@
       </a>
       <nav id="nav" aria-label="Primary">
         <a href="#work">Work</a><a href="#experience">Experience</a
-        ><a href="#skills">Skills</a><a href="#open-source">Open Source</a
+        ><a href="#skills">Skills</a><a href="#open-source">Open source</a
         ><a href="#about">About</a>
       </nav>
       <div class="tools">
@@ -123,12 +123,12 @@
         <button
           id="avatar"
           class="stage"
-          aria-label="Tap for music! Play the headphones"
+          aria-label="Tap for music on Rohit’s headphones"
           aria-pressed="false"
         >
           <span class="portrait" aria-hidden="true"></span>
           <span class="hint"
-            ><span>Tap for music!</span>
+            ><span>Tap for music</span>
             <svg
               viewBox="0 0 121 62"
               fill="none"
@@ -144,7 +144,7 @@
           <span class="notes" aria-hidden="true"><i></i><i></i><i></i></span>
         </button>
         <div class="intro">
-          <h2>Backend Engineer</h2>
+          <h2>Backend engineer</h2>
           <p>I build distributed systems and developer tools in Go.</p>
           <a class="btn primary" href="#contact"
             >Get in touch <svg class="up"><use href="#arrow" /></svg
@@ -163,28 +163,16 @@
             <svg class="up"><use href="#arrow" /></svg
           ></a>
         </div>
-        <a
-          class="scroll"
-          href="#work"
-          aria-label="Scroll to explore ✳ Scroll to explore ✳"
-          ><svg aria-hidden="true" viewBox="0 0 120 120">
-            <defs>
-              <path
-                id="round"
-                d="M60,60m-46,0a46,46 0 1,1 92,0a46,46 0 1,1 -92,0"
-              />
-            </defs>
-            <text fill="currentColor">
-              <textPath href="#round" textLength="288">
-                SCROLL TO EXPLORE ✳ SCROLL TO EXPLORE ✳
-              </textPath>
-            </text></svg
-          ><svg class="down"><use href="#arrow" /></svg
-        ></a>
+        <a class="scroll" href="#work" aria-label="Selected work">
+          <span>Selected work</span>
+          <svg class="down" aria-hidden="true"><use href="#arrow" /></svg>
+        </a>
       </section>
 
       <section class="chapter" id="work" aria-labelledby="work-title">
-        <h2 id="work-title" class="title">Selected work<span>.</span></h2>
+        <h2 id="work-title" class="title">
+          Selected work<span aria-hidden="true">.</span>
+        </h2>
         <div class="work-grid">
           <div class="reel">
             <button
@@ -211,10 +199,12 @@
         aria-labelledby="experience-title"
       >
         <div class="copy">
-          <h2 class="title" id="experience-title">Experience<span>.</span></h2>
+          <h2 class="title" id="experience-title">
+            Experience<span aria-hidden="true">.</span>
+          </h2>
           <div class="job">
             <div class="dateline">
-              <time>May — Nov 2026</time><span>Remote</span>
+              <time>May – Nov 2026</time><span>Remote</span>
             </div>
             <h3>
               <a href="https://journalyst.trade" target="_blank" rel="noopener"
@@ -252,7 +242,9 @@
       </section>
       <section class="chapter split" id="skills" aria-labelledby="skills-title">
         <div class="copy">
-          <h2 class="title" id="skills-title">Skills<span>.</span></h2>
+          <h2 class="title" id="skills-title">
+            Skills<span aria-hidden="true">.</span>
+          </h2>
           <dl>
             <div>
               <dt>Languages</dt>
@@ -287,13 +279,22 @@
         <button
           class="stage"
           id="keys"
-          aria-label="Try the keys ↓ Press one to highlight a skill family"
+          aria-label="Try the keys"
+          aria-describedby="keys-help"
         >
           <span class="hand">Try the keys ↓</span>
+          <span class="key-label" aria-hidden="true" hidden></span>
         </button>
+        <span class="sr" id="keys-help"
+          >Use the arrow keys to explore the keyboard. Press Enter or Space to
+          play a key, or Escape to clear.</span
+        >
+        <span class="sr" id="key-status" role="status"></span>
       </section>
       <section class="chapter" id="open-source" aria-labelledby="oss-title">
-        <h2 class="title" id="oss-title">Open source<span>.</span></h2>
+        <h2 class="title" id="oss-title">
+          Open source<span aria-hidden="true">.</span>
+        </h2>
         <div class="oss-grid">
           <div class="merges">
             <a
@@ -381,7 +382,9 @@
       </section>
       <section class="chapter split" id="about" aria-labelledby="about-title">
         <div class="copy">
-          <h2 class="title" id="about-title">About me<span>.</span></h2>
+          <h2 class="title" id="about-title">
+            About me<span aria-hidden="true">.</span>
+          </h2>
           <p>
             I’m Rohit Kumar Roy. I study computer science in Kolkata and build
             backend systems and developer tools, mostly in Go.
@@ -429,7 +432,7 @@
         </div>
         <div class="background">
           <article>
-            <time>Aug 2023 — May 2027</time>
+            <time>Aug 2023 – May 2027</time>
             <h3>Techno Main Salt Lake</h3>
             <p>B.Tech in Computer Science and Engineering (IoT)</p>
           </article>
@@ -509,10 +512,21 @@
         </svg>
         <span>Pause motion</span>
       </button>
-      <a href="#home">Back to top ↑</a>
+      <a href="#home"
+        >Back to top <svg aria-hidden="true"><use href="#arrow" /></svg
+      ></a>
     </footer>
     <dialog id="message" aria-labelledby="mail-title">
-      <button class="dismiss" aria-label="Close">×</button>
+      <button class="dismiss" aria-label="Close">
+        <svg
+          viewBox="0 0 24 24"
+          aria-hidden="true"
+          stroke="currentColor"
+          stroke-width="1.8"
+        >
+          <path d="m5 5 14 14M19 5 5 19" />
+        </svg>
+      </button>
       <h2 id="mail-title">Get in touch</h2>
       <form
         id="contact-form"
@@ -550,11 +564,11 @@
           /></label>
         </div>
         <label
-          >What are you thinking?<textarea
+          >Message<textarea
             name="message"
             required
             rows="3"
-            placeholder="Tell me about the role, the idea, or the problem."
+            placeholder="What would you like to work on?"
           ></textarea>
         </label>
         <div class="form-bottom">
@@ -564,7 +578,17 @@
       </form>
     </dialog>
     <dialog id="project" aria-labelledby="project-title">
-      <button class="dismiss" aria-label="Close">×</button>
+      <button class="dismiss" aria-label="Close">
+        <svg
+          viewBox="0 0 24 24"
+          aria-hidden="true"
+          stroke="currentColor"
+          stroke-width="1.8"
+        >
+          <path d="m5 5 14 14M19 5 5 19" />
+        </svg>
+      </button>
+      <div class="label"></div>
       <article></article>
     </dialog>
     <div id="toast" role="status"></div>

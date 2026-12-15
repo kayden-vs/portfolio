@@ -114,7 +114,7 @@
       if (button.id === "avatar")
         button.querySelector(".hint span").textContent = playing
           ? "Tap to pause"
-          : "Tap for music!";
+          : "Tap for music";
       document.body.classList.toggle("listening", playing);
 
       button.setAttribute(
