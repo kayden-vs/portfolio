@@ -1,0 +1,55 @@
+import { launch, base } from "./browser.mjs";
+import sharp from "sharp";
+
+// Capture the actual studio scene with a square, transparent viewport.
+// Keep the CSS, textures, and small project screens in sync with WebGL.
+const browser = await launch();
+try {
+  const page = await browser.newPage({
+    viewport: { width: 1040, height: 1040 },
+    reducedMotion: "reduce",
+  });
+  await page.goto(base);
+  await page.waitForSelector("body.ready");
+  await page.addStyleTag({
+    content:
+      ".stage{display:none!important}.stage.capture{display:block!important;position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;transform:none!important;margin:0!important} #home{height:100vh!important}",
+  });
+  await page.evaluate(() => document.fonts.ready);
+  for (const [id, images] of Object.entries({
+    avatar: ["avatar"],
+    badge: ["badge", "back"],
+    computer: ["relay", "zaraba", "jobradar", "sentinel", "cipherbin"],
+    keys: ["keys"],
+    merge: ["merge"],
+    headset: ["headset"],
+  })) {
+    for (const [i, name] of images.entries()) {
+      const encoded = await page.evaluate(
+        async ({ id, i }) => {
+          document.querySelector(".capture")?.classList.remove("capture");
+          document.getElementById(id).classList.add("capture");
+          if (i)
+            document
+              .getElementById(id === "badge" ? "badge" : "step-next")
+              .click();
+          window.dispatchEvent(new Event("resize"));
+          for (let j = 0; j < 4; j++) await new Promise(requestAnimationFrame);
+          return document
+            .querySelector(".capture canvas")
+            .toDataURL()
+            .split(",")[1];
+        },
+        { id, i },
+      );
+      const buffer = Buffer.from(encoded, "base64");
+      const img = sharp(buffer);
+      if ((await img.stats()).channels[3].mean < 10)
+        throw Error("Missing image: " + name);
+      await img.webp({ quality: 90 }).toFile("assets/studio/" + name + ".webp");
+      console.log(name);
+    }
+  }
+} finally {
+  await browser.close();
+}

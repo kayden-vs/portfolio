@@ -7,1186 +7,549 @@
     <title>Rohit Kumar Roy — Backend Engineer</title>
     <meta
       name="description"
-      content="Rohit Kumar Roy is a backend engineer based in Kolkata. Explore Go projects, open source contributions to NilAway, ORAS and Memos, and experience at Journalyst."
+      content="Rohit Kumar Roy, a backend engineer from Kolkata. Explore Go projects, open source contributions to NilAway, ORAS and Memos, and experience at Journalyst."
     />
     <meta property="og:title" content="Rohit Kumar Roy — Backend Engineer" />
-    <meta
-      property="og:description"
-      content="Go, distributed systems and open source contributions from backend engineer Rohit Kumar Roy."
-    />
     <meta property="og:type" content="website" />
-    <meta property="og:url" content="https://rohit-roy-portfolio.vercel.app/" />
-    <meta
-      property="og:image"
-      content="https://rohit-roy-portfolio.vercel.app/assets/prints/rohit.webp"
-    />
     <link rel="icon" href="favicon.svg" type="image/svg+xml" />
-    <link rel="stylesheet" href="assets/fonts/fonts.css" />
     <link rel="stylesheet" href="styles.css" />
-    <script src="app.js" defer></script>
-    <script src="soundtrack.js" defer></script>
+
+    <link
+      rel="preload"
+      href="assets/fonts/archivo.woff2"
+      as="font"
+      crossorigin
+    />
+    <script defer src="app.js"></script>
+    <script defer src="soundtrack.js"></script>
+    <script defer src="assets/studio/site.js"></script>
   </head>
   <body>
-    <svg
-      xmlns="http://www.w3.org/2000/svg"
-      width="0"
-      height="0"
-      class="symbols"
-      aria-hidden="true"
-    >
+    <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
       <symbol id="arrow" viewBox="0 0 24 24">
         <path
-          d="M4 12h16m-8-8 8 8-8 8"
+          d="M3 12h17M12 4l8 8-8 8"
           fill="none"
           stroke="currentColor"
-          stroke-width="1.85"
+          stroke-width="1.8"
         />
-      </symbol>
-      <symbol id="star" viewBox="0 0 40 40">
-        <path
-          d="M20 0v40M0 20h40M6 6l28 28m0-28L6 34"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="6.5"
-        />
-      </symbol>
-      <symbol id="planet" viewBox="0 0 24 24">
-        <g fill="none" stroke="currentColor" stroke-width="1.45">
-          <circle cx="12" cy="12" r="10" />
-          <ellipse cx="12" cy="12" rx="4.5" ry="10" />
-          <path d="M2 12h20M4 6.3Q12 10 20 6.3M4 17.7Q12 14 20 17.7" />
-        </g>
       </symbol>
     </svg>
-    <a class="skip" href="#main">Skip to content</a>
-    <div class="wrap" id="home">
-      <header class="header">
-        <a class="brand" href="#home" aria-label="Rohit Kumar Roy, home"
-          ><img src="favicon.svg" alt="" width="68" height="40"
-        /></a>
-        <nav id="navigation" aria-label="Main">
-          <a href="#projects">Work</a>
-          <a href="#open-source">Open Source</a>
-          <a href="#about">About</a>
-          <a href="#system-map">Lab</a>
-        </nav>
-        <div class="utilities">
-          <button
-            class="audio"
-            aria-label="Play ambient music"
-            title="Play ambient music"
-            aria-pressed="false"
+
+    <header>
+      <a class="brand" href="#home" aria-label="Rohit Kumar Roy, home">
+        <svg aria-hidden="true" viewBox="0 0 82 50" fill="none">
+          <g
+            stroke="currentColor"
+            stroke-width="6"
+            stroke-linecap="round"
+            stroke-linejoin="round"
           >
-            <span aria-hidden="true"
-              ><i></i><i></i><i></i><i></i><i></i><i></i><i></i
-            ></span>
-          </button>
-          <a href="#contact" class="btn outline"
-            >Let’s talk
-            <svg class="up-right" aria-hidden="true"><use href="#arrow" /></svg
-          ></a>
-          <button
-            class="menu"
-            aria-expanded="false"
-            aria-controls="navigation"
-            aria-label="Menu"
-          >
-            <i></i><i></i>
-          </button>
-        </div>
-      </header>
-    </div>
-    <main id="main">
-      <section class="cover wrap" aria-labelledby="name">
-        <div class="spread">
-          <div class="intro">
-            <div class="kicker">
-              <svg class="star" aria-hidden="true"><use href="#star" /></svg>
-              Backend engineer
-            </div>
-            <h1 id="name">
-              <span><span>Rohit</span></span>
-              <span
-                ><span>Kumar Roy<b>.</b></span></span
-              >
-            </h1>
-            <p>
-              I build reliable backend systems in Go, from real-time trading
-              engines to webhook delivery.
-            </p>
-            <div class="actions">
-              <a class="btn" href="#projects"
-                >View work
-                <svg class="down" aria-hidden="true"><use href="#arrow" /></svg
-              ></a>
-              <a class="link" href="resume.pdf" target="_blank" rel="noopener"
-                >Résumé
-                <svg class="up-right" aria-hidden="true">
-                  <use href="#arrow" /></svg
-              ></a>
-            </div>
-          </div>
-          <div class="print">
-            <img
-              width="1254"
-              height="1254"
-              fetchpriority="high"
-              src="assets/prints/rohit.webp"
-              alt="Ink portrait of Rohit in headphones above the Kolkata skyline."
+            <path
+              d="M3 18C20 4 37 1 39 9Q42 18 10 27Q22 24 32 36Q36 41 44 43M22 10L8 43"
             />
-            <button
-              class="headphones"
-              aria-label="Play ambient music"
-              title="Play ambient music"
-              aria-pressed="false"
-            >
-              <i></i><i></i><i></i>
-            </button>
-            <div class="flecks" aria-hidden="true"></div>
-          </div>
-        </div>
-        <div class="colophon">
-          <span class="city"
-            ><svg aria-hidden="true"><use href="#planet" /></svg> Kolkata, India
-            <i></i> <time id="time"></time
-          ></span>
-          <a class="scroll" href="#projects"
-            ><svg class="down" aria-hidden="true"><use href="#arrow" /></svg
-            >Scroll to explore</a
+            <path
+              d="M39 14C60 1 72 3 71 9Q70 18 43 27Q53 24 63 34Q70 42 78 40M54 9L40 42"
+            />
+          </g>
+          <circle cx="77" cy="24" r="4.6" fill="#ff431b" />
+        </svg>
+      </a>
+      <nav id="nav" aria-label="Primary">
+        <a href="#work">Work</a><a href="#experience">Experience</a
+        ><a href="#skills">Skills</a><a href="#open-source">Open Source</a
+        ><a href="#about">About</a>
+      </nav>
+      <div class="tools">
+        <button
+          class="audio"
+          aria-pressed="false"
+          aria-label="Play music"
+          title="Play music"
+        >
+          <span><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span
+          ><b hidden>off</b>
+        </button>
+        <a class="btn resume" href="resume.pdf" target="_blank" rel="noopener"
+          >Résumé <svg class="up"><use href="#arrow" /></svg
+        ></a>
+        <button
+          id="menu"
+          aria-expanded="false"
+          aria-controls="nav"
+          aria-label="Menu"
+        >
+          <i></i><i></i>
+        </button>
+      </div>
+    </header>
+    <main>
+      <section id="home" aria-label="Introduction">
+        <h1>
+          <span class="sr">Rohit Kumar Roy</span>
+          <svg
+            viewBox="0 0 1168 200"
+            fill="currentColor"
+            preserveAspectRatio="none"
+            aria-hidden="true"
           >
-          <div class="social">
-            <a
-              href="https://github.com/kayden-vs"
-              target="_blank"
-              rel="noopener"
-              >GitHub
-              <svg class="up-right" aria-hidden="true">
-                <use href="#arrow" /></svg
-            ></a>
-            <a
-              href="https://www.linkedin.com/in/rohit-roy-vs/"
-              target="_blank"
-              rel="noopener"
-              >LinkedIn
-              <svg class="up-right" aria-hidden="true">
-                <use href="#arrow" /></svg
-            ></a>
-          </div>
-        </div>
-      </section>
-      <section id="projects" class="wrap chapter">
-        <div class="heading">
-          <h2>Selected work<span>.</span></h2>
-          <a
-            class="link"
-            href="https://github.com/kayden-vs"
-            target="_blank"
-            rel="noopener"
-            >All on GitHub
-            <svg class="up-right" aria-hidden="true"><use href="#arrow" /></svg
-          ></a>
-        </div>
-        <div class="works">
-          <article class="work" id="project-relay">
-            <h3>
-              <button
-                class="choose"
-                aria-controls="detail-relay"
-                aria-expanded="true"
-              >
-                <span class="num">01</span> Relay<small>Webhook delivery</small
-                ><i class="plus" aria-hidden="true"></i>
-              </button>
-            </h3>
-            <div class="work-art" aria-hidden="false">
-              <img
-                alt="A carrier pigeon delivering a red envelope."
-                src="assets/prints/relay.webp"
-                width="627"
-                height="627"
-                loading="lazy"
+            <defs>
+              <path
+                id="R"
+                fill-rule="evenodd"
+                d="M0 4H83C123 4 144 25 144 65Q144 99 116 114L151 196H88L60 126H58V196H0ZM58 46V87H68Q86 87 86 66T68 46Z"
               />
-            </div>
-            <div class="work-body" id="detail-relay">
-              <div>
-                <p>
-                  What happens if a worker crashes halfway through a delivery?
-                  I’m building a self-hosted webhook engine that can pick up
-                  where it left off.
-                </p>
-                <p class="stack">
-                  Go · PostgreSQL · Docker · OpenTelemetry · Prometheus
-                </p>
-                <div class="work-links">
-                  <button class="link" data-notes="relay">
-                    Build notes
-                    <svg aria-hidden="true"><use href="#arrow" /></svg>
-                  </button>
-                  <a
-                    href="https://github.com/kayden-vs/Relay"
-                    target="_blank"
-                    rel="noopener"
-                    >GitHub
-                    <svg class="up-right" aria-hidden="true">
-                      <use href="#arrow" /></svg
-                  ></a>
-                </div>
-              </div>
-            </div>
-            <dialog aria-labelledby="notes-relay">
-              <div class="command-head">
-                <span class="num">01 / Build notes</span
-                ><button aria-label="Close notes" class="dismiss">×</button>
-              </div>
-              <h2 id="notes-relay">Relay</h2>
-              <p>
-                I store events and delivery jobs in one transaction. Workers
-                lease jobs and retry with exponential backoff and jitter. Fair
-                scheduling and concurrency limits keep a failing endpoint from
-                starving others. My payment simulator uses a transactional
-                outbox, duplicate detection and injected failures to test
-                recovery.
-              </p>
-
-              <div class="demo">
-                <button class="btn" id="relay-play">Simulate a retry</button
-                ><output aria-live="polite">Local simulation</output>
-              </div>
-            </dialog>
-          </article>
-
-          <article class="work" id="project-zaraba">
-            <h3>
-              <button
-                class="choose"
-                aria-controls="detail-zaraba"
-                aria-expanded="false"
-              >
-                <span class="num">02</span> Zaraba<small>Crypto exchange</small
-                ><i class="plus" aria-hidden="true"></i>
-              </button>
-            </h3>
-            <div class="work-art" aria-hidden="true">
-              <img
-                alt="A charging bull beneath a rising market chart."
-                src="assets/prints/zaraba.webp"
-                width="627"
-                height="627"
-                loading="lazy"
+              <path
+                id="O"
+                fill-rule="evenodd"
+                d="M0 85C0 26 30 0 78 0C126 0 156 26 156 85V115C156 174 126 200 78 200C30 200 0 174 0 115ZM60 73V127Q60 155 78 155T96 127V73Q96 45 78 45T60 73Z"
               />
-            </div>
-            <div class="work-body" id="detail-zaraba" inert>
-              <div>
-                <p>
-                  A real-time exchange with wallets and an order book. The
-                  matching engine handled over 6 million matches per second on
-                  its core benchmark, at 163 ns per operation.
-                </p>
-                <p class="stack">Go · gRPC · Protobuf · Templ</p>
-                <div class="work-links">
-                  <button class="link" data-notes="zaraba">
-                    Build notes
-                    <svg aria-hidden="true"><use href="#arrow" /></svg>
-                  </button>
-                  <a
-                    href="https://github.com/kayden-vs/zaraba"
-                    target="_blank"
-                    rel="noopener"
-                    >GitHub
-                    <svg class="up-right" aria-hidden="true">
-                      <use href="#arrow" /></svg
-                  ></a>
-                  <a
-                    href="https://zaraba.onrender.com/"
-                    target="_blank"
-                    rel="noopener"
-                    >Live
-                    <svg class="up-right" aria-hidden="true">
-                      <use href="#arrow" /></svg
-                  ></a>
-                </div>
-              </div>
-            </div>
-            <dialog aria-labelledby="notes-zaraba">
-              <div class="command-head">
-                <span class="num">02 / Build notes</span
-                ><button aria-label="Close notes" class="dismiss">×</button>
-              </div>
-              <h2 id="notes-zaraba">Zaraba</h2>
-              <p>
-                Fixed-point arithmetic keeps rounding errors out of trades. With
-                50 concurrent clients in ghz, the gRPC API sustained 23,000
-                requests per second at under 4 ms p99. In order book snapshot
-                benchmarks, Protobuf encoded 2.2× faster and decoded 8× faster
-                than JSON.
-              </p>
-
-              <div class="demo">
-                <button class="btn" id="trade-play">Send a trade</button
-                ><output aria-live="polite">Local simulation</output>
-              </div>
-            </dialog>
-          </article>
-
-          <article class="work" id="project-jobradar">
-            <h3>
-              <button
-                class="choose"
-                aria-controls="detail-jobradar"
-                aria-expanded="false"
-              >
-                <span class="num">03</span> JobRadar<small>Job discovery</small
-                ><i class="plus" aria-hidden="true"></i>
-              </button>
-            </h3>
-            <div class="work-art" aria-hidden="true">
-              <img
-                alt="A radio telescope scanning the sky."
-                src="assets/prints/jobradar.webp"
-                width="627"
-                height="627"
-                loading="lazy"
-              />
-            </div>
-            <div class="work-body" id="detail-jobradar" inert>
-              <div>
-                <p>
-                  I got tired of checking the same job boards every morning.
-                  JobRadar checks 10+ sources, filters out roughly 90% of
-                  listings before AI scoring and sends the matches to Telegram.
-                </p>
-                <p class="stack">Python · SQLite · AWS EC2 · Telegram API</p>
-                <div class="work-links">
-                  <button class="link" data-notes="jobradar">
-                    Build notes
-                    <svg aria-hidden="true"><use href="#arrow" /></svg>
-                  </button>
-                  <a
-                    href="https://github.com/kayden-vs/jobradar"
-                    target="_blank"
-                    rel="noopener"
-                    >GitHub
-                    <svg class="up-right" aria-hidden="true">
-                      <use href="#arrow" /></svg
-                  ></a>
-                </div>
-              </div>
-            </div>
-            <dialog aria-labelledby="notes-jobradar">
-              <div class="command-head">
-                <span class="num">03 / Build notes</span
-                ><button aria-label="Close notes" class="dismiss">×</button>
-              </div>
-              <h2 id="notes-jobradar">JobRadar</h2>
-              <p>
-                SQLite tracks listings across runs. Scheduling the EC2 instance
-                to start for a search and shut down afterwards cut compute costs
-                by 99% compared with leaving it on all day.
-              </p>
-              <a
-                href="https://rohitroy.hashnode.dev/i-tested-12-job-search-tools-they-all-failed-the-same-way"
-                >Why I built my own job search ↗</a
-              ><a
-                href="https://rohitroy.hashnode.dev/how-i-run-an-ai-powered-job-pipeline-every-day-for-almost-nothing"
-                >Running the pipeline on a budget ↗</a
-              >
-              <div class="demo">
-                <button class="btn" id="radar-play">Find a match</button
-                ><output aria-live="polite">Local simulation</output>
-              </div>
-            </dialog>
-          </article>
-
-          <article class="work" id="project-sentinel">
-            <h3>
-              <button
-                class="choose"
-                aria-controls="detail-sentinel"
-                aria-expanded="false"
-              >
-                <span class="num">04</span> Sentinel-Proxy<small
-                  >Traffic inspection</small
-                ><i class="plus" aria-hidden="true"></i>
-              </button>
-            </h3>
-            <div class="work-art" aria-hidden="true">
-              <img
-                alt="A Bengal tiger with bared teeth."
-                src="assets/prints/sentinel.webp"
-                width="627"
-                height="627"
-                loading="lazy"
-              />
-            </div>
-            <div class="work-body" id="detail-sentinel" inert>
-              <div>
-                <p>
-                  A proxy that inspects streams of requests. Redis keeps a short
-                  history so the proxy can spot patterns that a single request
-                  would miss.
-                </p>
-                <p class="stack">Go · gRPC · Redis</p>
-                <div class="work-links">
-                  <button class="link" data-notes="sentinel">
-                    Build notes
-                    <svg aria-hidden="true"><use href="#arrow" /></svg>
-                  </button>
-                  <a
-                    href="https://github.com/kayden-vs/sentinel-proxy"
-                    target="_blank"
-                    rel="noopener"
-                    >GitHub
-                    <svg class="up-right" aria-hidden="true">
-                      <use href="#arrow" /></svg
-                  ></a>
-                </div>
-              </div>
-            </div>
-            <dialog aria-labelledby="notes-sentinel">
-              <div class="command-head">
-                <span class="num">04 / Build notes</span
-                ><button aria-label="Close notes" class="dismiss">×</button>
-              </div>
-              <h2 id="notes-sentinel">Sentinel-Proxy</h2>
-              <p>
-                I use gRPC streams for continuous inspection and adaptive
-                thresholds to reduce false positives. Adjust the share of
-                suspicious requests to see the filter in action.
-              </p>
-              <label for="threat-rate"
-                >Simulated threat rate
-                <output id="threat-value">18%</output></label
-              >
-              <input
-                id="threat-rate"
-                type="range"
-                min="0"
-                max="80"
-                value="18"
-              />
-              <canvas
-                id="sentinel-canvas"
-                aria-label="Simulated traffic, with suspicious packets in orange stopping at the filter"
-              ></canvas>
-            </dialog>
-          </article>
-
-          <article class="work" id="project-cipherbin">
-            <h3>
-              <button
-                class="choose"
-                aria-controls="detail-cipherbin"
-                aria-expanded="false"
-              >
-                <span class="num">05</span> CipherBin<small
-                  >Snippet sharing</small
-                ><i class="plus" aria-hidden="true"></i>
-              </button>
-            </h3>
-            <div class="work-art" aria-hidden="true">
-              <img
-                alt="A combination safe with loose papers."
-                src="assets/prints/cipherbin.webp"
-                width="627"
-                height="627"
-                loading="lazy"
-              />
-            </div>
-            <div class="work-body" id="detail-cipherbin" inert>
-              <div>
-                <p>
-                  A small application for sharing text and code snippets, built
-                  around session authentication, input sanitization and prepared
-                  SQL statements.
-                </p>
-                <p class="stack">Go · Chi · Templ · PostgreSQL</p>
-                <div class="work-links">
-                  <button class="link" data-notes="cipherbin">
-                    Build notes
-                    <svg aria-hidden="true"><use href="#arrow" /></svg>
-                  </button>
-                  <a
-                    href="https://github.com/kayden-vs/CipherBin"
-                    target="_blank"
-                    rel="noopener"
-                    >GitHub
-                    <svg class="up-right" aria-hidden="true">
-                      <use href="#arrow" /></svg
-                  ></a>
-                  <a
-                    href="https://cipherbin.onrender.com/"
-                    target="_blank"
-                    rel="noopener"
-                    >Live
-                    <svg class="up-right" aria-hidden="true">
-                      <use href="#arrow" /></svg
-                  ></a>
-                </div>
-              </div>
-            </div>
-            <dialog aria-labelledby="notes-cipherbin">
-              <div class="command-head">
-                <span class="num">05 / Build notes</span
-                ><button aria-label="Close notes" class="dismiss">×</button>
-              </div>
-              <h2 id="notes-cipherbin">CipherBin</h2>
-              <p>
-                I kept the HTTP handlers, rendering and database access separate
-                so changes to how a snippet looks don’t affect how it’s stored.
-              </p>
-            </dialog>
-          </article>
-        </div>
-      </section>
-      <section id="open-source" class="dark">
-        <div class="wrap chapter">
-          <div class="heading">
-            <h2>Open source<span>.</span></h2>
+            </defs>
+            <g class="word">
+              <use href="#R" />
+              <use x="149" href="#O" />
+              <path d="M311 4H369V74H404V4H462V196H404V124H369V196H311Z" />
+              <path d="M471 4H530V196H471Z" />
+              <path d="M536 4H672V52H633V196H575V52H536Z" />
+            </g>
+            <g class="word second" transform="translate(714)">
+              <use href="#R" />
+              <use x="149" href="#O" />
+              <path d="M291 4H354L374 79L393 4H454L403 132V196H344V132Z" />
+            </g>
+          </svg>
+        </h1>
+        <button
+          id="avatar"
+          class="stage"
+          aria-label="Tap for music! Play the headphones"
+          aria-pressed="false"
+        >
+          <span class="hint"
+            ><span>Tap for music!</span>
             <svg
-              class="branch"
-              aria-hidden="true"
-              viewBox="0 0 300 68"
+              viewBox="0 0 121 62"
               fill="none"
               stroke="currentColor"
-              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2.2"
             >
-              <path d="M0 53H300" opacity=".4" />
-              <path d="M30 53C70 53 53 15 93 15H209C243 15 228 53 268 53" />
-              <g fill="var(--ink)">
-                <circle cx="30" cy="53" r="7" />
-                <circle cx="93" cy="15" r="7" />
-                <circle cx="151" cy="15" r="7" />
-                <circle cx="209" cy="15" r="7" />
-                <circle cx="268" cy="53" r="7" />
-              </g>
-            </svg>
+              <path
+                d="M116 3C97 48 47 39 56 23C67 6 78 65 5 49M17 39 4 49 18 59"
+              /></svg
+          ></span>
+          <span class="notes" aria-hidden="true"><i></i><i></i><i></i></span>
+        </button>
+        <div class="intro">
+          <h2>Backend Engineer</h2>
+          <p>I build distributed systems and developer tools in Go.</p>
+          <a class="btn primary" href="#contact"
+            >Get in touch <svg class="up"><use href="#arrow" /></svg
+          ></a>
+        </div>
+        <div class="socials">
+          <a href="https://github.com/kayden-vs" target="_blank" rel="noopener"
+            ><img src="assets/icons/github.svg" alt="" />GitHub
+            <svg class="up"><use href="#arrow" /></svg
+          ></a>
+          <a
+            href="https://www.linkedin.com/in/rohit-roy-vs/"
+            target="_blank"
+            rel="noopener"
+            ><img src="assets/icons/linkedin.svg" alt="" />LinkedIn
+            <svg class="up"><use href="#arrow" /></svg
+          ></a>
+        </div>
+        <a
+          class="scroll"
+          href="#work"
+          aria-label="Scroll to explore ✳ Scroll to explore ✳"
+          ><svg aria-hidden="true" viewBox="0 0 120 120">
+            <defs>
+              <path
+                id="round"
+                d="M60,60m-46,0a46,46 0 1,1 92,0a46,46 0 1,1 -92,0"
+              />
+            </defs>
+            <text fill="currentColor">
+              <textPath href="#round" textLength="288">
+                SCROLL TO EXPLORE ✳ SCROLL TO EXPLORE ✳
+              </textPath>
+            </text></svg
+          ><svg class="down"><use href="#arrow" /></svg
+        ></a>
+      </section>
+
+      <section class="chapter" id="work" aria-labelledby="work-title">
+        <h2 id="work-title" class="title">Selected work<span>.</span></h2>
+        <div class="work-grid">
+          <div class="reel">
+            <button
+              class="stage"
+              id="computer"
+              aria-label="Open Relay project"
+            ></button>
+            <div class="preview-bar">
+              <button id="step-back" aria-label="Previous project">
+                <svg class="back"><use href="#arrow" /></svg>
+              </button>
+              <div id="caption" aria-live="polite"></div>
+              <button id="step-next" aria-label="Next project">
+                <svg><use href="#arrow" /></svg>
+              </button>
+            </div>
           </div>
-          <div class="pr-list">
+          <div id="projects"></div>
+        </div>
+      </section>
+      <section
+        class="chapter split"
+        id="experience"
+        aria-labelledby="experience-title"
+      >
+        <div class="copy">
+          <h2 class="title" id="experience-title">Experience<span>.</span></h2>
+          <div class="job">
+            <div class="dateline">
+              <time>May — Nov 2026</time><span>Remote</span>
+            </div>
+            <h3>
+              <a href="https://journalyst.trade" target="_blank" rel="noopener"
+                >Journalyst <svg class="up"><use href="#arrow" /></svg
+              ></a>
+            </h3>
+            <strong>Backend Developer Intern</strong>
+            <p>
+              I built the analytics endpoint for Journalyst’s trade journal. Two
+              shared PostgreSQL queries powered 75+ trading metrics across seven
+              modules.
+            </p>
+            <p>
+              I wrote 75 Vitest unit tests and repaired Drizzle migrations, from
+              missing tables and mismatched UUIDs to enum casts and migration
+              metadata.
+            </p>
+            <div class="stack">TypeScript · tRPC · PostgreSQL · Drizzle</div>
+          </div>
+        </div>
+        <button
+          class="stage"
+          id="badge"
+          aria-pressed="false"
+          aria-describedby="badge-note"
+          aria-label="Flip me ↺ Drag to swing the pass"
+        >
+          <span class="hand">Flip me ↺</span>
+        </button>
+        <span id="badge-note" class="sr"
+          >The back reads “What happens if I run this twice? I keep coming back
+          to this question. It’s why I care about everything from duplicate job
+          alerts to retries in a payment system.”</span
+        >
+      </section>
+      <section class="chapter split" id="skills" aria-labelledby="skills-title">
+        <div class="copy">
+          <h2 class="title" id="skills-title">Skills<span>.</span></h2>
+          <dl>
+            <div>
+              <dt>Languages</dt>
+              <dd>Go, C++, TypeScript, Python, JavaScript, SQL</dd>
+            </div>
+            <div>
+              <dt>Backend &amp; systems</dt>
+              <dd>
+                REST APIs, gRPC, Protobuf, Kafka, microservices, concurrency,
+                distributed systems
+              </dd>
+            </div>
+            <div>
+              <dt>Data</dt>
+              <dd>PostgreSQL, Redis, MySQL, SQLite, GORM, Drizzle</dd>
+            </div>
+            <div>
+              <dt>Testing &amp; observability</dt>
+              <dd>
+                OpenTelemetry, Prometheus, Grafana, Vitest, unit and integration
+                testing, benchmarking
+              </dd>
+            </div>
+            <div>
+              <dt>Infrastructure</dt>
+              <dd>
+                Docker, CI/CD, GitHub Actions, AWS (EC2), Linux, Git, Make
+              </dd>
+            </div>
+          </dl>
+        </div>
+        <button
+          class="stage"
+          id="keys"
+          aria-label="Try the keys ↓ Press one to highlight a skill family"
+        >
+          <span class="hand">Try the keys ↓</span>
+        </button>
+      </section>
+      <section class="chapter" id="open-source" aria-labelledby="oss-title">
+        <h2 class="title" id="oss-title">Open source<span>.</span></h2>
+        <div class="oss-grid">
+          <div class="merges">
             <a
+              class="pr"
               href="https://github.com/uber-go/nilaway/pull/577"
               target="_blank"
               rel="noopener"
-              class="pr"
             >
-              <h3>NilAway <small>#577</small></h3>
+              <div>
+                <h3><small>Uber / </small>NilAway</h3>
+                <span>#577 · Merged</span>
+              </div>
               <p>
-                Fixed a gap in Uber’s Go analyzer that hid nil dereferences when
-                functions returned both a pointer and an error.
+                Caught missed nil dereferences when a function returns both a
+                pointer and an error.
               </p>
-              <span class="merged">
-                <svg
-                  aria-hidden="true"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="1.9"
-                >
-                  <circle cx="6" cy="5" r="2.5" />
-                  <circle cx="6" cy="19" r="2.5" />
-                  <circle cx="18" cy="12" r="2.5" />
-                  <path d="M6 7.5v9M6 8c1 4 4 4 9.5 4" /></svg
-                >Merged
-              </span>
-              <svg class="up-right" aria-hidden="true">
-                <use href="#arrow" />
-              </svg>
-            </a>
-
-            <a
+              <svg class="up"><use href="#arrow" /></svg> </a
+            ><a
+              class="pr"
               href="https://github.com/uber-go/nilaway/pull/578"
               target="_blank"
               rel="noopener"
-              class="pr"
             >
-              <h3>NilAway <small>#578</small></h3>
+              <div>
+                <h3><small>Uber / </small>NilAway</h3>
+                <span>#578 · Merged</span>
+              </div>
               <p>
-                Traced the receiver in interface method expressions so nil
-                returns stay visible to the analyzer.
+                Traced nil returns through interface method expressions in Go.
               </p>
-              <span class="merged">
-                <svg
-                  aria-hidden="true"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="1.9"
-                >
-                  <circle cx="6" cy="5" r="2.5" />
-                  <circle cx="6" cy="19" r="2.5" />
-                  <circle cx="18" cy="12" r="2.5" />
-                  <path d="M6 7.5v9M6 8c1 4 4 4 9.5 4" /></svg
-                >Merged
-              </span>
-              <svg class="up-right" aria-hidden="true">
-                <use href="#arrow" />
-              </svg>
-            </a>
-
-            <a
+              <svg class="up"><use href="#arrow" /></svg> </a
+            ><a
+              class="pr"
               href="https://github.com/oras-project/oras/pull/2577"
               target="_blank"
               rel="noopener"
-              class="pr"
             >
-              <h3>ORAS <small>#2577 · CNCF</small></h3>
+              <div>
+                <h3><small>CNCF / </small>ORAS</h3>
+                <span>#2577 · Merged</span>
+              </div>
               <p>
-                Stopped <code>oras pull</code> from listing a config file twice
-                by comparing both its digest and title.
+                Stopped duplicate config listings in OCI pulls by checking both
+                the digest and the title.
               </p>
-              <span class="merged">
-                <svg
-                  aria-hidden="true"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="1.9"
-                >
-                  <circle cx="6" cy="5" r="2.5" />
-                  <circle cx="6" cy="19" r="2.5" />
-                  <circle cx="18" cy="12" r="2.5" />
-                  <path d="M6 7.5v9M6 8c1 4 4 4 9.5 4" /></svg
-                >Merged
-              </span>
-              <svg class="up-right" aria-hidden="true">
-                <use href="#arrow" />
-              </svg>
-            </a>
-
-            <a
+              <svg class="up"><use href="#arrow" /></svg> </a
+            ><a
+              class="pr"
               href="https://github.com/usememos/memos/pull/6753"
               target="_blank"
               rel="noopener"
-              class="pr"
             >
-              <h3>Memos <small>#6753</small></h3>
+              <div>
+                <h3><small></small>Memos</h3>
+                <span>#6753 · Merged</span>
+              </div>
               <p>
-                Fixed the REST gateway to return HTTP 413 instead of 429 for
-                oversized memos, preserving gRPC error details.
+                Changed the REST response for oversized memos from HTTP 429 to
+                413 while preserving gRPC error details.
               </p>
-              <span class="merged">
-                <svg
-                  aria-hidden="true"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="1.9"
-                >
-                  <circle cx="6" cy="5" r="2.5" />
-                  <circle cx="6" cy="19" r="2.5" />
-                  <circle cx="18" cy="12" r="2.5" />
-                  <path d="M6 7.5v9M6 8c1 4 4 4 9.5 4" /></svg
-                >Merged
-              </span>
-              <svg class="up-right" aria-hidden="true">
-                <use href="#arrow" />
-              </svg>
+              <svg class="up"><use href="#arrow" /></svg>
             </a>
           </div>
+          <button
+            class="stage"
+            id="merge"
+            aria-label="Spin the metal merge symbol"
+          ></button>
         </div>
       </section>
-      <section id="about" class="wrap chapter">
-        <div class="about-layout">
-          <div class="bio">
-            <h2>About me<span>.</span></h2>
-            <p>
-              I’m Rohit, a computer science student in Kolkata. I like figuring
-              out what happens between a request and a response, especially when
-              something breaks halfway through.
-            </p>
-            <button
-              id="portrait-flip"
-              class="portrait-flip"
-              aria-pressed="false"
-            >
-              <span class="portrait-front">
-                <img
-                  src="pic.png"
-                  alt="Rohit Kumar Roy"
-                  width="1313"
-                  height="1198"
-                  loading="lazy"
-                />
-                <span
-                  >Flip photo
-                  <svg
-                    viewBox="0 0 24 24"
-                    stroke="currentColor"
-                    stroke-width="2"
-                    fill="none"
-                    aria-hidden="true"
-                  >
-                    <path d="M4 12a8 8 0 1 1 3 6M4 4v8h8" /></svg
-                ></span>
-              </span>
-              <span class="portrait-back" aria-hidden="true"
-                >I keep coming back to one question.<strong
-                  >What happens if I run this twice?</strong
-                >It’s why I care about everything from duplicate job alerts to
-                retries in a payment system.
-                <span
-                  >Back to photo
-                  <svg
-                    viewBox="0 0 24 24"
-                    stroke="currentColor"
-                    stroke-width="2"
-                    fill="none"
-                    aria-hidden="true"
-                  >
-                    <path d="M4 12a8 8 0 1 1 3 6M4 4v8h8" /></svg></span
-              ></span>
-            </button>
-          </div>
-          <div class="entries">
-            <article>
-              <div class="num">Experience <time>May – Nov 2026</time></div>
-              <h3>
-                <a
-                  href="https://journalyst.trade"
-                  target="_blank"
-                  rel="noopener"
-                  >Journalyst
-                  <svg class="up-right" aria-hidden="true">
-                    <use href="#arrow" /></svg
-                ></a>
-              </h3>
-              <strong>Backend Developer Intern · Remote</strong>
-              <p>
-                I built a tRPC endpoint that calculated 75+ trading metrics
-                across seven modules with two shared PostgreSQL queries. I wrote
-                75 Vitest tests and repaired Drizzle migrations, including
-                missing tables, UUID mappings and enum casts.
-              </p>
-            </article>
-            <article>
-              <div class="num">Education <time>Aug 2023 – May 2027</time></div>
-              <h3>Techno Main Salt Lake</h3>
-              <strong>B.Tech in Computer Science and Engineering (IoT)</strong>
-              <p>Kolkata, West Bengal</p>
-            </article>
-            <article class="achievement">
-              <div class="num">Recognition <time>Oct 2026</time></div>
-              <h3>1st Runner-Up</h3>
-              <strong>Paradox 2026 Hackathon, IEM Kolkata</strong>
-              <p>
-                I helped build an Android safety app with GPS journey tracking
-                and server-side SOS escalation.
-              </p>
-            </article>
-            <article>
-              <div class="num">Practice</div>
-              <p>200+ LeetCode problems solved, including a 60-day streak.</p>
-            </article>
-          </div>
-        </div>
-        <details id="skills">
-          <summary>
-            Technical toolkit <i class="plus" aria-hidden="true"></i>
-          </summary>
-          <dl>
-            <dt>Languages</dt>
-            <dd>Go, C++, TypeScript, Python, JavaScript, SQL</dd>
-            <dt>Backend &amp; systems</dt>
-            <dd>
-              REST APIs, gRPC, Protobuf, Kafka, microservices, concurrency,
-              distributed systems
-            </dd>
-            <dt>Databases &amp; ORMs</dt>
-            <dd>PostgreSQL, Redis, MySQL, SQLite, GORM, Drizzle</dd>
-            <dt>Testing &amp; observability</dt>
-            <dd>
-              OpenTelemetry, Prometheus, Grafana, unit and integration testing,
-              benchmarking
-            </dd>
-            <dt>Infrastructure</dt>
-            <dd>Docker, CI/CD, GitHub Actions, AWS (EC2), Linux, Git, Make</dd>
-          </dl>
-        </details>
-      </section>
-      <section id="system-map" class="dark">
-        <div class="wrap chapter">
-          <div class="heading">
-            <h2>The lab<span>.</span></h2>
-            <div class="lab-tabs" role="tablist" aria-label="Explore the lab">
-              <button
-                id="map-tab"
-                role="tab"
-                aria-selected="true"
-                aria-controls="map-panel"
-              >
-                System map
-              </button>
-              <button
-                id="terminal-tab"
-                role="tab"
-                aria-selected="false"
-                aria-controls="terminal-panel"
-                tabindex="-1"
-              >
-                Terminal <span aria-hidden="true">&gt;_</span>
-              </button>
-            </div>
-          </div>
-          <div
-            id="map-panel"
-            role="tabpanel"
-            aria-labelledby="map-tab"
-            class="map-panel"
-          >
-            <div class="map-stage">
-              <div class="map-scroll">
-                <div id="dependency-map" class="dependency-map">
-                  <svg
-                    id="map-edges"
-                    viewBox="0 0 800 400"
-                    preserveAspectRatio="none"
-                    aria-hidden="true"
-                  ></svg>
-                  <div id="map-nodes"></div>
-                </div>
-              </div>
-              <p class="map-instruction">
-                <span class="status-dot"></span>Select a node to trace its
-                connections.
-              </p>
-            </div>
-            <aside class="map-inspector" aria-live="polite" aria-atomic="true">
-              <span id="map-type">Project</span>
-              <h3 id="map-title">Zaraba</h3>
-              <p id="map-description">
-                A gRPC-first trading architecture with independent services and
-                fixed-point financial execution.
-              </p>
-              <p class="inspector-label">Connected to</p>
-              <div id="map-connections"></div>
-              <a id="map-project-link" class="text-link" href="#project-zaraba"
-                >Explore project
-                <svg
-                  class="icon"
-                  viewBox="0 0 20 20"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="1.3"
-                  aria-hidden="true"
-                >
-                  <path d="M4 16 16 4M4 4h12v12" /></svg
-              ></a>
-            </aside>
-          </div>
-          <div
-            id="terminal-panel"
-            role="tabpanel"
-            aria-labelledby="terminal-tab"
-            hidden
-          >
-            <div class="terminal-top">
-              <div>
-                <span class="status-dot"></span><span>rohit@portfolio</span
-                ><span class="terminal-path">: ~</span>
-              </div>
-              <button id="clear-terminal" class="quiet-button">Clear</button>
-            </div>
-            <div class="terminal-main">
-              <div
-                id="terminal-output"
-                role="log"
-                aria-label="Terminal output"
-                aria-live="polite"
-                aria-relevant="additions"
-              >
-                <p class="terminal-welcome">A different way to look around.</p>
-                <p>
-                  Type <span class="terminal-accent">help</span> to see what’s
-                  here. Tab completes. ↑↓ recalls.
-                </p>
-              </div>
-            </div>
-            <form id="terminal-form">
-              <label for="terminal-input"
-                >rohit <span>~</span>
-                <b
-                  ><svg
-                    class="icon"
-                    viewBox="0 0 20 20"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="1.3"
-                    aria-hidden="true"
-                  >
-                    <path d="M3 10h14M11 4l6 6-6 6" /></svg></b></label
-              ><input
-                id="terminal-input"
-                name="command"
-                aria-label="Terminal command"
-                autocomplete="off"
-                autocapitalize="off"
-                spellcheck="false"
-                placeholder="Try help, projects, or whoami"
-              /><button type="submit" aria-label="Run command">
-                <svg
-                  class="icon"
-                  viewBox="0 0 20 20"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="1.3"
-                  aria-hidden="true"
-                >
-                  <path d="M3 10h14M11 4l6 6-6 6" />
-                </svg>
-              </button>
-            </form>
-            <div class="terminal-suggestions">
-              <span>Try:</span><button data-command="whoami">whoami</button
-              ><button data-command="projects">projects</button
-              ><button data-command="stack">stack</button
-              ><button data-command="help">help</button
-              ><a
-                class="avatar-source"
-                href="assets/avatar/source.tar.gz"
-                download
-                >Kirby source</a
-              >
-            </div>
-          </div>
-          <div class="lab-foot">
-            <button data-open-dot>Meet Kirby ↗</button>
-            <button class="open-terminal">Open terminal <kbd>`</kbd></button>
-            <button class="command-trigger">Jump to… <kbd>Ctrl K</kbd></button>
-          </div>
-        </div>
-      </section>
-      <section class="wrap chapter" id="contact">
-        <div class="outro">
-          <div class="kicker">
-            <svg class="star" aria-hidden="true"><use href="#star" /></svg>
-            Contact
-          </div>
-          <h2>Let’s talk<span>.</span></h2>
+      <section class="chapter split" id="about" aria-labelledby="about-title">
+        <div class="copy">
+          <h2 class="title" id="about-title">About me<span>.</span></h2>
           <p>
-            Have a backend role in mind, a question about a project, or just
-            want to say hello?
+            I’m Rohit Kumar Roy, a computer science student and backend engineer
+            based in Kolkata, India.
           </p>
+          <p>
+            I got tired of checking the same job boards every morning, so I
+            built JobRadar. Now a Telegram message tells me what’s worth
+            reading.
+          </p>
+          <p>
+            These days I’m working on Relay. I’m testing what happens when a
+            worker stops halfway through a delivery and a second worker takes
+            over.
+          </p>
+          <a
+            class="text-link"
+            href="https://rohitroy.hashnode.dev/i-tested-12-job-search-tools-they-all-failed-the-same-way"
+            target="_blank"
+            rel="noopener"
+            >Why I built JobRadar <svg class="up"><use href="#arrow" /></svg
+          ></a>
+        </div>
+        <div class="album">
+          <div class="photo">
+            <img
+              src="assets/studio/rohit.webp"
+              alt="Rohit Kumar Roy at his desk"
+              width="720"
+              height="658"
+            />
+            <span class="hand">Rohit, in real life</span>
+          </div>
+          <svg class="burst" aria-hidden="true" viewBox="0 0 120 120">
+            <path
+              d="M60 0l9 14 15-10 2 18 18-2-5 17 17 5-12 14 15 11-17 8 8 16-18-1-1 18-16-8-9 16-10-14-15 11-4-18-17 4 3-18-17-5 12-13L2 52l17-8-8-16 17 1 2-18 15 8Z"
+            />
+            <path
+              d="M35 65q24 32 47-2M48 44v10m18-10v10"
+              stroke="#161513"
+              stroke-width="6"
+              fill="none"
+              stroke-linecap="round"
+            />
+          </svg>
+        </div>
+        <div class="background">
+          <article>
+            <time>Aug 2023 — May 2027</time>
+            <h3>Techno Main Salt Lake</h3>
+            <p>B.Tech in Computer Science and Engineering (IoT)</p>
+          </article>
+          <article>
+            <time>Oct 2026</time>
+            <h3>1st Runner-Up</h3>
+            <p>
+              Paradox 2026 Hackathon, IEM Kolkata. I helped build an Android
+              safety app with GPS journey tracking and server-side SOS
+              escalation.
+            </p>
+          </article>
+          <article>
+            <span>Practice</span>
+            <h3>200+ problems</h3>
+            <p>Solved on LeetCode, including a 60-day streak.</p>
+          </article>
+        </div>
+      </section>
+      <section id="contact" aria-labelledby="hello">
+        <h2 id="hello">Let’s talk</h2>
+        <button
+          class="stage"
+          id="headset"
+          aria-label="Play music on the headphones"
+          aria-pressed="false"
+        ></button>
+        <div class="reach">
           <div class="email">
-            <a class="email-link" href="mailto:connect.rohitroy@gmail.com"
+            <a href="mailto:connect.rohitroy@gmail.com"
               >connect.rohitroy@gmail.com</a
-            >
-            <button
-              class="copy-email"
-              aria-label="Copy email address"
-              title="Copy email address"
-            >
+            ><button class="copy-email" aria-label="Copy email address">
               <svg
                 viewBox="0 0 20 20"
                 fill="none"
                 stroke="currentColor"
-                stroke-width="1.3"
-                aria-hidden="true"
+                stroke-width="1.4"
               >
                 <rect x="7" y="7" width="10" height="10" rx="1" />
                 <path d="M12 4V3H3v9h1" />
               </svg>
             </button>
           </div>
-          <button class="btn" id="write">
-            Send a message
-            <svg class="up-right" aria-hidden="true"><use href="#arrow" /></svg>
+          <button class="btn primary" data-panel="message">
+            Send a message <svg class="up"><use href="#arrow" /></svg>
           </button>
-          <div class="social">
-            <a
-              href="https://github.com/kayden-vs"
-              target="_blank"
-              rel="noopener"
-              >GitHub
-              <svg class="up-right" aria-hidden="true">
-                <use href="#arrow" /></svg
-            ></a>
-            <a
-              href="https://www.linkedin.com/in/rohit-roy-vs/"
-              target="_blank"
-              rel="noopener"
-              >LinkedIn
-              <svg class="up-right" aria-hidden="true">
-                <use href="#arrow" /></svg
-            ></a>
-            <a href="resume.pdf" target="_blank" rel="noopener"
-              >Résumé
-              <svg class="up-right" aria-hidden="true">
-                <use href="#arrow" /></svg
-            ></a>
-          </div>
         </div>
-        <img
-          class="tram"
-          src="assets/prints/tram.webp"
-          alt="A tram on the streets of Kolkata at sunset"
-          loading="lazy"
-          width="887"
-          height="887"
-        />
-        <dialog id="message" aria-labelledby="mail-title">
-          <div class="command-head">
-            <h2 id="mail-title">Get in touch<span>.</span></h2>
-            <button class="dismiss" aria-label="Close form">×</button>
-          </div>
-          <form
-            id="contact-form"
-            action="https://formspree.io/f/mvzvvjzz"
-            method="POST"
-          >
-            <input
-              type="hidden"
-              name="_subject"
-              value="Portfolio enquiry for Rohit Kumar Roy"
-            />
-            <div class="honeypot" aria-hidden="true">
-              <label
-                >Leave this empty<input
-                  type="text"
-                  name="_gotcha"
-                  tabindex="-1"
-                  autocomplete="off"
-              /></label>
-            </div>
-            <div class="form-row">
-              <label
-                >Your name<input
-                  name="name"
-                  required
-                  autocomplete="name"
-                  placeholder="Alex" /></label
-              ><label
-                >Email address<input
-                  name="email"
-                  type="email"
-                  required
-                  autocomplete="email"
-                  placeholder="alex@company.com"
-              /></label>
-            </div>
-            <label
-              >What are you thinking?<textarea
-                name="message"
-                required
-                rows="3"
-                placeholder="Tell me about the role, the idea, or the problem."
-              ></textarea>
-            </label>
-            <div class="form-bottom">
-              <button class="btn" type="submit">Send message</button>
-              <p id="contact-feedback" role="status"></p>
-            </div>
-          </form>
-        </dialog>
       </section>
     </main>
-    <footer class="wrap">
-      <a class="brand" href="#home" aria-label="Rohit Kumar Roy, home"
-        ><img src="favicon.svg" width="68" height="40" alt=""
-      /></a>
-      <span>© <span id="year">2026</span> Rohit Kumar Roy</span>
-      <button id="motion-toggle" aria-pressed="false">
-        Motion <span>on</span>
+    <footer>
+      <div class="socials">
+        <a href="https://github.com/kayden-vs" target="_blank" rel="noopener"
+          ><img src="assets/icons/github.svg" alt="" />GitHub
+          <svg class="up"><use href="#arrow" /></svg
+        ></a>
+        <a
+          href="https://www.linkedin.com/in/rohit-roy-vs/"
+          target="_blank"
+          rel="noopener"
+          ><img src="assets/icons/linkedin.svg" alt="" />LinkedIn
+          <svg class="up"><use href="#arrow" /></svg
+        ></a>
+      </div>
+      <button
+        id="motion"
+        aria-pressed="false"
+        aria-label="Pause motion"
+        title="Pause motion"
+      >
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.6"
+        >
+          <path d="M8 5v14M16 5v14" />
+        </svg>
+        <span>Pause motion</span>
       </button>
       <a href="#home">Back to top ↑</a>
     </footer>
-    <dialog id="command-dialog" aria-labelledby="command-title">
-      <div class="command-head">
-        <h2 id="command-title">Go somewhere.</h2>
-        <button id="close-command" aria-label="Close command menu">Esc</button>
-      </div>
-      <label for="command-search" class="sr-only"
-        >Search sections and actions</label
-      ><input
-        id="command-search"
-        placeholder="Search the portfolio…"
-        autocomplete="off"
-      />
-      <div id="command-results"></div>
-      <p class="command-foot">↑↓ to navigate <span>Enter to open</span></p>
-    </dialog>
-    <div id="dot-character" class="resting">
-      <iframe
-        id="companion"
-        data-src="assets/avatar/index.html"
-        title="Kirby, an interactive companion made with Bible Strong Avatar Lab"
-        tabindex="-1"
-      ></iframe
-      ><button
-        id="dot-avatar-hit"
-        aria-label="Meet Kirby, your little portfolio guide"
-      ></button>
-    </div>
-    <div id="dot-bubble" aria-hidden="true">
-      <span
-        id="dot-speech"
-        role="status"
-        aria-live="polite"
-        aria-atomic="true"
-      ></span>
-      <button
-        id="dot-dismiss"
-        aria-label="Dismiss Kirby’s comment"
-        tabindex="-1"
+    <dialog id="message" aria-labelledby="mail-title">
+      <button class="dismiss" aria-label="Close">×</button>
+      <h2 id="mail-title">Get in touch</h2>
+      <form
+        id="contact-form"
+        action="https://formspree.io/f/mvzvvjzz"
+        method="POST"
       >
-        ×
-      </button>
-    </div>
-    <button
-      id="dot-launcher"
-      hidden
-      aria-expanded="false"
-      aria-controls="dot-panel"
-    >
-      Meet Kirby
-    </button>
-    <aside id="dot-panel" aria-label="Kirby’s guide" hidden>
-      <div class="dot-panel-heading">
-        <h2>Hi. I’m <em>Kirby.</em></h2>
-        <button id="dot-close" aria-label="Close Kirby’s guide">×</button>
-      </div>
-      <p>Rohit wrote the code. I get to wander around it and have opinions.</p>
-      <button id="dot-map">
-        Show me the connections
-        <svg
-          class="icon"
-          viewBox="0 0 20 20"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="1.4"
-          aria-hidden="true"
-        >
-          <path d="M4 16 16 4M4 4h12v12" />
-        </svg></button
-      ><button id="dot-terminal">
-        Let’s try the terminal <span aria-hidden="true">&gt;_</span></button
-      ><button id="dot-follow" aria-pressed="false">
-        Follow my cursor
-        <span aria-hidden="true"
-          ><svg
-            class="icon"
-            viewBox="0 0 20 20"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.4"
-            aria-hidden="true"
-          >
-            <path d="M2 12c3-11 8 11 13-4M11 7h5v5" /></svg
-        ></span></button
-      ><button id="dot-snack">
-        Offer a byte <span aria-hidden="true">+8 bits</span>
-      </button>
-      <button id="dot-quiet" aria-pressed="false">
-        A little less commentary
-      </button>
-      <button id="dot-hide">Take a little break</button>
-      <div class="dot-credit">
-        <a
-          href="https://github.com/smontlouis/bible-strong-avatar-lab"
-          target="_blank"
-          rel="noopener noreferrer"
-          >Made with Avatar Lab</a
-        ><a href="assets/avatar/source.tar.gz" download>Source</a>
-      </div>
-    </aside>
-    <div id="toast" class="toast" role="status"></div>
+        <input
+          type="hidden"
+          name="_subject"
+          value="Portfolio enquiry for Rohit Kumar Roy"
+        />
+        <div class="honeypot" aria-hidden="true">
+          <label
+            >Leave this empty<input
+              type="text"
+              name="_gotcha"
+              tabindex="-1"
+              autocomplete="off"
+          /></label>
+        </div>
+        <div class="form-row">
+          <label
+            >Your name<input
+              name="name"
+              required
+              autocomplete="name"
+              placeholder="Alex" /></label
+          ><label
+            >Email address<input
+              name="email"
+              type="email"
+              required
+              autocomplete="email"
+              placeholder="alex@company.com"
+          /></label>
+        </div>
+        <label
+          >What are you thinking?<textarea
+            name="message"
+            required
+            rows="3"
+            placeholder="Tell me about the role, the idea, or the problem."
+          ></textarea>
+        </label>
+        <div class="form-bottom">
+          <button class="btn primary" type="submit">Send message</button>
+          <p id="contact-feedback" role="status"></p>
+        </div>
+      </form>
+    </dialog>
+    <dialog id="project" aria-labelledby="project-title">
+      <button class="dismiss" aria-label="Close">×</button>
+      <article></article>
+    </dialog>
+    <div id="toast" role="status"></div>
   </body>
 </html>

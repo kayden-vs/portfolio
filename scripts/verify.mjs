@@ -1,266 +1,324 @@
 import assert from "node:assert/strict";
-import { mkdir, writeFile } from "node:fs/promises";
 import { base, launch } from "./browser.mjs";
-
-await mkdir("artifacts", { recursive: true });
 const browser = await launch();
-const errors = [],
-  passed = [];
-function check(name, test) {
-  assert.ok(test, name);
-  console.log("PASS", name);
-  passed.push(name);
-}
-function track(page) {
-  page.setDefaultTimeout(6000);
+const errors = [];
+async function pageWith(options = {}) {
+  const page = await browser.newPage(options);
+  page.setDefaultTimeout(7500);
   page.on("pageerror", (e) => errors.push(e.message));
-  page.on("requestfailed", (request) => errors.push(request.url()));
-}
-async function fits(page) {
-  return page.evaluate(
-    () =>
-      document.documentElement.scrollWidth <= innerWidth &&
-      [...document.querySelectorAll("h1>span, .map-node,.pr,.choose")].every(
-        (el) => {
-          const { left, right } = el.getBoundingClientRect();
-          return (
-            left >= -1 &&
-            right <= innerWidth + 1 &&
-            el.scrollWidth <= el.clientWidth + 1
-          );
-        },
-      ),
-  );
-}
-try {
-  const page = await browser.newPage({
-    viewport: { width: 1440, height: 900 },
-    permissions: ["clipboard-read", "clipboard-write"],
+  page.on("requestfailed", (r) => {
+    if (r.url().startsWith(base)) errors.push(r.url());
   });
-  track(page);
-  const requests = [];
-  page.on("request", (r) => requests.push(r.url()));
-  let success = false;
-  await page.route("https://formspree.io/**", (route) =>
-    route.fulfill({
-      status: success ? 200 : 422,
-      json: { ok: success },
-      headers: { "access-control-allow-origin": "*" },
+  page.on("console", (m) => {
+    if (m.type() === "error" && !m.text().includes("503"))
+      errors.push(m.text());
+  });
+  return page;
+}
+async function at(p, id) {
+  await p.waitForFunction((id) => {
+    const top = document.getElementById(id).getBoundingClientRect().top;
+    return (
+      document.body.dataset.page === id &&
+      (Math.abs(top) < 2 ||
+        (id === "contact" &&
+          Math.abs(
+            innerHeight + scrollY - document.documentElement.scrollHeight,
+          ) < 2))
+    );
+  }, id);
+  await p.waitForFunction((id) => {
+    const title = document.querySelector("#" + id + " .title");
+    return !title || getComputedStyle(title).opacity === "1";
+  }, id);
+}
+async function jump(p, id) {
+  await p.evaluate(
+    (id) => document.getElementById(id).scrollIntoView({ behavior: "instant" }),
+    id,
+  );
+  await at(p, id);
+}
+async function testDesk() {
+  const p = await pageWith({ viewport: { width: 1440, height: 900 } });
+  await p.goto(base);
+  await p.waitForSelector("body.ready");
+  assert(
+    await p.evaluate(
+      () => document.querySelector("#avatar canvas").width > 400,
+    ),
+  );
+  assert.equal(
+    (await (await p.request.get(base + "resume.pdf")).body()).toString(
+      "ascii",
+      0,
+      4,
+    ),
+    "%PDF",
+  );
+  await p.click("#avatar");
+  assert.equal(await p.getAttribute(".audio", "aria-pressed"), "true");
+  assert.equal(await p.getAttribute("#headset", "aria-pressed"), "true");
+  await p.click(".audio");
+  assert.equal(await p.getAttribute("#avatar", "aria-pressed"), "false");
+  await p.click('nav a[href="#experience"]');
+  await at(p, "experience");
+  assert.equal(
+    await p.locator("#experience .job strong").textContent(),
+    "Backend Developer Intern",
+  );
+  assert.equal(await p.locator("#skills dd").count(), 5);
+  assert.equal(
+    await p.locator("#skills details, dialog dd, #experience details").count(),
+    0,
+  );
+  const box = await p.locator("#badge").boundingBox();
+  await p.mouse.move(box.x + box.width * 0.46, box.y + box.height * 0.5);
+  await p.mouse.down();
+  await p.mouse.move(box.x + box.width * 0.72, box.y + box.height * 0.65, {
+    steps: 5,
+  });
+  await p.mouse.up();
+  await p.click("#badge");
+  await p.waitForTimeout(380);
+  assert.equal(await p.getAttribute("#badge", "aria-pressed"), "true");
+  await jump(p, "skills");
+  await p.locator("#keys").press("Enter");
+  await p.waitForSelector("#skills .lit");
+  await p.locator("#keys").click();
+  await p.keyboard.press("d");
+  assert.equal(await p.textContent("#skills .lit dt"), "Data");
+  console.log(
+    "PASS WebGL, music toggles, experience, skills, drag and keyboard control",
+  );
+  await jump(p, "work");
+  await p.click("#step-next");
+  assert.equal(await p.getAttribute("body", "data-project"), "zaraba");
+  await p.click("#step-back");
+  await p.click("#step-back");
+  assert.equal(await p.getAttribute("body", "data-project"), "cipherbin");
+  await p.click("#computer");
+  assert.equal(await p.textContent("#project-title"), "CipherBin");
+  await p.keyboard.press("Escape");
+  for (const [i, name] of [
+    "Relay",
+    "Zaraba",
+    "JobRadar",
+    "Sentinel-Proxy",
+    "CipherBin",
+  ].entries()) {
+    const item = p.locator(".work-link").nth(i);
+    await item.hover();
+    await p.waitForFunction(
+      (n) => document.querySelector("#caption strong").textContent === n,
+      name,
+    );
+    await item.click();
+    await p.waitForSelector("#project[open]");
+    assert.equal(await p.textContent("#project-title"), name);
+    assert.match(
+      await p.locator("#project .actions a").first().getAttribute("href"),
+      /^https:\/\/github.com\/kayden-vs\//,
+    );
+    if (i < 3) {
+      await p.click("#play");
+      await p.waitForSelector("#project li.visited:nth-child(2)");
+      if (!i) await p.waitForSelector("#project li:last-child.visited");
+    }
+    if (i === 3) {
+      await p.fill("#threat-rate", "52");
+      assert.equal(await p.textContent("#threat-value"), "52%");
+    }
+    await p.keyboard.press("Escape");
+  }
+  console.log(
+    "PASS Five project previews and notes, simulations and traffic slider",
+  );
+  await jump(p, "open-source");
+  assert.deepEqual(
+    await p.locator(".pr").evaluateAll((list) => list.map((a) => a.pathname)),
+    [
+      "/uber-go/nilaway/pull/577",
+      "/uber-go/nilaway/pull/578",
+      "/oras-project/oras/pull/2577",
+      "/usememos/memos/pull/6753",
+    ],
+  );
+  await p.click("#merge");
+  await jump(p, "about");
+  assert(
+    await p
+      .locator(".photo img")
+      .evaluate((img) => img.complete && img.naturalWidth > 0),
+  );
+  await jump(p, "contact");
+  await p.click(".copy-email");
+  await p.waitForSelector("#toast.visible");
+  let requests = 0;
+  await p.route("https://formspree.io/**", (r) =>
+    r.fulfill({
+      status: ++requests === 1 ? 503 : 200,
+      json: {},
+      headers: { "Access-Control-Allow-Origin": "*" },
     }),
   );
-  await page.goto(base, { waitUntil: "networkidle" });
-  await page.evaluate(() => document.fonts.ready);
-  const el = (selector) => page.locator(selector).first();
-  check(
-    "Local assets only before form or outbound links",
-    requests.every((url) => url.startsWith(new URL(base).origin)),
+  await p.click("[data-panel=message]");
+  await p.fill("[name=name]", "Browser check");
+  await p.fill("[name=email]", "test@example.com");
+  await p.fill("[name=message]", "Test intercepted locally");
+  await p.click("[type=submit]");
+  await p.waitForFunction(() =>
+    document.querySelector("#contact-feedback").textContent.includes("confirm"),
   );
-  check(
-    "All local anchors resolve",
-    await page.evaluate(() =>
-      [...document.querySelectorAll('a[href^="#"]')].every((link) =>
-        document.querySelector(link.hash),
-      ),
-    ),
+  assert.equal(
+    await p.inputValue("[name=message]"),
+    "Test intercepted locally",
   );
-  check(
-    "Hero print and fonts loaded",
-    await page.evaluate(
-      () =>
-        document.querySelector(".print img").naturalWidth > 1000 &&
-        Array.from(document.fonts).every((font) => font.status === "loaded"),
-    ),
+  await p.click("[type=submit]");
+  await p.waitForFunction(() =>
+    document.querySelector("#contact-feedback").textContent.includes("sent"),
   );
-  check(
-    "All four pull requests",
-    JSON.stringify(
-      await page
-        .locator(".pr")
-        .evaluateAll((links) => links.map((link) => link.href)),
-    ) ===
-      JSON.stringify(
-        [
-          "uber-go/nilaway/pull/577",
-          "uber-go/nilaway/pull/578",
-          "oras-project/oras/pull/2577",
-          "usememos/memos/pull/6753",
-        ].map((path) => "https://github.com/" + path),
-      ),
+  assert.equal(await p.inputValue("[name=message]"), "");
+  assert.equal(requests, 2);
+  await p.click("#message .dismiss");
+  await p.click("#motion");
+  await p.waitForSelector("html.still");
+  await p.reload();
+  await p.waitForSelector("html.still");
+  await p.close();
+  console.log(
+    "PASS Four contribution links, portrait, mocked form failure and success, persisted motion",
   );
-  for (const path of ["resume.pdf", "assets/avatar/source.tar.gz"])
-    check(path, (await page.request.get(new URL(path, base).href)).ok());
-  check(
-    "No audio or companion at startup",
-    (await el(".audio").getAttribute("aria-pressed")) === "false" &&
-      !(await el("#dot-character").isVisible()),
-  );
-  await el(".audio").click();
-  check(
-    "Headphones and waveform synchronized",
-    (await el(".headphones").getAttribute("aria-pressed")) === "true",
-  );
-  await el(".headphones").click();
-  check(
-    "Music off",
-    (await el(".audio").getAttribute("aria-pressed")) === "false",
-  );
-  await el(".actions a").click();
-  await page.waitForTimeout(1000);
-  for (const name of ["relay", "zaraba", "jobradar", "sentinel", "cipherbin"]) {
-    const id = "#project-" + name;
-    if (name !== "relay") await el(id + " .choose").click();
-    await page.waitForTimeout(700);
-    check(
-      name + " selected",
-      (await el(id + " .choose").getAttribute("aria-expanded")) === "true" &&
-        (await el(id + " img").evaluate((img) => img.naturalWidth > 500)),
-    );
-    await el(id + " [data-notes]").click();
-    check(name + " notes", await el(id + " dialog").isVisible());
-    if (name === "sentinel") {
-      await el("#threat-rate").fill("68");
-      check("Threat slider", (await el("#threat-value").innerText()) === "68%");
-    }
-    if (await el(id + " .demo").count()) {
-      await el(id + " .demo button").click();
-      await page.waitForFunction(
-        (id) => !document.querySelector(id + " .demo button").disabled,
-        id,
-      );
-      check(
-        name + " demo",
-        /once|settled|Telegram/.test(await el(id + " output").innerText()),
-      );
-    }
-    await page.keyboard.press("Escape");
-    await page.waitForTimeout(500);
-  }
-  await el("#portrait-flip").click();
-  check(
-    "Portrait note",
-    (await el("#portrait-flip").getAttribute("aria-pressed")) === "true",
-  );
-  await el("#skills summary").click();
-  check(
-    "Résumé toolkit",
-    (await el("#skills").innerText()).includes("Grafana"),
-  );
-  await el('[data-node="go"]').click();
-  check(
-    "Go dependencies",
-    (await page.locator("#map-connections button").count()) === 4,
-  );
-  await el("#map-tab").press("ArrowRight");
-  await el("#terminal-input").fill("proj");
-  await el("#terminal-input").press("Tab");
-  check(
-    "Terminal completion",
-    (await el("#terminal-input").inputValue()) === "projects",
-  );
-  await el("#terminal-input").press("Enter");
-  await el("#terminal-input").press("ArrowUp");
-  check(
-    "Terminal history and projects",
-    (await el("#terminal-input").inputValue()) === "projects" &&
-      (await page.locator("#terminal-output a").count()) === 5,
-  );
-  for (const command of ["opensource", "<script>throw 1</script>"]) {
-    await el("#terminal-input").fill(command);
-    await el("#terminal-input").press("Enter");
-  }
-  check(
-    "Contributions in terminal and safe text",
-    (await page.locator("#terminal-output a").count()) === 9 &&
-      !(await page.locator("#terminal-output script").count()),
-  );
-  await page.keyboard.press("Control+k");
-  await el("#command-search").fill("open source");
-  await el("#command-search").press("Enter");
-  await page.waitForURL("**/#open-source");
-  await el("#command-dialog").waitFor({ state: "hidden" });
-  check("Command palette", !(await el("#command-dialog").isVisible()));
-  await el(".copy-email").click();
-  check(
-    "Email copied",
-    (await page.evaluate(() => navigator.clipboard.readText())) ===
-      "connect.rohitroy@gmail.com",
-  );
-  await el("#write").click();
-  await el("[name=name]").fill("Local check");
-  await el("[name=email]").fill("test@example.com");
-  await el("textarea").fill("Testing a mocked submission");
-  await el("#contact-form button").click();
-  await page.getByText(/confirm delivery/).waitFor();
-  check(
-    "Mocked error retains message",
-    (await el("textarea").inputValue()).includes("mocked"),
-  );
-  success = true;
-  await el("#contact-form button").click();
-  await page.getByText(/Message sent/).waitFor();
-  check(
-    "Mocked success clears message",
-    (await el("textarea").inputValue()) === "",
-  );
-  await page.keyboard.press("Escape");
-  await page.waitForTimeout(600);
-  await el("#motion-toggle").click();
-  await page.reload();
-  check(
-    "Motion preference persists",
-    await el("html").evaluate((html) =>
-      html.classList.contains("motion-paused"),
-    ),
-  );
-  await el("#motion-toggle").click();
-  await page.emulateMedia({ reducedMotion: "reduce" });
-  for (const [width, height] of [
-    [320, 640],
-    [375, 667],
-    [390, 844],
-    [430, 932],
-    [600, 900],
-    [768, 1024],
-    [820, 1180],
-    [1024, 768],
-    [1280, 720],
-    [1440, 900],
-    [1920, 1080],
-  ]) {
-    await page.setViewportSize({ width, height });
-    check("Layout " + width, await fits(page));
-  }
-  check(
-    "Reduced motion",
-    await page.evaluate(() => document.getAnimations().length === 0),
-  );
-  const mobile = await browser.newPage({
+}
+async function touch() {
+  const p = await pageWith({
     viewport: { width: 390, height: 844 },
     isMobile: true,
     hasTouch: true,
+    deviceScaleFactor: 2,
   });
-  track(mobile);
-  await mobile.goto(base);
-  await mobile.tap(".menu");
-  await mobile.tap('nav a[href="#projects"]');
-  await mobile.waitForTimeout(1100);
-  check(
-    "Menu navigation",
-    mobile.url().endsWith("#projects") &&
-      !(await mobile.locator("nav").isVisible()),
+  await p.goto(base);
+  await p.waitForSelector(".ready");
+  await p.tap("#menu");
+  await p.tap('nav a[href="#skills"]');
+  await at(p, "skills");
+  assert.equal(await p.getAttribute("#menu", "aria-expanded"), "false");
+  await p.tap("#keys");
+  await p.waitForSelector("#skills .lit");
+  await jump(p, "home");
+  await p.emulateMedia({ reducedMotion: "reduce" });
+  await p.tap("#home .primary");
+  await at(p, "contact");
+  await p.tap("#headset");
+  assert.equal(await p.getAttribute(".audio", "aria-pressed"), "true");
+  await p.tap("#headset");
+  await p.tap('footer a[href="#home"]');
+  await at(p, "home");
+  await p.close();
+  console.log(
+    "PASS Touch menu, multi-section navigation, reduced motion and audio",
   );
-  for (const name of ["zaraba", "sentinel", "relay"]) {
-    const target = mobile.locator("#project-" + name + " .choose");
-    await target.tap();
-    await mobile.waitForTimeout(900);
-    const bounds = await target.boundingBox();
-    check(name + " touch alignment", bounds.y >= 0 && bounds.y < 80);
+}
+async function layout() {
+  const p = await pageWith({ reducedMotion: "reduce" });
+  await p.addInitScript(() => {
+    window.OffscreenCanvas = undefined;
+    const get = HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = function (type, opts) {
+      return type === "webgl2" ? null : get.call(this, type, opts);
+    };
+  });
+  await p.goto(base);
+  await p.waitForSelector(".flat");
+  await p.evaluate(() => document.fonts.ready);
+  assert.match(
+    await p
+      .locator("#avatar")
+      .evaluate((n) => getComputedStyle(n).backgroundImage),
+    /avatar.webp/,
+  );
+  const dimensions = [
+    [320, 568],
+    [375, 667],
+    [360, 740],
+    [390, 844],
+    [412, 915],
+    [568, 320],
+    [844, 390],
+    [700, 900],
+    [768, 1024],
+    [881, 920],
+    [1024, 768],
+    [1024, 1366],
+    [1180, 820],
+    [1280, 720],
+    [1366, 768],
+    [1440, 900],
+    [1920, 1080],
+    [2560, 1080],
+  ];
+  for (const [width, height] of dimensions) {
+    await p.setViewportSize({ width, height });
+    const faults = await p.evaluate(() => {
+      const issues = [];
+      for (const el of document.querySelectorAll(
+        "header a,header button,main a,main p,.intro,h1,h2,.stage .hint,.stage .hand,main .work-link,dl>div,.email,footer a",
+      )) {
+        if (!el.checkVisibility({ visibilityProperty: true })) continue;
+        const r = el.getBoundingClientRect();
+        if (r.left < -0.5 || r.right > innerWidth + 0.5)
+          issues.push(
+            el.textContent.trim().slice(0, 26) +
+              " at " +
+              Math.round(r.left) +
+              ", " +
+              Math.round(r.right),
+          );
+      }
+      const rect = (selector) =>
+        document.querySelector(selector).getBoundingClientRect();
+      if (rect(".intro").top < rect("h1").bottom - 1)
+        issues.push("headline vs introduction");
+      if (rect("#avatar").bottom < rect("#home").bottom - 1)
+        issues.push("gap below portrait");
+      if (
+        rect("#avatar").top < rect(".intro .primary").bottom &&
+        innerWidth <= 880 &&
+        innerWidth < innerHeight
+      )
+        issues.push("portrait vs button");
+      if (innerWidth > 880 && rect("nav").right > rect(".tools").left)
+        issues.push("nav vs tools");
+      return issues;
+    });
+    if (faults.length) errors.push({ width, height, faults });
   }
-  check("No page or request errors " + errors.join(", "), !errors.length);
-  await writeFile(
-    "artifacts/verification.json",
-    JSON.stringify({ passed, errors }, null, 2),
+  await p.goto(base + "#project-zaraba");
+  await p.waitForSelector("#project[open]");
+  assert.equal(await p.textContent("#project-title"), "Zaraba");
+  await p.keyboard.press("Escape");
+  await jump(p, "experience");
+  await p.click("#badge");
+  assert.match(
+    await p
+      .locator("#badge")
+      .evaluate((n) => getComputedStyle(n).backgroundImage),
+    /back.webp/,
   );
+  await p.close();
+  console.log(
+    "Checked " +
+      dimensions.length +
+      " layouts, deep links, WebGL fallback and pass flip",
+  );
+}
+try {
+  await layout();
+  if (errors.length) console.log(JSON.stringify(errors));
+  await testDesk();
+  await touch();
+  assert.deepEqual(errors, []);
+  console.log("All browser checks passed");
 } finally {
   await browser.close();
 }

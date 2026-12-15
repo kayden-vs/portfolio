@@ -1,7 +1,7 @@
 // Four bars of electric piano with a second, offset voice. The browser
 // schedules the notes on its audio clock, independently of the visuals.
 (() => {
-  const switches = document.querySelectorAll(".audio,.headphones");
+  const switches = document.querySelectorAll(".audio, #avatar, #headset");
   const beat = 60 / 72;
   const chords = [
     [38, 57, 60, 64, 65],
@@ -96,18 +96,41 @@
     }
   }
 
+  window.addEventListener("chime", (e) => {
+    if (!playing) return;
+    const key = [72, 76, 79, 81, 84][e.detail];
+    piano(key, context.currentTime, 0.088, 1.8);
+    piano(key + 7, context.currentTime + 0.12, 0.054, 1.34);
+  });
+
   function toggle() {
     if (!context) setup();
     playing = !playing;
     sync();
     for (const button of switches) {
       button.setAttribute("aria-pressed", String(playing));
-      button.title = playing ? "Pause ambient music" : "Play ambient music";
-      button.setAttribute("aria-label", button.title);
+
+      button.title = playing ? "Pause music" : "Play music";
+      if (button.id === "avatar")
+        button.querySelector(".hint span").textContent = playing
+          ? "Tap to pause"
+          : "Tap for music!";
+      document.body.classList.toggle("listening", playing);
+
+      button.setAttribute(
+        "aria-label",
+        button.id === "avatar"
+          ? button.querySelector(".hint span").textContent +
+              " on Rohit’s headphones"
+          : button.title,
+      );
     }
   }
   if (!window.AudioContext) {
-    switches.forEach((button) => (button.hidden = true));
+    document.querySelector(".audio").hidden = true;
+    document.querySelector(".hint").hidden = true;
+    document.querySelector("#avatar").disabled = true;
+    document.querySelector("#headset").disabled = true;
     return;
   }
   switches.forEach((button) => button.addEventListener("click", toggle));

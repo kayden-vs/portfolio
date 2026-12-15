@@ -1,50 +1,76 @@
 import { mkdir } from "node:fs/promises";
 import { launch, base } from "./browser.mjs";
 const browser = await launch();
-await mkdir("artifacts", { recursive: true });
+await mkdir("artifacts/studio", { recursive: true });
 try {
   for (const [device, width, height] of [
     ["desktop", 1440, 900],
     ["mobile", 390, 844],
   ]) {
+    const mobile = device === "mobile";
     const page = await browser.newPage({
       viewport: { width, height },
-      deviceScaleFactor: device === "mobile" ? 2 : 1,
-      isMobile: device === "mobile",
-      hasTouch: device === "mobile",
+      hasTouch: mobile,
+      isMobile: mobile,
+      deviceScaleFactor: mobile ? 2 : 1,
     });
-    page.on("pageerror", (e) => console.error(e));
+    page.on("pageerror", console.error);
     await page.goto(base);
+    await page.waitForSelector(".ready");
     await page.evaluate(() => document.fonts.ready);
-    await page.waitForTimeout(1450);
-    await page.screenshot({ path: "artifacts/" + device + "-hero.png" });
-    await page.evaluate(async () => {
-      const images = [...document.images];
-      images.forEach((img) => (img.loading = "eager"));
-      await Promise.all(images.map((img) => img.decode()));
-    });
-    for (const section of [
-      "projects",
+    const capture = async (id, delay = 1060) => {
+      await page.waitForTimeout(delay);
+      await page.screenshot({
+        path: "artifacts/studio/" + device + "-" + id + ".png",
+      });
+    };
+    for (const id of [
+      "home",
+      "work",
+      "experience",
+      "skills",
       "open-source",
       "about",
-      "system-map",
       "contact",
     ]) {
-      await page
-        .locator("#" + section)
-        .evaluate((el) => el.scrollIntoView({ behavior: "instant" }));
-      await page.waitForTimeout(1250);
-      await page.screenshot({
-        path: "artifacts/" + device + "-" + section + ".png",
-      });
+      await page.evaluate(
+        (id) =>
+          document.getElementById(id).scrollIntoView({ behavior: "instant" }),
+        id,
+      );
+      await capture(id, id === "home" ? 1780 : 1260);
+      if (id === "work") {
+        if (!mobile) {
+          for (const [i, name] of [
+            "relay",
+            "zaraba",
+            "jobradar",
+            "sentinel",
+            "cipherbin",
+          ].entries()) {
+            await page.locator(".work-link").nth(i).hover();
+            await capture(name, 560);
+          }
+        }
+        await page.locator(".work-link").first().click();
+        await capture("notes", 650);
+        await page.keyboard.press("Escape");
+        await page.waitForTimeout(560);
+      }
+      if (id === "experience") {
+        await page.click("#badge");
+        await capture("pass");
+      }
+      if (id === "skills" && !mobile) {
+        await page.click("#keys");
+        await capture("key-press", 510);
+      }
+      if (id === "contact") {
+        await page.click("[data-panel=message]");
+        await capture("message", 670);
+        await page.keyboard.press("Escape");
+      }
     }
-    await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
-    await page.waitForTimeout(350);
-    await page.screenshot({
-      path: "artifacts/" + device + "-full.png",
-      fullPage: true,
-    });
-    console.log("Captured " + device);
     await page.close();
   }
 } finally {

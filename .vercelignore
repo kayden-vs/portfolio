@@ -6,3 +6,18 @@ pfp.jpeg
 node_modules/
 
 docs/
+# The HTML loads the checked-in browser bundle.
+package.json
+package-lock.json
+src/
+assets/studio/*.bin
+pic.png
+assets/avatar/
+assets/prints/
+assets/paper.svg
+assets/fonts/anton*
+assets/fonts/dm*
+assets/fonts/fonts.css
+assets/fonts/ibm*
+assets/fonts/instrument*
+assets/fonts/mona*
