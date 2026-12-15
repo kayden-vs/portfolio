@@ -2,13 +2,8 @@ import assert from "node:assert/strict";
 import { pathToFileURL } from "node:url";
 import { resolve } from "node:path";
 
-const { chromium } = await import(
-  process.env.PLAYWRIGHT_MODULE || "playwright"
-);
-const browser = await chromium.launch({
-  headless: true,
-  args: ["--no-sandbox"],
-});
+import { launch } from "./browser.mjs";
+const browser = await launch();
 try {
   for (const url of [
     pathToFileURL(resolve("index.html")).href,
@@ -23,6 +18,8 @@ try {
       if (message.type() === "error") errors.push(message.text());
     });
     await page.goto(url);
+    await page.locator("[data-open-dot]").click();
+    await page.locator("#dot-close").click();
     const avatar = page.frameLocator("#companion").locator("svg");
     await avatar.waitFor({ state: "visible", timeout: 4000 });
     // Motion is off until the parent/iframe handshake succeeds.

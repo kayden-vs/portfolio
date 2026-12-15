@@ -2,14 +2,9 @@ import assert from "node:assert/strict";
 import { pathToFileURL } from "node:url";
 import { resolve } from "node:path";
 import { mkdir, writeFile } from "node:fs/promises";
-const { chromium } = await import(
-  process.env.PLAYWRIGHT_MODULE || "playwright"
-);
+import { launch } from "./browser.mjs";
+const browser = await launch();
 const url = pathToFileURL(resolve("index.html")).href;
-const browser = await chromium.launch({
-  headless: true,
-  args: ["--no-sandbox"],
-});
 const checks = [],
   errors = [];
 function check(name, value) {
@@ -37,6 +32,8 @@ try {
   track(page);
   await page.clock.install();
   await page.goto(url);
+  await page.locator("[data-open-dot]").click();
+  await page.locator("#dot-close").click();
   const avatar = page.frameLocator("#companion").locator("#avatar");
   await avatar.locator("svg").waitFor();
   await page.waitForTimeout(2500);
@@ -60,16 +57,12 @@ try {
       "-175 -175 350 350",
   );
   for (const [selector, text, animation] of [
-    ["#project-zaraba .project-copy", "matching engine", "thinking"],
-    ["#project-sentinel .project-copy", "watching your cursor", "suspicious"],
-    ["#project-jobradar .project-copy", "ten job sites", "happy"],
-    [
-      "#project-cipherbin .project-copy",
-      "server doesn’t get to read",
-      "playful",
-    ],
+    ["#project-zaraba .choose", "matching engine", "thinking"],
+    ["#project-sentinel .choose", "watching your cursor", "suspicious"],
+    ["#project-jobradar .choose", "ten job sites", "happy"],
+    ["#project-cipherbin .choose", "Go, Chi", "playful"],
     ['a[href="resume.pdf"]', "One page", "proud"],
-    ["#skills h2", "Go gets the first spot", "playful"],
+    ["#skills summary", "Go gets the first spot", "playful"],
     [".email-link", "interesting to build", "shy"],
   ]) {
     await page.mouse.move(0, 0);
@@ -141,7 +134,7 @@ try {
     await animationIs(avatar, "excited"),
   );
   await page.reload();
-  await page.locator("#dot-launcher").click();
+  await page.locator("[data-open-dot]").click();
   check(
     "Quiet preference survives reload",
     (await page.locator("#dot-quiet").getAttribute("aria-pressed")) === "true",
@@ -193,9 +186,11 @@ try {
   track(mobile);
   await mobile.clock.install();
   await mobile.goto(url);
+  await mobile.locator("[data-open-dot]").tap();
+  await mobile.locator("#dot-close").tap();
   await mobile.waitForTimeout(2500);
   await mobile.clock.fastForward(7500);
-  await mobile.locator("#project-jobradar .project-description").tap();
+  await mobile.locator("#project-jobradar .choose").tap();
   await mobile.waitForTimeout(650);
   check(
     "Touch gets project commentary",
@@ -231,7 +226,7 @@ try {
       (await mobile.locator("#dot-bubble").getAttribute("aria-hidden")) ===
         "true",
   );
-  check("No browser errors", errors.length === 0);
+  check("No browser errors " + errors.join(", "), errors.length === 0);
   const report = { passed: checks.length, checks, errors };
   await writeFile(
     "artifacts/kirby-verification.json",

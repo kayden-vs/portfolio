@@ -1,481 +1,266 @@
 import assert from "node:assert/strict";
 import { mkdir, writeFile } from "node:fs/promises";
-const { chromium } = await import(
-  process.env.PLAYWRIGHT_MODULE || "playwright"
-);
-const base = process.env.PORTFOLIO_URL || "http://127.0.0.1:4173/";
+import { base, launch } from "./browser.mjs";
+
 await mkdir("artifacts", { recursive: true });
-const browser = await chromium.launch({
-  headless: true,
-  args: ["--no-sandbox"],
-});
-const checks = [],
-  errors = [];
-const check = (name, value) => {
-  assert.ok(value, name);
-  checks.push(name);
-};
-const context = await browser.newContext({
-  viewport: { width: 1440, height: 1000 },
-});
-const page = await context.newPage();
-page.on("pageerror", (error) => errors.push(error.message));
-const requests = [];
-page.on("request", (request) => requests.push(request.url()));
+const browser = await launch();
+const errors = [],
+  passed = [];
+function check(name, test) {
+  assert.ok(test, name);
+  console.log("PASS", name);
+  passed.push(name);
+}
+function track(page) {
+  page.setDefaultTimeout(6000);
+  page.on("pageerror", (e) => errors.push(e.message));
+  page.on("requestfailed", (request) => errors.push(request.url()));
+}
+async function fits(page) {
+  return page.evaluate(
+    () =>
+      document.documentElement.scrollWidth <= innerWidth &&
+      [...document.querySelectorAll("h1>span, .map-node,.pr,.choose")].every(
+        (el) => {
+          const { left, right } = el.getBoundingClientRect();
+          return (
+            left >= -1 &&
+            right <= innerWidth + 1 &&
+            el.scrollWidth <= el.clientWidth + 1
+          );
+        },
+      ),
+  );
+}
 try {
+  const page = await browser.newPage({
+    viewport: { width: 1440, height: 900 },
+    permissions: ["clipboard-read", "clipboard-write"],
+  });
+  track(page);
+  const requests = [];
+  page.on("request", (r) => requests.push(r.url()));
+  let success = false;
+  await page.route("https://formspree.io/**", (route) =>
+    route.fulfill({
+      status: success ? 200 : 422,
+      json: { ok: success },
+      headers: { "access-control-allow-origin": "*" },
+    }),
+  );
   await page.goto(base, { waitUntil: "networkidle" });
   await page.evaluate(() => document.fonts.ready);
+  const el = (selector) => page.locator(selector).first();
   check(
-    "Fonts and runtime assets are served locally",
-    requests.every((url) => new URL(url).origin === new URL(base).origin),
+    "Local assets only before form or outbound links",
+    requests.every((url) => url.startsWith(new URL(base).origin)),
   );
   check(
-    "New portrait loads",
-    await page
-      .locator(".portrait img")
-      .evaluate(
-        (image) =>
-          image.complete &&
-          image.naturalWidth > 0 &&
-          image.getAttribute("src") === "pic.png",
-      ),
-  );
-  check(
-    "Old achievement removed",
-    !(await page.locator("body").innerText()).includes("DoubleSlash"),
-  );
-  check(
-    "Paradox achievement present",
-    (await page.locator(".achievement").innerText()).includes(
-      "Paradox 2026 Hackathon, IEM Kolkata",
-    ),
-  );
-  await page.frameLocator("#companion").locator("svg").waitFor();
-  check(
-    "Avatar Lab companion is visible on arrival",
-    await page.locator("#dot-character").isVisible(),
-  );
-  check(
-    "All internal links have valid destinations",
+    "All local anchors resolve",
     await page.evaluate(() =>
       [...document.querySelectorAll('a[href^="#"]')].every((link) =>
-        document.querySelector(link.getAttribute("href")),
+        document.querySelector(link.hash),
       ),
     ),
   );
-  for (const asset of [
-    "resume.pdf",
-    "favicon.svg",
-    "assets/avatar/source.tar.gz",
-  ]) {
+  check(
+    "Hero print and fonts loaded",
+    await page.evaluate(
+      () =>
+        document.querySelector(".print img").naturalWidth > 1000 &&
+        Array.from(document.fonts).every((font) => font.status === "loaded"),
+    ),
+  );
+  check(
+    "All four pull requests",
+    JSON.stringify(
+      await page
+        .locator(".pr")
+        .evaluateAll((links) => links.map((link) => link.href)),
+    ) ===
+      JSON.stringify(
+        [
+          "uber-go/nilaway/pull/577",
+          "uber-go/nilaway/pull/578",
+          "oras-project/oras/pull/2577",
+          "usememos/memos/pull/6753",
+        ].map((path) => "https://github.com/" + path),
+      ),
+  );
+  for (const path of ["resume.pdf", "assets/avatar/source.tar.gz"])
+    check(path, (await page.request.get(new URL(path, base).href)).ok());
+  check(
+    "No audio or companion at startup",
+    (await el(".audio").getAttribute("aria-pressed")) === "false" &&
+      !(await el("#dot-character").isVisible()),
+  );
+  await el(".audio").click();
+  check(
+    "Headphones and waveform synchronized",
+    (await el(".headphones").getAttribute("aria-pressed")) === "true",
+  );
+  await el(".headphones").click();
+  check(
+    "Music off",
+    (await el(".audio").getAttribute("aria-pressed")) === "false",
+  );
+  await el(".actions a").click();
+  await page.waitForTimeout(1000);
+  for (const name of ["relay", "zaraba", "jobradar", "sentinel", "cipherbin"]) {
+    const id = "#project-" + name;
+    if (name !== "relay") await el(id + " .choose").click();
+    await page.waitForTimeout(700);
     check(
-      `${asset} is served`,
-      (await page.request.get(new URL(asset, base).href)).ok(),
+      name + " selected",
+      (await el(id + " .choose").getAttribute("aria-expanded")) === "true" &&
+        (await el(id + " img").evaluate((img) => img.naturalWidth > 500)),
     );
+    await el(id + " [data-notes]").click();
+    check(name + " notes", await el(id + " dialog").isVisible());
+    if (name === "sentinel") {
+      await el("#threat-rate").fill("68");
+      check("Threat slider", (await el("#threat-value").innerText()) === "68%");
+    }
+    if (await el(id + " .demo").count()) {
+      await el(id + " .demo button").click();
+      await page.waitForFunction(
+        (id) => !document.querySelector(id + " .demo button").disabled,
+        id,
+      );
+      check(
+        name + " demo",
+        /once|settled|Telegram/.test(await el(id + " output").innerText()),
+      );
+    }
+    await page.keyboard.press("Escape");
+    await page.waitForTimeout(500);
   }
-
+  await el("#portrait-flip").click();
   check(
-    "Numbered section captions and technology tag rows removed",
-    (await page.locator(".section-index,.project-meta,.tech-list").count()) ===
-      0,
+    "Portrait note",
+    (await el("#portrait-flip").getAttribute("aria-pressed")) === "true",
   );
+  await el("#skills summary").click();
   check(
-    "Project descriptions use readable prose",
-    await page
-      .locator(".project-description")
-      .first()
-      .evaluate((el) => parseFloat(getComputedStyle(el).fontSize) >= 16),
+    "Résumé toolkit",
+    (await el("#skills").innerText()).includes("Grafana"),
   );
-  await page.locator("#portrait-flip").click();
+  await el('[data-node="go"]').click();
   check(
-    "Portrait reveals its personal note",
-    (await page.locator("#portrait-flip").getAttribute("aria-pressed")) ===
-      "true",
+    "Go dependencies",
+    (await page.locator("#map-connections button").count()) === 4,
   );
+  await el("#map-tab").press("ArrowRight");
+  await el("#terminal-input").fill("proj");
+  await el("#terminal-input").press("Tab");
   check(
-    "Portrait note is exposed accessibly",
-    (await page.locator(".portrait-back").getAttribute("aria-hidden")) ===
-      "false",
+    "Terminal completion",
+    (await el("#terminal-input").inputValue()) === "projects",
   );
-  await page.locator("#portrait-flip").click();
-  await page.waitForTimeout(950);
-  await page.locator("#dot-launcher").click();
+  await el("#terminal-input").press("Enter");
+  await el("#terminal-input").press("ArrowUp");
   check(
-    "Kirby opens a visible guide",
-    await page.locator("#dot-panel").isVisible(),
+    "Terminal history and projects",
+    (await el("#terminal-input").inputValue()) === "projects" &&
+      (await page.locator("#terminal-output a").count()) === 5,
   );
-  await page.locator("#dot-follow").click();
-  await page.mouse.move(330, 300);
-  await page.waitForTimeout(650);
+  for (const command of ["opensource", "<script>throw 1</script>"]) {
+    await el("#terminal-input").fill(command);
+    await el("#terminal-input").press("Enter");
+  }
   check(
-    "Kirby follows the cursor when invited",
-    await page
-      .locator("#dot-character")
-      .evaluate(
-        (el) =>
-          el.getBoundingClientRect().left < 500 &&
-          el.classList.contains("following"),
-      ),
-  );
-  await page.locator("#dot-launcher").click();
-  check(
-    "Kirby can return to its dock",
-    !(await page
-      .locator("#dot-character")
-      .evaluate((el) => el.classList.contains("following"))),
-  );
-  await page.locator("#dot-close").click();
-  await page.locator("#dot-launcher").click();
-  await page.locator("#dot-hide").click();
-  check(
-    "Kirby can be hidden",
-    !(await page.locator("#dot-character").isVisible()),
-  );
-  await page.locator("#dot-launcher").click();
-  check(
-    "Kirby can be restored",
-    await page.locator("#dot-character").isVisible(),
-  );
-  await page.locator("#dot-close").click();
-  await page.locator("#question-data").click();
-  check(
-    "Engineering notes reveal a real design decision",
-    (await page.locator("#thinking-answer").innerText()).includes(
-      "distinct jobs",
-    ),
-  );
-  await page.locator("#question-data").press("ArrowRight");
-  check(
-    "Engineering notes support keyboard tabs",
-    (await page.locator("#question-simple").getAttribute("aria-selected")) ===
-      "true",
-  );
-  check(
-    "Engineering note links to its project",
-    (await page.locator("#thinking-answer a").getAttribute("href")) ===
-      "#project-jobradar",
-  );
-  await page.locator("#question-failure").click();
-  await page.locator("#trade-play").click();
-  await page.waitForFunction(() =>
-    document
-      .querySelector("#trade-status")
-      .textContent.includes("Clear responsibilities"),
-  );
-  check(
-    "Trading sketch completes its service flow",
-    await page.locator("#trade-play").isEnabled(),
-  );
-  await page.locator("#radar-play").click();
-  await page.waitForFunction(() =>
-    document.querySelector("#radar-status").textContent.includes("1 match"),
-  );
-  check(
-    "JobRadar sketch completes a sample search",
-    await page.locator("#radar-play").isEnabled(),
-  );
-  await page.locator("#home").scrollIntoViewIfNeeded();
-  await page.waitForTimeout(500);
-  await page.screenshot({ path: "artifacts/desktop-hero.png" });
-  await page.locator("#system-map").scrollIntoViewIfNeeded();
-  await page.locator('[data-node="redis"]').click();
-  check(
-    "Map updates selected node",
-    (await page.locator("#map-title").innerText()) === "Redis",
-  );
-  check(
-    "Map traces Redis to Sentinel",
-    (await page.locator("#map-connections").innerText()) === "Sentinel-Proxy",
-  );
-  check(
-    "Infrastructure node does not expose an invalid project link",
-    !(await page.locator("#map-project-link").isVisible()),
-  );
-  await page.locator("#map-connections button").click();
-  check(
-    "Map connections are navigable",
-    (await page.locator("#map-title").innerText()) === "Sentinel-Proxy",
-  );
-  check(
-    "Project link points to correct article",
-    (await page.locator("#map-project-link").getAttribute("href")) ===
-      "#project-sentinel",
-  );
-  check(
-    "Map exposes selected state",
-    (await page
-      .locator('[data-node="sentinel"]')
-      .getAttribute("aria-pressed")) === "true",
-  );
-  await page.locator('[data-node="zaraba"]').click();
-  await page
-    .locator("#system-map")
-    .screenshot({ path: "artifacts/system-map.png" });
-  await page.locator("#map-tab").focus();
-  await page.keyboard.press("ArrowRight");
-  check(
-    "Lab tabs support keyboard navigation",
-    (await page.locator("#terminal-tab").getAttribute("aria-selected")) ===
-      "true",
-  );
-  await page.frameLocator("#companion").locator("svg").waitFor();
-  check(
-    "Avatar Lab renders SVG",
-    (await page.frameLocator("#companion").locator("svg path").count()) > 3,
-  );
-  const input = page.locator("#terminal-input");
-  await input.fill("achievements");
-  await input.press("Enter");
-  check(
-    "Terminal includes updated award",
-    (await page.locator("#terminal-output").innerText()).includes(
-      "Paradox 2026 Hackathon",
-    ),
-  );
-  await input.press("ArrowUp");
-  check(
-    "Terminal recalls command history",
-    (await input.inputValue()) === "achievements",
-  );
-  await input.press("ArrowDown");
-  check("Terminal restores empty draft", (await input.inputValue()) === "");
-  await input.fill("proj");
-  await input.press("Tab");
-  check(
-    "Terminal autocompletes commands",
-    (await input.inputValue()) === "projects",
-  );
-  await input.press("Enter");
-  check(
-    "Terminal projects return real links",
-    (await page.locator("#terminal-output a").count()) === 4,
-  );
-  await input.fill("<img src=x onerror=alert(1)>");
-  await input.press("Enter");
-  check(
-    "Terminal handles input as text",
-    (await page.locator("#terminal-output img").count()) === 0,
-  );
-  await input.fill("constructor");
-  await input.press("Enter");
-  check(
-    "Unknown commands cannot access object prototype",
-    (await page.locator("#terminal-output").innerText()).includes(
-      "Command not found: constructor",
-    ),
-  );
-  await input.fill("clear");
-  await input.press("Enter");
-  check(
-    "Clear empties terminal",
-    (await page.locator("#terminal-output").innerText()) === "",
-  );
-  await page.locator('[data-command="whoami"]').click();
-  check(
-    "Suggested commands execute",
-    (await page.locator("#terminal-output").innerText()).includes(
-      "Rohit Kumar Roy",
-    ),
-  );
-  await page
-    .locator("#system-map")
-    .screenshot({ path: "artifacts/terminal.png" });
-  await page.keyboard.press("Control+k");
-  check(
-    "Command menu opens by shortcut",
-    await page.locator("#command-dialog").evaluate((dialog) => dialog.open),
-  );
-  await page.locator("#command-search").fill("skills");
-  await page.locator("#command-search").press("Enter");
-  check(
-    "Command search navigates to skills",
-    new URL(page.url()).hash === "#skills",
-  );
-  check(
-    "Command menu closes on navigation",
-    !(await page.locator("#command-dialog").evaluate((dialog) => dialog.open)),
+    "Contributions in terminal and safe text",
+    (await page.locator("#terminal-output a").count()) === 9 &&
+      !(await page.locator("#terminal-output script").count()),
   );
   await page.keyboard.press("Control+k");
-  await page.keyboard.press("Escape");
+  await el("#command-search").fill("open source");
+  await el("#command-search").press("Enter");
+  await page.waitForURL("**/#open-source");
+  await el("#command-dialog").waitFor({ state: "hidden" });
+  check("Command palette", !(await el("#command-dialog").isVisible()));
+  await el(".copy-email").click();
   check(
-    "Command menu closes with Escape",
-    !(await page.locator("#command-dialog").evaluate((dialog) => dialog.open)),
-  );
-  await page.locator("#threat-rate").fill("64");
-  check(
-    "Threat control updates visible value",
-    (await page.locator("#threat-value").innerText()) === "64%",
-  );
-  await page.locator("#motion-toggle").click();
-  check(
-    "Motion control pauses effects",
-    await page
-      .locator("html")
-      .evaluate((element) => element.classList.contains("motion-paused")),
-  );
-  await page.reload({ waitUntil: "networkidle" });
-  check(
-    "Motion preference survives reload",
-    (await page.locator("#motion-toggle").getAttribute("aria-pressed")) ===
-      "true",
-  );
-  await page.locator("#motion-toggle").click();
-  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
-  await page.locator(".copy-email").click();
-  check(
-    "Email copy works",
+    "Email copied",
     (await page.evaluate(() => navigator.clipboard.readText())) ===
       "connect.rohitroy@gmail.com",
   );
-  await page.locator(".contact-form-disclosure summary").click();
-  await page.locator('#contact-form input[name="name"]').fill("Portfolio QA");
-  await page
-    .locator('#contact-form input[name="email"]')
-    .fill("test@example.com");
-  await page
-    .locator("#contact-form textarea")
-    .fill("Local test; intercepted and never sent.");
-  await page.route("https://formspree.io/**", (route) =>
-    route.fulfill({
-      status: 200,
-      contentType: "application/json",
-      body: '{"ok":true}',
-    }),
-  );
-  await page.locator('#contact-form button[type="submit"]').click();
-  await page.waitForFunction(() =>
-    document
-      .querySelector("#contact-feedback")
-      .textContent.includes("Message sent"),
-  );
+  await el("#write").click();
+  await el("[name=name]").fill("Local check");
+  await el("[name=email]").fill("test@example.com");
+  await el("textarea").fill("Testing a mocked submission");
+  await el("#contact-form button").click();
+  await page.getByText(/confirm delivery/).waitFor();
   check(
-    "Contact form handles successful response",
-    (await page.locator('#contact-form input[name="name"]').inputValue()) ===
-      "",
+    "Mocked error retains message",
+    (await el("textarea").inputValue()).includes("mocked"),
   );
-  await page.unroute("https://formspree.io/**");
-  await page.route("https://formspree.io/**", (route) =>
-    route.fulfill({ status: 500, contentType: "application/json", body: "{}" }),
-  );
-  await page.locator('#contact-form input[name="name"]').fill("Portfolio QA");
-  await page
-    .locator('#contact-form input[name="email"]')
-    .fill("test@example.com");
-  await page
-    .locator("#contact-form textarea")
-    .fill("Failure case; also intercepted.");
-  await page.locator('#contact-form button[type="submit"]').click();
-  await page.waitForFunction(() =>
-    document
-      .querySelector("#contact-feedback")
-      .textContent.includes("Couldn’t confirm"),
-  );
+  success = true;
+  await el("#contact-form button").click();
+  await page.getByText(/Message sent/).waitFor();
   check(
-    "Contact failure preserves the draft",
-    (await page.locator("#contact-form textarea").inputValue()) ===
-      "Failure case; also intercepted.",
+    "Mocked success clears message",
+    (await el("textarea").inputValue()) === "",
   );
+  await page.keyboard.press("Escape");
+  await page.waitForTimeout(600);
+  await el("#motion-toggle").click();
+  await page.reload();
   check(
-    "Contact submit recovers after failure",
-    await page.locator('#contact-form button[type="submit"]').isEnabled(),
+    "Motion preference persists",
+    await el("html").evaluate((html) =>
+      html.classList.contains("motion-paused"),
+    ),
   );
+  await el("#motion-toggle").click();
   await page.emulateMedia({ reducedMotion: "reduce" });
-  check(
-    "System reduced-motion preference is respected",
-    await page
-      .locator("html")
-      .evaluate((element) => element.classList.contains("motion-paused")),
-  );
-  check(
-    "Reduced motion keeps Kirby docked",
-    !(await page
-      .locator("#dot-character")
-      .evaluate((el) => el.classList.contains("following"))),
-  );
-  check(
-    "Reduced motion disables animated decoration",
-    await page
-      .locator(".radar-sweep")
-      .evaluate(
-        (element) => getComputedStyle(element).animationName === "none",
-      ),
-  );
-  await page.emulateMedia({ reducedMotion: "no-preference" });
-  await page.locator(".contact-form-disclosure summary").click();
-  for (const width of [320, 390, 768, 1024, 1440]) {
-    await page.setViewportSize({ width, height: 900 });
-    await page.evaluate(() => scrollTo(0, 0));
-    check(
-      `No horizontal page overflow at ${width}px`,
-      await page.evaluate(
-        () => document.documentElement.scrollWidth <= innerWidth,
-      ),
-    );
+  for (const [width, height] of [
+    [320, 640],
+    [375, 667],
+    [390, 844],
+    [430, 932],
+    [600, 900],
+    [768, 1024],
+    [820, 1180],
+    [1024, 768],
+    [1280, 720],
+    [1440, 900],
+    [1920, 1080],
+  ]) {
+    await page.setViewportSize({ width, height });
+    check("Layout " + width, await fits(page));
   }
-  await page.setViewportSize({ width: 390, height: 844 });
-  await page.locator(".menu-toggle").click();
   check(
-    "Mobile navigation opens",
-    await page.locator("#mobile-nav").isVisible(),
+    "Reduced motion",
+    await page.evaluate(() => document.getAnimations().length === 0),
   );
-  await page.locator('#mobile-nav a[href="#about"]').click();
-  check(
-    "Mobile navigation closes after selection",
-    !(await page.locator("#mobile-nav").isVisible()),
-  );
-  await page.goto(base, { waitUntil: "networkidle" });
-  await page.screenshot({ path: "artifacts/mobile-hero.png" });
-  await page.locator("#system-map").scrollIntoViewIfNeeded();
-  await page.locator('[data-node="postgresql"]').click();
-  check(
-    "Mobile map can reach offscreen nodes",
-    (await page.locator("#map-title").innerText()) === "PostgreSQL",
-  );
-  await page
-    .locator("#system-map")
-    .screenshot({ path: "artifacts/mobile-map.png" });
-  for (const width of [390, 1440]) {
-    await page.setViewportSize({ width, height: 1000 });
-    await page.goto(base, { waitUntil: "networkidle" });
-    for (
-      let y = 0;
-      y < (await page.locator("body").evaluate((e) => e.scrollHeight));
-      y += 650
-    ) {
-      await page.evaluate((y) => scrollTo(0, y), y);
-      await page.waitForTimeout(100);
-    }
-    await page.waitForTimeout(850);
-    await page.screenshot({
-      path: `artifacts/${width === 390 ? "mobile" : "desktop"}-full.png`,
-      fullPage: true,
-    });
-  }
-  assert.deepEqual(errors, [], "No JavaScript runtime errors");
-  check("No JavaScript runtime errors", errors.length === 0);
-  const noJS = await browser.newContext({
-    javaScriptEnabled: false,
+  const mobile = await browser.newPage({
     viewport: { width: 390, height: 844 },
+    isMobile: true,
+    hasTouch: true,
   });
-  const basic = await noJS.newPage();
-  await basic.goto(base);
+  track(mobile);
+  await mobile.goto(base);
+  await mobile.tap(".menu");
+  await mobile.tap('nav a[href="#projects"]');
+  await mobile.waitForTimeout(1100);
   check(
-    "Core content remains accessible without JavaScript",
-    (await basic.locator("#projects h2").isVisible()) &&
-      (await basic.locator(".achievement").isVisible()),
+    "Menu navigation",
+    mobile.url().endsWith("#projects") &&
+      !(await mobile.locator("nav").isVisible()),
   );
-  await noJS.close();
-  const report = {
-    passed: checks.length,
-    checks,
-    runtimeErrors: errors,
-    contactRequests: "Mocked locally; no messages sent",
-  };
+  for (const name of ["zaraba", "sentinel", "relay"]) {
+    const target = mobile.locator("#project-" + name + " .choose");
+    await target.tap();
+    await mobile.waitForTimeout(900);
+    const bounds = await target.boundingBox();
+    check(name + " touch alignment", bounds.y >= 0 && bounds.y < 80);
+  }
+  check("No page or request errors " + errors.join(", "), !errors.length);
   await writeFile(
     "artifacts/verification.json",
-    JSON.stringify(report, null, 2) + "\n",
+    JSON.stringify({ passed, errors }, null, 2),
   );
-  console.log(JSON.stringify(report, null, 2));
 } finally {
   await browser.close();
 }

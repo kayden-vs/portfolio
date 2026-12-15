@@ -1,9 +1,174 @@
 (() => {
   "use strict";
-  const $ = (selector, parent = document) => parent.querySelector(selector);
-  const $$ = (selector, parent = document) => [
-    ...parent.querySelectorAll(selector),
-  ];
+  const $ = (selector, root = document) => root.querySelector(selector);
+  const $$ = (selector, root = document) =>
+    Array.from(root.querySelectorAll(selector));
+  const clock = new Intl.DateTimeFormat("en-US", {
+    timeZone: "Asia/Kolkata",
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+    hourCycle: "h23",
+  });
+  function localTime() {
+    $("#time").textContent = clock.format(new Date()) + " IST";
+  }
+  localTime();
+  setInterval(localTime, 1000);
+
+  const menu = $(".menu");
+  function closeMenu() {
+    menu.setAttribute("aria-expanded", "false");
+    $(".header").classList.remove("expanded");
+  }
+  menu.addEventListener("click", () => {
+    if (menu.getAttribute("aria-expanded") === "true") closeMenu();
+    else {
+      menu.setAttribute("aria-expanded", "true");
+      $(".header").classList.add("expanded");
+      $("nav a").focus({ preventScroll: true });
+    }
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && $(".header.expanded")) {
+      closeMenu();
+      menu.focus();
+    }
+  });
+  document.addEventListener("click", (e) => {
+    if (!e.target.closest(".menu")) closeMenu();
+  });
+  $(".header").addEventListener("focusout", (e) => {
+    if (!$(".header").contains(e.relatedTarget)) closeMenu();
+  });
+  const works = $$(".work");
+  function showProject(project, toggle = false) {
+    const collapse =
+      toggle && $(".choose", project).getAttribute("aria-expanded") === "true";
+    for (const item of works) {
+      const selected = item === project;
+      $(".choose", item).setAttribute("aria-expanded", selected && !collapse);
+      $(".work-body", item).inert = !selected || collapse;
+      $(".work-art", item).setAttribute("aria-hidden", !selected);
+      item.classList.toggle("last-print", selected && collapse);
+    }
+    // Aim at the final heading position. The previously open row may still
+    // occupy most of the viewport while the two height transitions run.
+    if (!toggle || (innerWidth <= 760 && !collapse)) {
+      const top = $(".works").getBoundingClientRect().top + scrollY;
+      const preceding = works.slice(0, works.indexOf(project));
+      const offset = preceding.reduce(
+        (height, row) => height + $("h3", row).offsetHeight + 1,
+        0,
+      );
+      window.scrollTo({
+        top: top + offset - (innerWidth <= 760 ? 20 : innerHeight * 0.26),
+      });
+    }
+  }
+  for (const project of works) {
+    $(".choose", project).addEventListener("click", () =>
+      showProject(project, true),
+    );
+    $("[data-notes]", project).addEventListener("click", () =>
+      $("dialog", project).showModal(),
+    );
+  }
+  function followProjectLink() {
+    const section = document.getElementById(location.hash.slice(1));
+    if (section?.matches(".work"))
+      requestAnimationFrame(() => showProject(section));
+    if (section?.id === "skills") section.open = true;
+  }
+  followProjectLink();
+  addEventListener("hashchange", followProjectLink);
+  document.addEventListener("click", (event) => {
+    const link = event.target.closest('a[href^="#project-"]');
+    if (link && link.hash === location.hash) {
+      event.preventDefault();
+      followProjectLink();
+    }
+  });
+
+  $("#write").addEventListener("click", () => $("#message").showModal());
+  $$(".dismiss").forEach((button) => {
+    const sheet = button.closest("dialog");
+    button.addEventListener("click", () => sheet.close());
+    sheet.addEventListener("click", (event) => {
+      if (event.target !== sheet) return;
+      const { left, top, right, bottom } = sheet.getBoundingClientRect();
+      if (
+        event.clientX < left ||
+        event.clientY < top ||
+        event.clientX > right ||
+        event.clientY > bottom
+      )
+        sheet.close();
+    });
+  });
+  const sequences = {
+    "relay-play": [
+      "Event saved",
+      "Delivery failed",
+      "Lease expired",
+      "Retry scheduled",
+      "Retry delivered once",
+    ],
+    "trade-play": [
+      "Order received",
+      "Wallet checked",
+      "Order matched",
+      "Trade settled",
+    ],
+    "radar-play": [
+      "Collecting listings",
+      "Removing duplicates",
+      "Filtering by role",
+      "Scoring candidates",
+      "Match sent to Telegram",
+    ],
+  };
+  for (const [id, steps] of Object.entries(sequences)) {
+    const button = document.getElementById(id);
+    const trace = document.createElement("ol");
+    trace.className = "trace";
+    trace.setAttribute("aria-label", "Simulation steps");
+    for (const step of steps) {
+      const item = document.createElement("li");
+      item.textContent = step;
+      trace.append(item);
+    }
+    button.parentElement.before(trace);
+    const status = button.nextElementSibling;
+    let timer;
+    function stop() {
+      clearInterval(timer);
+      button.disabled = false;
+    }
+    button.closest("dialog").addEventListener("close", () => {
+      stop();
+      trace.removeAttribute("data-running");
+      status.textContent = "Local simulation";
+    });
+    button.addEventListener("click", () => {
+      button.disabled = true;
+      trace.dataset.running = "true";
+      let index = 0;
+      function advance() {
+        for (const [i, item] of [...trace.children].entries()) {
+          item.classList.toggle("visited", i <= index);
+          item.classList.toggle("current", i === index);
+        }
+        status.textContent = steps[index++];
+        if (index === steps.length) {
+          stop();
+          react("celebrate", steps.at(-1));
+        }
+      }
+      timer = setInterval(advance, 800);
+      advance();
+    });
+  }
   const media = matchMedia("(prefers-reduced-motion: reduce)");
   let manuallyPaused = false;
   try {
@@ -17,7 +182,7 @@
   // Local files have an opaque origin; incoming messages still require the exact iframe.
   const companionOrigin = location.protocol === "file:" ? "*" : location.origin;
   let dotFollowing = false,
-    dotHidden = false,
+    dotHidden = true,
     dotBusyUntil = 0,
     dotLastGaze = "",
     dotGazeAt = 0;
@@ -180,6 +345,10 @@
   function openDot() {
     if (dotHidden) {
       dotHidden = false;
+      const companion = $("#companion");
+      if (!companion.hasAttribute("src")) companion.src = companion.dataset.src;
+      $("#dot-launcher").hidden = false;
+      startLoop();
       dotCharacter.classList.remove("resting");
       updateMotion();
     }
@@ -252,9 +421,9 @@
     dotFollowing = false;
     dotCharacter.classList.add("resting");
     dismissSpeech();
-    $("#dot-launcher").textContent = "Bring Kirby back";
+    $("#dot-launcher").hidden = true;
     updateMotion();
-    $("#dot-launcher").focus({ preventScroll: true });
+    $("[data-open-dot]").focus({ preventScroll: true });
   });
   document.addEventListener("pointerdown", (event) => {
     if (
@@ -301,7 +470,7 @@
       "#project-cipherbin",
       "cipherbin",
       "wink",
-      "Even the server doesn’t get to read these. I asked.",
+      "Go, Chi and Templ. I checked the label.",
     ],
     [
       ".achievement",
@@ -344,6 +513,7 @@
     return remarks.find(([selector]) => target.closest?.(selector));
   }
   function queueRemark(target) {
+    if (dotHidden) return;
     const cue = cueFor(target);
     if (cue === hoverTarget) return;
     hoverTarget = cue;
@@ -456,12 +626,6 @@
     portrait.setAttribute("aria-pressed", String(flipped));
     $(".portrait-back", portrait).setAttribute("aria-hidden", String(!flipped));
     $(".portrait-front", portrait).setAttribute("aria-hidden", String(flipped));
-    portrait.setAttribute(
-      "aria-label",
-      flipped
-        ? "Turn Rohit’s portrait back to the photograph"
-        : "Turn over Rohit’s portrait to read a personal note",
-    );
     react(
       flipped ? "thinking" : "wink",
       flipped
@@ -470,186 +634,23 @@
     );
   });
 
-  const thoughts = {
-    failure: {
-      title: "I want failure to be visible.",
-      description:
-        "In Sentinel, that means looking at behavior across a stream, not treating every packet as an isolated event.",
-      label: "See how that shaped Sentinel",
-      href: "#project-sentinel",
-    },
-    data: {
-      title: "Give each service a clear responsibility.",
-      description:
-        "In Zaraba, the API, trading core, and market services have distinct jobs. Their contracts are explicit, so the boundaries stay understandable.",
-      label: "Look inside Zaraba",
-      href: "#project-zaraba",
-    },
-    simple: {
-      title: "Do less expensive work.",
-      description:
-        "JobRadar filters and deduplicates before asking an LLM to score a listing. A few good rules cut roughly 95% of the AI scoring cost.",
-      label: "Follow the JobRadar pipeline",
-      href: "#project-jobradar",
-    },
-  };
-  function chooseThought(button) {
-    $$("[data-thought]").forEach((tab) => {
-      tab.setAttribute("aria-selected", String(tab === button));
-      tab.tabIndex = tab === button ? 0 : -1;
-    });
-    const thought = thoughts[button.dataset.thought],
-      panel = $("#thinking-answer");
-    panel.setAttribute("aria-labelledby", button.id);
-    $("p:first-child", panel).textContent = thought.title;
-    $("p:nth-child(2)", panel).textContent = thought.description;
-    const link = $("a", panel);
-    link.firstChild.textContent = thought.label + " ";
-    link.href = thought.href;
-    if (motionAllowed())
-      panel.animate(
-        [
-          { opacity: 0.25, transform: "translateY(8px)" },
-          { opacity: 1, transform: "translateY(0)" },
-        ],
-        { duration: 280, easing: "ease-out" },
-      );
-    react("thinking");
-  }
-  $$("[data-thought]").forEach((button) => {
-    button.addEventListener("click", () => chooseThought(button));
-    button.addEventListener("keydown", (event) => {
-      if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key))
-        return;
-      event.preventDefault();
-      const tabs = $$("[data-thought]");
-      const index =
-        event.key === "Home"
-          ? 0
-          : event.key === "End"
-            ? tabs.length - 1
-            : (tabs.indexOf(button) +
-                (event.key === "ArrowLeft" ? -1 : 1) +
-                tabs.length) %
-              tabs.length;
-      chooseThought(tabs[index]);
-      tabs[index].focus();
-    });
-  });
-
-  // These sketches explain the projects; they never submit trades or fetch real listings.
-  const wait = (duration) =>
-    new Promise((resolve) => setTimeout(resolve, duration));
-  $("#trade-play").addEventListener("click", async () => {
-    const button = $("#trade-play"),
-      visual = $(".trading-visual");
-    const stages = $$(".execution-flow > span");
-    const messages = [
-      "Request accepted.",
-      "Fixed-point execution.",
-      "Market & wallet updated.",
-    ];
-    button.disabled = true;
-    react("working", "One order. Let’s see where it goes.");
-    visual.classList.add("running");
-    for (let i = 0; i < stages.length; i++) {
-      stages.forEach((stage, index) =>
-        stage.classList.toggle("current", index === i),
-      );
-      $("#trade-status").textContent = messages[i];
-      if (motionAllowed()) await wait(650);
-    }
-    stages.forEach((stage) => stage.classList.remove("current"));
-    visual.classList.remove("running");
-    $("#trade-status").textContent = "One trade. Clear responsibilities.";
-    button.disabled = false;
-    react("proud", "Order matched. Wallet updated. Nobody rounded your money.");
-  });
-  $("#radar-play").addEventListener("click", async () => {
-    const button = $("#radar-play"),
-      visual = $(".radar-visual");
-    button.disabled = true;
-    react("searching", "Looking for the one worth opening…");
-    visual.classList.add("searching");
-    for (const status of [
-      "8 sample listings found.",
-      "2 duplicates removed.",
-      "Rules filter 5 more.",
-      "1 match, ready to notify.",
-    ]) {
-      $("#radar-status").textContent = status;
-      if (motionAllowed() && status !== "1 match, ready to notify.")
-        await wait(650);
-    }
-    visual.classList.remove("searching");
-    button.disabled = false;
-    react("celebrate", "Seven fewer tabs to open. I call that a feature.");
-  });
-
-  const menuButton = $(".menu-toggle");
-  const mobileNav = $("#mobile-nav");
-  function closeMenu() {
-    mobileNav.hidden = true;
-    menuButton.setAttribute("aria-expanded", "false");
-  }
-  menuButton.addEventListener("click", () => {
-    mobileNav.hidden = !mobileNav.hidden;
-    menuButton.setAttribute("aria-expanded", String(!mobileNav.hidden));
-  });
-  $$("#mobile-nav a").forEach((link) =>
-    link.addEventListener("click", closeMenu),
-  );
-  document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape") closeMenu();
-  });
-  matchMedia("(min-width: 601px)").addEventListener("change", closeMenu);
-
-  if ("IntersectionObserver" in window) {
-    document.documentElement.classList.add("js-reveal");
-    const revealObserver = new IntersectionObserver(
-      (entries) =>
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add("in-view");
-            revealObserver.unobserve(entry.target);
-          }
-        }),
-      { threshold: 0.07 },
-    );
-    $$(".reveal").forEach((element) => revealObserver.observe(element));
-    const sectionObserver = new IntersectionObserver(
-      (entries) =>
-        entries.forEach((entry) => {
-          if (entry.isIntersecting)
-            $$(".desktop-nav a").forEach((link) =>
-              link.classList.toggle(
-                "active",
-                link.hash === `#${entry.target.id}`,
-              ),
-            );
-        }),
-      { rootMargin: "-15% 0px -60% 0px" },
-    );
-    $$("main > section[id]").forEach((section) =>
-      sectionObserver.observe(section),
-    );
-    const animationObserver = new IntersectionObserver((entries) =>
-      entries.forEach((entry) =>
-        entry.target.classList.toggle("offscreen", !entry.isIntersecting),
-      ),
-    );
-    $$(".project,.about-note,.lab-section").forEach((element) =>
-      animationObserver.observe(element),
-    );
-  }
-
   const nodes = [
+    {
+      id: "relay",
+      name: "Relay",
+      kind: "project",
+      x: 15,
+      y: 10,
+      section: "project-relay",
+      description:
+        "Webhook delivery in Go. PostgreSQL holds the durable queue and workers lease each delivery attempt.",
+    },
     {
       id: "zaraba",
       name: "Zaraba",
       kind: "project",
       x: 15,
-      y: 16,
+      y: 30,
       description:
         "A gRPC-first trading architecture with independent services and fixed-point financial execution.",
       section: "project-zaraba",
@@ -659,7 +660,7 @@
       name: "Sentinel-Proxy",
       kind: "project",
       x: 15,
-      y: 39,
+      y: 50,
       description:
         "A streaming inspection pipeline that uses Redis-backed behavior tracking and adaptive thresholds.",
       section: "project-sentinel",
@@ -669,7 +670,7 @@
       name: "CipherBin",
       kind: "project",
       x: 15,
-      y: 62,
+      y: 70,
       description:
         "Secure sharing built around session authentication, prepared statements, and clean architecture boundaries.",
       section: "project-cipherbin",
@@ -679,7 +680,7 @@
       name: "JobRadar",
       kind: "project",
       x: 15,
-      y: 85,
+      y: 90,
       description:
         "A multi-stage discovery pipeline: fetch, deduplicate, prefilter, score, and notify.",
       section: "project-jobradar",
@@ -727,7 +728,7 @@
       x: 84,
       y: 49,
       description:
-        "Low-latency state for Sentinel’s behavior tracking. Also part of the production stack I use at Journalyst.",
+        "Low-latency state for Sentinel’s behavior tracking. I also used it at Journalyst.",
     },
     {
       id: "postgresql",
@@ -736,7 +737,7 @@
       x: 84,
       y: 67,
       description:
-        "Transactional storage for CipherBin. Schema design and prepared queries keep data access predictable.",
+        "Transactional storage for Relay and CipherBin. Schema design and prepared queries keep data access predictable.",
     },
     {
       id: "sqlite",
@@ -749,6 +750,8 @@
     },
   ];
   const edges = [
+    ["relay", "go"],
+    ["relay", "postgresql"],
     ["zaraba", "go"],
     ["zaraba", "grpc"],
     ["zaraba", "protobuf"],
@@ -849,7 +852,7 @@
     ];
     remark(`map-${id}`, ...note);
   }
-  selectNode("zaraba");
+  selectNode("relay");
 
   let terminalVisible = false;
   function selectTab(tabName, focus = false) {
@@ -924,6 +927,7 @@
     "help",
     "whoami",
     "projects",
+    "opensource",
     "stack",
     "experience",
     "education",
@@ -940,11 +944,11 @@
     "sudo",
   ];
   const responses = {
-    help: "whoami       A little about me\nprojects     The four selected projects\nstack        Technical skills from my résumé\nexperience   What I’m working on\neducation    Where I’m studying\nachievements Recognition and practice\ncontact      Get in touch\nresume       Open my résumé\ngithub       Explore my code\nmap          Open the dependency map\nclear        Clear this terminal\ndate         Kolkata time\nhello        Say hello to Kirby\nkirby        Meet the resident code reviewer\nsnack        Offer Kirby a byte\n\nTab completes commands. ↑ / ↓ navigates history.",
+    help: "whoami       A little about me\nprojects     The five selected projects\nopensource   Merged contributions\nstack        Technical skills from my résumé\nexperience   Where I’ve worked\neducation    Where I’m studying\nachievements Recognition and practice\ncontact      Get in touch\nresume       Open my résumé\ngithub       Explore my code\nmap          Open the dependency map\nclear        Clear this terminal\ndate         Kolkata time\nhello        Say hello to Kirby\nkirby        Meet the resident code reviewer\nsnack        Offer Kirby a byte\n\nTab completes commands. ↑ / ↓ navigates history.",
     whoami:
-      "Rohit Kumar Roy\nBackend engineer · Kolkata, India\n\nI prefer Go. I care about where data lives, how services talk, and what happens when things fail. Currently building backend services at Journalyst.",
+      "Rohit Kumar Roy\nBackend engineer · Kolkata, India\n\nI prefer Go. I care about where data lives, how services talk, and what happens when things fail. I’m building Relay, a webhook delivery engine.",
     stack:
-      "Languages\nGo, C++, TypeScript, Python, JavaScript\n\nBackend & Systems\ngRPC, Protobuf, Kafka, REST APIs, Microservices, Concurrency, Distributed Systems\n\nDatabases\nPostgreSQL, Redis, MySQL, GORM, Drizzle\n\nInfrastructure\nDocker, GitHub Actions, AWS (EC2), Linux, Git, Make\n\nTesting & Observability\nUnit & Integration Testing, Benchmarking, Prometheus",
+      "Languages\nGo, C++, TypeScript, Python, JavaScript, SQL\n\nBackend & Systems\ngRPC, Protobuf, Kafka, REST APIs, Microservices, Concurrency, Distributed Systems\n\nDatabases\nPostgreSQL, Redis, MySQL, SQLite, GORM, Drizzle\n\nInfrastructure\nDocker, CI/CD, GitHub Actions, AWS (EC2), Linux, Git, Make\n\nTesting & Observability\nUnit & Integration Testing, Benchmarking, OpenTelemetry, Prometheus, Grafana",
     experience:
       "Backend Developer Intern — Journalyst\nMay–Nov 2026\n\ntRPC routers, broker CSV parsers, Drizzle queries, and BullMQ background jobs. Production software handling real traders’ financial data.",
     education:
@@ -998,18 +1002,21 @@
     output.append(echo);
     if (Object.hasOwn(responses, command)) appendResponse(responses[command]);
     else if (command === "projects")
-      appendResponse("Four projects. Four different problems.", [
-        { label: "01  Zaraba — distributed trading", href: "#project-zaraba" },
-        {
-          label: "02  Sentinel-Proxy — streaming inspection",
-          href: "#project-sentinel",
-        },
-        {
-          label: "03  JobRadar — job discovery pipeline",
-          href: "#project-jobradar",
-        },
-        { label: "04  CipherBin — secure sharing", href: "#project-cipherbin" },
-      ]);
+      appendResponse(
+        "Selected work",
+        works.map((item) => ({
+          label: $(".choose", item).innerText.trim().replace(/\s+/g, " "),
+          href: "#" + item.id,
+        })),
+      );
+    else if (command === "opensource")
+      appendResponse(
+        "Merged contributions",
+        $$(".pr").map((item) => ({
+          label: $("h3", item).textContent,
+          href: item.href,
+        })),
+      );
     else if (command === "contact")
       appendResponse("Always open to a good conversation.", [
         {
@@ -1058,6 +1065,11 @@
         "Runner-up at Paradox. I’m still counting it as a win.",
       ],
     };
+    if (["kirby", "snack", "hello"].includes(command) && dotHidden) {
+      openDot();
+      closeDot();
+      $("#terminal-input").focus({ preventScroll: true });
+    }
     if (command === "snack") feedKirby();
     else if (Object.hasOwn(terminalReactions, command))
       react(...terminalReactions[command]);
@@ -1121,8 +1133,14 @@
   const dialog = $("#command-dialog");
   const actions = [
     { label: "Selected work", meta: "01", href: "#projects" },
-    { label: "About & experience", meta: "02", href: "#about" },
-    { label: "Skills & toolkit", meta: "03", href: "#skills" },
+    { label: "Open source", meta: "02", href: "#open-source" },
+    { label: "About & experience", meta: "03", href: "#about" },
+    {
+      label: "Skills & toolkit",
+      meta: "03",
+      href: "#skills",
+      run: () => ($("#skills").open = true),
+    },
     {
       label: "System map",
       meta: "04",
@@ -1212,6 +1230,7 @@
     }
   });
   document.addEventListener("keydown", (event) => {
+    if ($("dialog[open]:not(#command-dialog)")) return;
     if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
       event.preventDefault();
       dialog.open ? dialog.close() : openCommands();
@@ -1287,17 +1306,10 @@
       submit.textContent = "Send message";
     }
   });
-
-  // Canvas draws are capped at 30fps; the companion follows the display's frame rate.
-  const heroCanvas = $("#field-canvas"),
-    heroContext = heroCanvas.getContext("2d");
+  let packetSize,
+    threatRate = 18;
   const packetCanvas = $("#sentinel-canvas"),
     packetContext = packetCanvas.getContext("2d");
-  let heroSize = { width: 0, height: 0 },
-    packetSize = { width: 0, height: 0 };
-  let heroVisible = true,
-    packetsVisible = false,
-    labVisible = false;
   function sizeCanvas(canvas) {
     const bounds = canvas.getBoundingClientRect();
     const dpr = Math.min(devicePixelRatio || 1, 2);
@@ -1306,64 +1318,11 @@
     canvas.getContext("2d").setTransform(dpr, 0, 0, dpr, 0, 0);
     return { width: bounds.width, height: bounds.height };
   }
-  function drawField(time) {
-    if (!heroContext) return;
-    const { width, height } = heroSize;
-    const ctx = heroContext;
-    ctx.clearRect(0, 0, width, height);
-    if (!width || !height) return;
-    const rect = heroCanvas.getBoundingClientRect();
-    const px = mouse.x - rect.left,
-      py = mouse.y - rect.top;
-    const compact = width < 650;
-    ctx.lineWidth = compact ? 0.9 : 1.1;
-    // A flowing, hand-plotted field. Pointer influence bends the lines without moving content.
-    for (let line = 0; line < 31; line++) {
-      ctx.beginPath();
-      ctx.strokeStyle =
-        line % 5 === 0 ? "rgba(36,72,204,.12)" : "rgba(36,72,204,.055)";
-      for (let x = -30; x <= width + 30; x += 9) {
-        const t = x / width;
-        let y =
-          height * (compact ? 0.69 : 0.67) +
-          line * (compact ? 8 : 9) +
-          Math.sin(t * 5.5 + time * 0.00013 + line * 0.12) *
-            (compact ? 38 : 62) -
-          Math.sin(t * 2.1) * (compact ? 15 : 45);
-        if (pointerSeen && finePointer.matches && motionAllowed()) {
-          const dx = x - px,
-            dy = y - py;
-          const influence = Math.exp(-(dx * dx + dy * dy) / 35000);
-          y += (dy >= 0 ? 1 : -1) * influence * 34;
-        }
-        if (x === -30) ctx.moveTo(x, y);
-        else ctx.lineTo(x, y);
-      }
-      ctx.stroke();
-    }
-    // Sparse moving signals travel with the same field; no visual noise over the headline.
-    if (!compact)
-      for (let i = 0; i < 4; i++) {
-        const t = (time * 0.000025 + i * 0.24) % 1;
-        const line = 5 + i * 6;
-        const x = t * width;
-        const y =
-          height * 0.67 +
-          line * 9 +
-          Math.sin(t * 5.5 + time * 0.00013 + line * 0.12) * 62 -
-          Math.sin(t * 2.1) * 45;
-        ctx.beginPath();
-        ctx.fillStyle = "#59658b";
-        ctx.arc(x, y, 2.4, 0, Math.PI * 2);
-        ctx.fill();
-      }
-  }
-  let threatRate = 18;
   const particles = Array.from({ length: 31 }, (_, index) => ({
     progress: (index * 0.137) % 1,
     lane: index % 5,
     threat: (index * 37) % 100 < threatRate,
-    speed: 0.025 + (index % 3) * 0.008,
+    speed: 0.1 + (index % 3) * 0.008,
   }));
   $("#threat-rate").addEventListener("input", (event) => {
     threatRate = Number(event.target.value);
@@ -1387,7 +1346,7 @@
     ctx.clearRect(0, 0, w, h);
     const gate = w * 0.54;
     ctx.lineWidth = 1;
-    ctx.strokeStyle = "#c4cfec";
+    ctx.strokeStyle = "#c7c3b9";
     for (let lane = 0; lane < 5; lane++) {
       const y = 32 + lane * ((h - 58) / 4);
       ctx.beginPath();
@@ -1395,15 +1354,15 @@
       ctx.lineTo(w - 20, y);
       ctx.stroke();
     }
-    ctx.fillStyle = "#d6e0f6";
+    ctx.fillStyle = "#e4e0d5";
     ctx.fillRect(gate - 14, 12, 28, h - 20);
-    ctx.strokeStyle = "#59658b";
+    ctx.strokeStyle = "#898576";
     ctx.beginPath();
     ctx.moveTo(gate, 12);
     ctx.lineTo(gate, h - 8);
     ctx.stroke();
-    ctx.font = '14px "DM Sans", sans-serif';
-    ctx.fillStyle = "#304ca1";
+    ctx.font = '14px "Mona Sans", sans-serif';
+    ctx.fillStyle = "#181816";
     ctx.textAlign = "left";
     ctx.fillText("Incoming", 20, 17);
     ctx.textAlign = "right";
@@ -1416,44 +1375,26 @@
       if (particle.threat && x > gate) return;
       const alpha = particle.threat && x > gate - 18 ? (gate - x) / 18 : 1;
       ctx.globalAlpha = Math.max(0, alpha);
-      ctx.fillStyle = particle.threat ? "#985c4b" : "#4a5e96";
+      ctx.fillStyle = particle.threat ? "#ff471e" : "#181816";
       ctx.fillRect(x - 4, y - 2, 8, 4);
       ctx.globalAlpha = 1;
     });
   }
-  const resizeObserver = new ResizeObserver(() => {
-    heroSize = sizeCanvas(heroCanvas);
+  new ResizeObserver(() => {
     packetSize = sizeCanvas(packetCanvas);
-    drawField(0);
     drawPackets(0);
-  });
-  resizeObserver.observe(heroCanvas);
-  resizeObserver.observe(packetCanvas);
-  const visibilityObserver = new IntersectionObserver((entries) =>
-    entries.forEach((entry) => {
-      if (entry.target === heroCanvas) heroVisible = entry.isIntersecting;
-      if (entry.target === packetCanvas) packetsVisible = entry.isIntersecting;
-      if (entry.target.id === "system-map") labVisible = entry.isIntersecting;
-    }),
-  );
-  visibilityObserver.observe(heroCanvas);
-  visibilityObserver.observe(packetCanvas);
-  visibilityObserver.observe($("#system-map"));
-  let frame = 0,
-    previous = 0,
-    previousCanvas = 0,
-    elapsed = 0;
+  }).observe(packetCanvas);
+
+  let frame,
+    previous = performance.now();
   function tick(now) {
-    frame = requestAnimationFrame(tick);
+    frame = null;
+    if (!motionAllowed() || document.hidden) return;
     const delta = Math.min(now - previous, 80);
     previous = now;
-    if (!motionAllowed()) return;
-    elapsed += delta;
-    if (now - previousCanvas >= 32) {
-      if (heroVisible) drawField(elapsed);
-      if (packetsVisible) drawPackets(Math.min(now - previousCanvas, 80));
-      previousCanvas = now;
-    }
+    if (packetCanvas.closest("dialog").open) drawPackets(delta);
+    else if (dotHidden) return;
+    frame = requestAnimationFrame(tick);
     if (!dotHidden) {
       const editing = document.activeElement?.matches("input,textarea");
       const following =
@@ -1510,13 +1451,16 @@
       }
     }
   }
-  frame = requestAnimationFrame(tick);
+  function startLoop() {
+    if (frame == null) frame = requestAnimationFrame(tick);
+  }
+  packetCanvas.closest("dialog").addEventListener("beforetoggle", startLoop);
   document.addEventListener("visibilitychange", () => {
-    cancelAnimationFrame(frame);
-    previous = performance.now();
-    if (!document.hidden) frame = requestAnimationFrame(tick);
     tellCompanion("motion", !document.hidden && !dotHidden && motionAllowed());
+    startLoop();
   });
+  motionButton.addEventListener("click", startLoop);
+  media.addEventListener("change", startLoop);
   // Preserve useful old deep links after the redesign.
   const oldAnchors = {
     "#terminal": "terminal",
@@ -1530,4 +1474,41 @@
   }
   window.addEventListener("hashchange", handleLegacyHash);
   handleLegacyHash();
+  // Pinpricks of loose ink follow the contours of the skyline.
+  const flecks = $(".flecks");
+  [
+    [9, 23],
+    [6, 28],
+    [11, 30],
+    [14, 44],
+    [6, 59],
+    [13, 63],
+    [89, 15],
+    [94, 20],
+    [92, 26],
+    [97, 38],
+    [90, 56],
+    [93, 65],
+    [4, 76],
+    [86, 84],
+    [11, 56],
+    [95, 61],
+  ].forEach(([x, y], i) => {
+    const dot = document.createElement("i");
+    dot.style.cssText = `left:${x}%;top:${y}%;--size:${(i % 3) + 1}px;--drift:${4 + (i % 5)}s;--delay:-${i * 0.73}s`;
+    flecks.append(dot);
+  });
+  const reveal = new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries)
+        if (entry.isIntersecting) {
+          entry.target.classList.add("entered");
+          reveal.unobserve(entry.target);
+        }
+    },
+    { rootMargin: "0px 0px -4% 0px" },
+  );
+  $$(
+    ".entries article,.pr,.heading,.bio,.outro,.works,.map-panel,.tram",
+  ).forEach((item) => reveal.observe(item));
 })();
