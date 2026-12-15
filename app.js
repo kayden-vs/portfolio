@@ -105,27 +105,31 @@
     {
       id: "relay",
       name: "Relay",
+      summary:
+        "A self-hosted webhook engine that retries failed deliveries, even after a worker crashes.",
       desc: "Webhook delivery",
       date: "Dec 2026 – Present",
       repo: "Relay",
       stack: "Go · PostgreSQL · Docker · OpenTelemetry · Prometheus",
       intro:
-        "I’m building a self-hosted webhook engine. If a worker crashes mid-delivery, another worker can take over when the lease expires.",
+        "Each worker gets a time-limited lease on a delivery. If it crashes, another worker can claim the job when the lease expires.",
       notes:
         "I save the event and its delivery jobs in one transaction. An idempotency key catches repeat submissions. Workers retry with exponential backoff and jitter.",
       testing:
-        "Hierarchical fair scheduling, distributed concurrency limits and backpressure stop a failing endpoint from blocking others. I test recovery by injecting failures into a multi-merchant payment simulator with a transactional outbox and duplicate detection.",
+        "Hierarchical fair scheduling, distributed concurrency limits and backpressure keep a failing endpoint from blocking other merchants. I test recovery in a payment simulator with a transactional outbox and duplicate detection.",
       demo: "Simulate a retry",
     },
     {
       id: "zaraba",
       name: "Zaraba",
+      summary:
+        "A crypto exchange with a live order book. The matching engine handled over 6 million matches per second in a benchmark.",
       desc: "Crypto exchange",
       date: "Jan – Mar 2026",
       live: "https://zaraba.onrender.com/",
       stack: "Go · gRPC · Protobuf · Templ",
       intro:
-        "A real-time exchange with wallets and an order book. The matching engine handled over 6 million matches per second on its core benchmark, at 163 ns per operation.",
+        "How fast could I match two orders? In a benchmark of the matching engine alone, a match took 163 nanoseconds.",
       notes:
         "Fixed-point arithmetic keeps rounding errors out of trades. With 50 concurrent clients in ghz, the gRPC API sustained 23,000 requests per second at under 4 ms p99. In order book snapshot benchmarks, Protobuf encoded 2.2× faster and decoded 8× faster than JSON.",
       demo: "Send a trade",
@@ -133,11 +137,13 @@
     {
       id: "jobradar",
       name: "JobRadar",
+      summary:
+        "I got tired of checking job boards every morning. JobRadar searches 10+ sources and sends my matches to Telegram.",
       desc: "Job discovery",
       date: "May 2026",
       stack: "Python · SQLite · AWS EC2 · Telegram API",
       intro:
-        "I got tired of checking the same job boards every morning. JobRadar checks 10+ sources, filters out roughly 90% of listings before AI scoring and sends the matches to Telegram.",
+        "I filter out roughly 90% of listings before sending any to the AI scorer. Only the best matches reach my Telegram inbox.",
       notes:
         "SQLite tracks listings across runs. Scheduling the EC2 instance to start for a search and shut down afterwards cut compute costs by 99% compared with leaving it on all day.",
       articles: [
@@ -155,6 +161,8 @@
     {
       id: "sentinel",
       name: "Sentinel-Proxy",
+      summary:
+        "A streaming proxy that uses recent request history to flag patterns a single request might hide.",
       desc: "Traffic inspection",
       repo: "sentinel-proxy",
       stack: "Go · gRPC · Redis",
@@ -169,12 +177,15 @@
     {
       id: "cipherbin",
       name: "CipherBin",
+      summary:
+        "A small Go application for sharing text and code snippets. I built it with Chi, Templ and PostgreSQL.",
       desc: "Snippet sharing",
       repo: "CipherBin",
+      demo: "Share a snippet",
       live: "https://cipherbin.onrender.com/",
       stack: "Go · Chi · Templ · PostgreSQL",
       intro:
-        "A small application for sharing text and code snippets, built around session authentication, input sanitization and prepared SQL statements.",
+        "CipherBin checks the session and sanitizes the input before saving a snippet with a prepared SQL statement.",
       notes:
         "I kept the HTTP handlers, rendering and database access separate so changes to how a snippet looks don’t affect how it’s stored.",
     },
@@ -187,32 +198,24 @@
 
   const sheet = $("#project");
   let active = -1;
+  // All five captions share the same grid track. Changing the selection
+  // never moves the controls, even when one of the titles wraps.
+  const captions = works.map((w) => {
+    const caption = document.createElement("div");
+    caption.className = "caption-copy";
+    caption.dataset.name = w.id;
+    caption.innerHTML = `<span>${w.desc}</span>
+      <h3><span>${w.name}</span></h3>
+      <p>${w.summary}</p>
+      <div class="stack">${w.stack}</div>`;
+    $("#caption").append(caption);
+    return caption;
+  });
   const buttons = works.map((w, i) => {
     const b = document.createElement("button");
     b.className = "work-link";
-    b.setAttribute("aria-haspopup", "dialog");
-    b.innerHTML =
-      '<span class="serial">0' +
-      (i + 1) +
-      '</span><span class="work-info"><span class="work-name">' +
-      w.name +
-      "</span><span class='work-kind'>" +
-      w.desc +
-      "</span></span>" +
-      arrow;
-    b.onpointermove = (e) => {
-      if (
-        active !== i &&
-        e.pointerType !== "touch" &&
-        (e.movementX || e.movementY)
-      )
-        choose(i);
-    };
-    b.onfocus = () => choose(i);
-    b.onclick = () => {
-      choose(i);
-      details(w);
-    };
+    b.innerHTML = `<img alt="" loading="lazy" src="assets/studio/${w.id}-small.webp"><span>${w.name}</span>`;
+    b.onclick = () => choose(i);
     $("#projects").append(b);
     return b;
   });
@@ -222,27 +225,30 @@
     el.classList.add("reveal");
     reveal.observe(el);
   });
-  function choose(i) {
+  function choose(i, direction = Math.sign(i - active)) {
     if (active === i) return;
     active = i;
-    window.projectIndex = i;
-    buttons.forEach((b, j) => b.classList.toggle("active", i === j));
-    const w = works[active];
+    buttons.forEach((b, j) => b.setAttribute("aria-pressed", String(i === j)));
+    const w = works[i];
     document.body.dataset.project = w.id;
-    $("#computer").setAttribute("aria-label", "Open " + w.name + " project");
-    $("#caption").innerHTML =
-      '<div class="caption-copy"><strong>' +
-      w.name +
-      "</strong><span>" +
-      w.stack +
-      "</span></div>";
-    window.dispatchEvent(new CustomEvent("selectproject", { detail: i }));
+    document.body.dataset.direction = direction;
+    $("#projects").style.setProperty("--selected", i);
+    $("#machine").setAttribute("aria-label", "Open " + w.name + " project");
+    captions.forEach((caption, j) =>
+      caption.setAttribute("aria-hidden", String(i !== j)),
+    );
+    $("#counter").innerHTML = `0${i + 1} <span>/ 0${works.length}</span>`;
+    $("#work-source").innerHTML = source(w);
+    window.dispatchEvent(new Event("selectproject"));
   }
   choose(0);
-  $("#step-back").onclick = () =>
-    choose((active + works.length - 1) % works.length);
-  $("#step-next").onclick = () => choose((active + 1) % works.length);
-  $("#computer").onclick = () => details(works[active]);
+  function advance(d) {
+    choose((active + d + works.length) % works.length, d);
+  }
+  $("#step-back").onclick = () => advance(-1);
+  $("#step-next").onclick = () => advance(1);
+  $("#machine").onclick = $("#open-project").onclick = () =>
+    details(works[active]);
   const trace = {
     relay: [
       "Event stored",
@@ -257,6 +263,12 @@
       "Order matched",
       "Trade settled",
     ],
+    cipherbin: [
+      "Session checked",
+      "Input sanitized",
+      "Snippet saved",
+      "Ready to share",
+    ],
     jobradar: [
       "Listings collected",
       "Duplicates removed",
@@ -265,73 +277,120 @@
       "Notification sent",
     ],
   };
-  let timer;
+  const study = (position) =>
+    window.dispatchEvent(new CustomEvent("projectdemo", { detail: position }));
+
+  let playback;
+  function simulation(steps) {
+    const play = $("#play"),
+      items = $$("li", sheet),
+      last = steps.length - 1;
+    const icon = $("path", play),
+      title = $("span", play);
+    let current = -1,
+      position = 0;
+    function show(progress) {
+      position = progress;
+      const index = Math.min(last, Math.floor(progress));
+      const still = root.classList.contains("still");
+      if (!still) study(progress);
+      if (index === current) return;
+      if (still) study(index + 1);
+      current = index;
+      items.forEach((item, j) => {
+        item.classList.toggle("visited", j <= index);
+        if (index === j) item.setAttribute("aria-current", "step");
+        else item.removeAttribute("aria-current");
+      });
+      $("output", sheet).textContent = steps[index];
+      $("#readout").textContent = "0" + (index + 1) + " / 0" + steps.length;
+    }
+    function stop() {
+      cancelAnimationFrame(playback);
+      playback = null;
+      title.textContent = position >= steps.length ? "Replay" : "Resume";
+      icon.setAttribute("d", "M6 4v16l14-8z");
+    }
+    items.forEach((item, i) => {
+      $("button", item).onclick = () => {
+        // Land at the end of this step, just before the next event.
+        current = -1;
+        show(i === last ? steps.length : i + 0.999);
+        stop();
+      };
+    });
+    play.onclick = () => {
+      if (playback) return stop();
+      if (position >= steps.length) position = 0;
+      icon.setAttribute("d", "M5 4v16h5V4zM14 4v16h5V4z");
+      title.textContent = "Pause";
+      const start = performance.now() - position * 900;
+      function advance(now) {
+        if (!sheet.open) return;
+        show(Math.min(steps.length, Math.max(0, (now - start) / 900)));
+        if (position < steps.length) playback = requestAnimationFrame(advance);
+        else stop();
+      }
+      advance(performance.now());
+    };
+  }
+  function traffic() {
+    const range = $("#threat-rate"),
+      canvas = $("#sentinel-canvas");
+    const ctx = canvas.getContext("2d");
+    canvas.width = 920;
+    canvas.height = 144;
+    function paint() {
+      const rate = Number(range.value);
+      $("#threat-value").textContent = rate + "%";
+      ctx.clearRect(0, 0, 920, 144);
+      for (let i = 0; i < 100; i++) {
+        ctx.fillStyle = (i * 37) % 100 < rate ? "#ff724f" : "#8fefc1";
+        ctx.fillRect((i % 25) * 37, Math.floor(i / 25) * 37, 29, 29);
+      }
+      study(rate / 100);
+    }
+    range.oninput = paint;
+    paint();
+  }
   function details(w) {
     const steps = trace[w.id];
-    $(".label", sheet).innerHTML =
-      w.desc + (w.date ? `<span>${w.date}</span>` : "");
+    const controls = steps
+      ? `
+      <div class="readout"><output aria-live="polite">Ready to run</output>
+      <span id="readout" aria-hidden="true">00 / 0${steps.length}</span></div>
+      <ol aria-label="Simulation steps">${steps.map((step, i) => `<li><button aria-label="${i + 1}. ${step}" title="${step}"></button></li>`).join("")}</ol>
+      <button id="play" class="btn">
+        <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M6 4v16l14-8z"/></svg><span>${w.demo}</span>
+      </button>`
+      : w.extra;
     $("article", sheet).innerHTML = `
- <div class="project-heading">
- <h2 id="project-title">${w.name}</h2>
- <div class="actions">${source(w)} ${w.live ? url(w.live, "Live version") : ""}</div>
- </div>
- <p class="lead">${w.intro}</p>
- ${
-   steps
-     ? `<div class="simulation">
- <div class="actions"><button id="play" class="btn"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M6 4v16l14-8z"/></svg>${w.demo}</button><output aria-live="polite">Local simulation</output></div>
- <ol>${steps.map((s) => "<li>" + s + "</li>").join("")}</ol>
- </div>`
-     : ""
- }
- <p>${w.notes}</p>
- ${w.testing ? `<p>${w.testing}</p>` : ""}
- ${w.extra || ""}
- ${w.articles ? `<div class="articles">${w.articles.map(([slug, text]) => url("https://rohitroy.hashnode.dev/" + slug, text)).join("")}</div>` : ""}
- <div class="stack">${w.stack}</div>`;
+      <div class="project-heading">
+        <div class="label">${w.desc} ${w.date ? `<span>${w.date}</span>` : ""}</div>
+        <h2 id="project-title">${w.name}</h2>
+        <div class="actions">${source(w)} ${w.live ? url(w.live, "Live version") : ""}</div>
+        <p class="lead">${w.intro}</p>
+      </div>
+      <div class="simulation">
+        <div class="serial" aria-hidden="true">RR / 0${active + 1}<span>Local simulation</span></div>
+        <div id="study" aria-hidden="true"><img src="assets/studio/${w.id}.webp" alt=""></div>
+        <div class="controls">${controls}</div>
+      </div>
+      <div class="engineering">
+        <p>${w.notes}</p>
+        ${w.testing ? `<p>${w.testing}</p>` : ""}
+        ${w.articles ? `<div class="articles">${w.articles.map(([slug, text]) => url("https://rohitroy.hashnode.dev/" + slug, text)).join("")}</div>` : ""}
+        <div class="stack">${w.stack}</div>
+      </div>`;
     sheet.showModal();
     $("article", sheet).scrollTop = 0;
-    if (steps)
-      $("#play").onclick = () => {
-        const button = $("#play");
-        button.disabled = true;
-        const items = $$("li", sheet);
-        let tick = 0;
-        function advance() {
-          items.forEach((item, i) => {
-            item.classList.toggle("visited", i <= tick);
-            if (i === tick) item.setAttribute("aria-current", "step");
-            else item.removeAttribute("aria-current");
-          });
-          $("output", sheet).textContent = steps[tick++];
-          if (tick === steps.length) {
-            clearInterval(timer);
-            button.disabled = false;
-          }
-        }
-        timer = setInterval(advance, 720);
-        advance();
-      };
-    if (w.id === "sentinel") {
-      const range = $("#threat-rate"),
-        canvas = $("#sentinel-canvas");
-      const ctx = canvas.getContext("2d");
-      canvas.width = 920;
-      canvas.height = 240;
-      function paint() {
-        const rate = Number(range.value);
-        $("#threat-value").textContent = rate + "%";
-        ctx.clearRect(0, 0, 920, 240);
-        for (let i = 0; i < 100; i++) {
-          ctx.fillStyle = (i * 37) % 100 < rate ? "#ff9853" : "#9deddf";
-          ctx.fillRect((i % 20) * 46, Math.floor(i / 20) * 46, 36, 36);
-        }
-      }
-      range.oninput = paint;
-      paint();
-    }
+    if (steps) simulation(steps);
+    else traffic();
   }
-  sheet.onclose = () => clearInterval(timer);
+  sheet.onclose = () => {
+    cancelAnimationFrame(playback);
+    playback = null;
+  };
   $$("[data-panel]").forEach(
     (b) =>
       (b.onclick = () => document.getElementById(b.dataset.panel).showModal()),
@@ -359,9 +418,11 @@
     }
     if (current === 1 && ["ArrowLeft", "ArrowRight"].includes(e.key)) {
       const d = e.key === "ArrowRight" ? 1 : -1;
-      buttons[(active + d + works.length) % works.length].focus({
-        preventScroll: true,
-      });
+      advance(d);
+      if (buttons.includes(document.activeElement))
+        buttons[active].focus({
+          preventScroll: true,
+        });
     }
   });
   function route() {

@@ -48,11 +48,12 @@ try {
             "sentinel",
             "cipherbin",
           ].entries()) {
-            await page.locator(".work-link").nth(i).hover();
-            await capture(name, 560);
+            await page.locator(".work-link").nth(i).click();
+            await capture(name, 940);
           }
         }
         await page.locator(".work-link").first().click();
+        await page.click("#open-project");
         await capture("notes", 650);
         await page.keyboard.press("Escape");
         await page.waitForTimeout(560);

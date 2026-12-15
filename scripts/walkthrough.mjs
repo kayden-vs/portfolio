@@ -29,7 +29,7 @@ try {
   await page.click(".scroll");
   await wait(2020);
   for (let i = 0; i < 5; i++) {
-    await page.locator(".work-link").nth(i).hover();
+    await page.locator(".work-link").nth(i).click();
     await wait(974);
   }
   await page.mouse.move(80, 440);

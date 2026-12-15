@@ -17,7 +17,7 @@ for (const [name, factory] of Object.entries(models)) {
     if (!o.isMesh) return;
     const g = o.geometry.clone().applyMatrix4(o.matrixWorld);
     const offset = p.length / 3;
-    if (!o.material.defines?.PRINT) {
+    if (!o.material.defines?.PRINT && !o.userData.noCast) {
       if (g.index) for (const i of g.index.array) triangles.push(i + offset);
       else
         for (let i = 0; i < g.attributes.position.count; i++)

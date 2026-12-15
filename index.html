@@ -170,28 +170,54 @@
       </section>
 
       <section class="chapter" id="work" aria-labelledby="work-title">
-        <h2 id="work-title" class="title">
-          Selected work<span aria-hidden="true">.</span>
-        </h2>
+        <div class="work-header">
+          <h2 id="work-title" class="title">
+            Selected work<span aria-hidden="true">.</span>
+          </h2>
+          <div class="preview-bar">
+            <span id="counter" aria-hidden="true"></span>
+            <button id="step-back" aria-label="Previous project">
+              <svg class="back"><use href="#arrow" /></svg>
+            </button>
+            <button id="step-next" aria-label="Next project">
+              <svg><use href="#arrow" /></svg>
+            </button>
+          </div>
+        </div>
         <div class="work-grid">
-          <div class="reel">
+          <div class="exhibit">
             <button
               class="stage"
-              id="computer"
-              aria-label="Open Relay project"
+              id="machine"
+              aria-haspopup="dialog"
+              aria-describedby="turn"
             ></button>
-            <div class="preview-bar">
-              <button id="step-back" aria-label="Previous project">
-                <svg class="back"><use href="#arrow" /></svg>
+            <span id="turn" class="hand"
+              >Drag to turn
+              <svg
+                viewBox="0 0 83 26"
+                fill="none"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="1.9"
+                aria-hidden="true"
+              >
+                <path d="M17 7C-10 13 -4 25 40 24S98 5 55 5M64 1L54 5 63 12" />
+              </svg>
+            </span>
+          </div>
+          <div class="work-copy">
+            <div id="caption" aria-live="polite" aria-atomic="true"></div>
+            <div class="work-actions">
+              <button class="btn" id="open-project" aria-haspopup="dialog">
+                View project <svg><use href="#arrow" /></svg>
               </button>
-              <div id="caption" aria-live="polite"></div>
-              <button id="step-next" aria-label="Next project">
-                <svg><use href="#arrow" /></svg>
-              </button>
+              <span id="work-source"></span>
             </div>
           </div>
-          <div id="projects"></div>
         </div>
+        <div id="projects" role="group" aria-label="Select a project"></div>
       </section>
       <section
         class="chapter split"
@@ -588,7 +614,6 @@
           <path d="m5 5 14 14M19 5 5 19" />
         </svg>
       </button>
-      <div class="label"></div>
       <article></article>
     </dialog>
     <div id="toast" role="status"></div>

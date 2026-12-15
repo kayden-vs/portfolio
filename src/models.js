@@ -1,6 +1,7 @@
 import * as T from "three";
 import { portrait, cans } from "./portrait.js";
-import { computer, keyboard, merge, badge } from "./desk.js";
+import { machines } from "./machines.js";
+import { keyboard, merge, badge } from "./desk.js";
 function headset() {
   const root = new T.Group();
   const phones = cans(root);
@@ -9,7 +10,7 @@ function headset() {
 }
 export const models = {
   avatar: portrait,
-  computer,
+  ...machines,
   badge,
   keys: keyboard,
   merge,

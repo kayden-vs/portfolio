@@ -2,7 +2,7 @@ import { launch, base } from "./browser.mjs";
 import sharp from "sharp";
 
 // Capture the actual studio scene with a square, transparent viewport.
-// Keep the CSS, textures, and small project screens in sync with WebGL.
+// Keep the CSS, textures, and project miniatures in sync with WebGL.
 const browser = await launch();
 try {
   const page = await browser.newPage({
@@ -24,7 +24,7 @@ try {
   for (const [id, images] of Object.entries({
     avatar: ["avatar"],
     badge: ["badge", "back"],
-    computer: ["relay", "zaraba", "jobradar", "sentinel", "cipherbin"],
+    machine: ["relay", "zaraba", "jobradar", "sentinel", "cipherbin"],
     keys: ["keys"],
     merge: ["merge"],
     headset: ["headset"],
@@ -57,6 +57,11 @@ try {
         .resize(1040)
         .webp({ quality: 90 })
         .toFile("assets/studio/" + name + ".webp");
+      if (id === "machine")
+        await sharp(buffer)
+          .resize(216)
+          .webp({ quality: 86 })
+          .toFile("assets/studio/" + name + "-small.webp");
       console.log(name);
     }
   }

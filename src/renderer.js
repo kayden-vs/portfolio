@@ -3,18 +3,37 @@ import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { models } from "./models";
 import { orange } from "./materials";
 import avatar from "../assets/studio/avatar.bin";
-import computer from "../assets/studio/computer.bin";
+import relay from "../assets/studio/relay.bin";
+import zaraba from "../assets/studio/zaraba.bin";
+import jobradar from "../assets/studio/jobradar.bin";
+import sentinel from "../assets/studio/sentinel.bin";
+import cipherbin from "../assets/studio/cipherbin.bin";
 import badge from "../assets/studio/badge.bin";
 import keys from "../assets/studio/keys.bin";
 import merge from "../assets/studio/merge.bin";
 import headset from "../assets/studio/headset.bin";
 
-const baked = { avatar, computer, badge, keys, merge, headset };
-const { sin, cos, PI, min, max } = Math;
+const baked = {
+  avatar,
+  relay,
+  zaraba,
+  jobradar,
+  sentinel,
+  cipherbin,
+  badge,
+  keys,
+  merge,
+  headset,
+};
+const { sin, cos, PI, min, max, abs } = Math;
 const { damp, smoothstep } = T.MathUtils;
 const distance = {
   avatar: 11.84,
-  computer: 12.24,
+  relay: 11.99,
+  zaraba: 12.0,
+  jobradar: 12.44,
+  sentinel: 12.85,
+  cipherbin: 12.15,
   badge: 12.22,
   keys: 13.2,
   merge: 11.45,
@@ -134,7 +153,7 @@ export function createRenderer(canvas, notify, present) {
   function pose(m, view, frame) {
     const { root } = m;
     const { id, page, angle, twist, age } = view;
-    const { x, y, t, dt, beat, paused, skill, key, project } = frame;
+    const { x, y, t, dt, beat, paused, skill, key } = frame;
     const damped = (a, b, speed) => (paused ? b : damp(a, b, speed, dt));
     const out = paused ? 0 : page;
     const entrance = smoothstep(out, 0.18, 0.89);
@@ -150,15 +169,6 @@ export function createRenderer(canvas, notify, present) {
           beat,
           !paused && age < 0.76 ? sin((age / 0.76) * PI) ** 4 : 0,
         );
-        break;
-      case "computer":
-        root.rotation.set(
-          0.175 + 0.1 * y + out * 0.19,
-          0.395 + 0.174 * x - out * 0.51 + entrance * 0.73,
-          -0.043 - 0.018 * sin(t * 1.4) - entrance * 0.22,
-        );
-        root.position.y = 0.05 * sin(t * 1.62);
-        m.draw(t, project, paused);
         break;
       case "badge": {
         const a = twist + 0.127 + 0.063 * sin(1.6 * t) + 0.088 * x + out * 0.16;
@@ -223,6 +233,71 @@ export function createRenderer(canvas, notify, present) {
     }
   }
 
+  // Each piece keeps its place on the arc if the visitor changes selection
+  // halfway through a turn. Render to one depth buffer while they overlap.
+  const moving = new Map();
+  let current;
+  function exhibit(view, frame) {
+    const { t, project, x, y, paused, direction } = frame;
+    if (paused) moving.clear();
+    if (current !== project || !moving.size) {
+      for (const [name, motion] of moving) {
+        if (name !== current) continue;
+        motion.from = motion.offset;
+        motion.to =
+          Math.abs(motion.from) > 0.4 ? Math.sign(motion.from) : -direction;
+        motion.start = t;
+      }
+      const from = moving.get(project)?.offset ?? (moving.size ? direction : 0);
+      moving.set(project, { from, offset: from, to: 0, start: t });
+      current = project;
+    }
+    const out = paused ? 0 : view.page;
+    for (const [name, motion] of moving) {
+      const selected = name === project;
+      const progress = smoothstep(
+        t - motion.start,
+        0,
+        selected ? 0.648 : 0.514,
+      );
+      if (!selected && progress >= 1) {
+        moving.delete(name);
+        continue;
+      }
+      const ease = selected ? progress ** 0.67 : progress;
+      const offset = (motion.offset = T.MathUtils.lerp(
+        motion.from,
+        motion.to,
+        ease,
+      ));
+      const away = abs(offset);
+      if (away >= 1) continue;
+      const object = scenes.get(name) || mount(name);
+      const { root, yaw } = object;
+      root.rotation.set(
+        0.334 + y * 0.082 + out * 0.078,
+        yaw +
+          (selected ? view.angle : 0) +
+          x * 0.142 +
+          out * 0.31 +
+          0.061 * sin(t * 1.41) +
+          offset * 1.63,
+        -0.041 + 0.024 * sin(t * 1.61) - offset * 0.33,
+        "ZXY",
+      );
+      root.position.set(
+        2.625 * offset,
+        -0.034 + 0.055 * sin(t * 1.947) + 0.25 * away,
+        -1.1 * away,
+      );
+      root.scale.setScalar(1 - away);
+      object.animate(t);
+      renderer.render(object.scene, object.camera);
+      renderer.autoClear = false;
+    }
+    renderer.autoClear = true;
+  }
+
   // Adjust only after sustained pressure. Ignore shader compilation, and
   // give the renderer headroom before restoring a higher pixel density.
   function tune(model, elapsed) {
@@ -243,7 +318,9 @@ export function createRenderer(canvas, notify, present) {
     const width = max(...frame.views.map((v) => v.size));
     const solo =
       frame.views.length === 1 && !frame.paused
-        ? scenes.get(frame.views[0].id)
+        ? scenes.get(
+            frame.views[0].id === "machine" ? frame.project : frame.views[0].id,
+          )
         : null;
     const resolution =
       software && !frame.paused
@@ -253,6 +330,22 @@ export function createRenderer(canvas, notify, present) {
     if (pixels !== canvas.width) renderer.setSize(pixels, pixels, false);
     const start = performance.now();
     for (const view of frame.views) {
+      if (frame.demo !== undefined) {
+        const object = scenes.get(frame.project) || mount(frame.project);
+        const { root, yaw } = object;
+        root.rotation.set(0.334, yaw, -0.041, "ZXY");
+        root.position.set(0, -0.034, 0);
+        root.scale.setScalar(1);
+        object.animate(frame.demo, frame.demo);
+        renderer.render(object.scene, object.camera);
+        present(view.id, canvas);
+        continue;
+      }
+      if (view.id === "machine") {
+        exhibit(view, frame);
+        present(view.id, canvas);
+        continue;
+      }
       const model = scenes.get(view.id) || mount(view.id);
       pose(model, view, frame);
       renderer.render(model.scene, model.camera);

@@ -34,7 +34,8 @@ let worker,
   pr = null,
   skill = null,
   held = null,
-  key = -1;
+  key = -1,
+  demo = null;
 
 function redraw(id) {
   if (id) stages.get(id).dirty = true;
@@ -55,7 +56,15 @@ function fallback() {
 
 function present(id, image, centers) {
   if (centers) updateSwitches(centers);
-  const stage = stages.get(id);
+  const stage = id.startsWith("study-") ? demo : stages.get(id);
+  if (
+    !stage ||
+    (stage === demo &&
+      (id !== "study-" + stage.project || !stage.el.isConnected))
+  ) {
+    image.close?.();
+    return;
+  }
   if (!stage.surface) {
     const surface = document.createElement("canvas");
     surface.className = "model";
@@ -152,9 +161,9 @@ contributions.forEach((link, i) => {
 
 for (const [id, m] of stages) {
   const { el } = m;
-  if (id === "computer" || id === "keys") continue;
+  if (id === "keys") continue;
   let ignore = false;
-  if (id === "badge" || id === "merge") {
+  if (id === "badge" || id === "merge" || id === "machine") {
     el.addEventListener("pointerdown", (e) => {
       if (e.button || !e.isPrimary || !running) return;
       ignore = false;
@@ -165,6 +174,7 @@ for (const [id, m] of stages) {
         tilt: m.twist,
         angle: m.angle,
         pointer: e.pointerId,
+        time: e.timeStamp,
       };
       el.setPointerCapture(e.pointerId);
     });
@@ -174,18 +184,42 @@ for (const [id, m] of stages) {
       if (!ignore && abs(dx) < 0.012) return;
       ignore = true;
       if (id === "badge") m.twist = clamp(held.tilt + dx * 1.54, -0.62, 0.62);
-      else m.rotate = m.angle = held.angle + dx * 7;
+      else if (id === "machine") {
+        const next = held.angle + dx * 7;
+        const seconds = clamp((e.timeStamp - held.time) / 1000, 0.004, 0.096);
+        const spin = clamp((next - m.angle) / seconds, -16, 16);
+        m.velocity = damp(m.velocity, spin, 31, seconds);
+        m.rotate = m.angle = next;
+        held.time = e.timeStamp;
+      } else m.rotate = m.angle = held.angle + dx * 7;
       redraw(id);
     });
     function release(e) {
       if (held?.pointer !== e.pointerId) return;
-      if (id === "merge" && ignore && !still())
-        m.rotate = 2 * PI * Math.round(m.angle / (2 * PI));
-      m.velocity = 0;
+      if (id === "machine" && ignore && !still()) {
+        // A slow turn rests on the front or back. A flick carries through.
+        m.velocity *= Math.exp(-Math.max(0, e.timeStamp - held.time) / 87);
+        const turn = abs(m.velocity) > 6 ? 2 * PI : PI;
+        m.rotate = turn * Math.round((m.angle + 0.213 * m.velocity) / turn);
+      } else {
+        if (id === "merge" && ignore && !still())
+          m.rotate = 2 * PI * Math.round(m.angle / (2 * PI));
+        m.velocity = 0;
+      }
       held = null;
       redraw(id);
     }
     el.addEventListener("lostpointercapture", release);
+    if (id === "machine") {
+      el.addEventListener(
+        "click",
+        (e) => {
+          if (ignore && e.detail) e.stopImmediatePropagation();
+        },
+        true,
+      );
+      continue;
+    }
   }
   el.addEventListener("click", (e) => {
     if (ignore && e.detail) return;
@@ -218,7 +252,25 @@ addEventListener("pointermove", (e) => {
 document.addEventListener("pointerleave", () => {
   pointer.x = pointer.y = 0;
 });
-addEventListener("selectproject", () => redraw("computer"));
+addEventListener("selectproject", () => {
+  const stage = stages.get("machine");
+  stage.velocity = stage.rotate = stage.angle = 0;
+  redraw("machine");
+});
+// Request a frame only when the simulation changes. The rest of the
+// portfolio stays frozen, including the model behind the dialog.
+const notes = document.querySelector("#project");
+addEventListener("projectdemo", ({ detail }) => {
+  const el = document.querySelector("#study");
+  if (!el || !running) return;
+  if (demo?.el !== el) demo = { el, project: document.body.dataset.project };
+  demo.position = detail;
+  demo.dirty = true;
+  redraw();
+});
+notes.addEventListener("close", () => {
+  demo = null;
+});
 addEventListener("motionchange", resize);
 addEventListener("resize", resize);
 addEventListener("scroll", () => redraw(), { passive: true });
@@ -245,16 +297,35 @@ function measure() {
   rectsDirty = false;
 }
 
+function submit(frame) {
+  if (worker) {
+    busy = true;
+    worker.postMessage(frame);
+  } else local.render(frame);
+}
+
 function render() {
   raf = null;
   pending = false;
   if (!running || document.hidden) return;
   const covered = dialogs.some((d) => d.open);
-  if (covered && document.body.classList.contains("ready")) return;
+  if (covered && !demo?.dirty && document.body.classList.contains("ready"))
+    return;
   // Keep at most one frame in flight. While it renders, scrolling and input
   // stay live, and the next request takes only the most recent positions.
   if (busy) {
     pending = true;
+    return;
+  }
+  if (notes.open && demo?.dirty) {
+    demo.dirty = false;
+    submit({
+      views: [{ id: "study-" + demo.project, size: demo.el.clientWidth }],
+      project: demo.project,
+      demo: demo.position,
+      dpr: devicePixelRatio,
+      paused: still(),
+    });
     return;
   }
   const now = performance.now();
@@ -290,7 +361,17 @@ function render() {
       id === "avatar"
         ? clamp(-top / h, -1, 0)
         : clamp((rel + size / 2 - h / 2) / (0.56 * (h + size)), -1, 1);
-    m.angle = paused ? m.rotate : damp(m.angle, m.rotate, 7.5, dt);
+    if (id === "machine" && !paused) {
+      if (held?.m !== m) {
+        // Closed form of a critically damped spring. The same flick settles
+        // over the same time on a 60 Hz touchscreen and a 120 Hz trackpad.
+        const delta = m.angle - m.rotate;
+        const c = m.velocity + 9 * delta;
+        const decay = Math.exp(-9 * dt);
+        m.angle = m.rotate + (delta + dt * c) * decay;
+        m.velocity = (m.velocity - 9 * dt * c) * decay;
+      }
+    } else m.angle = paused ? m.rotate : damp(m.angle, m.rotate, 7.5, dt);
     if (id === "badge" && held?.m !== m) {
       if (paused) m.twist = m.velocity = 0;
       else {
@@ -328,12 +409,10 @@ function render() {
     skill,
     key,
     dpr: devicePixelRatio,
-    project: window.projectIndex || 0,
+    project: document.body.dataset.project,
+    direction: Number(document.body.dataset.direction),
   };
-  if (worker) {
-    busy = true;
-    worker.postMessage(frame);
-  } else local.render(frame);
+  submit(frame);
   if (!paused && !covered) redraw();
 }
 

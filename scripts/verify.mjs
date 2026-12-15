@@ -108,12 +108,28 @@ async function testDesk() {
     "PASS WebGL, music toggles, experience, skills, drag and keyboard control",
   );
   await jump(p, "work");
+  const model = await p.locator("#machine").boundingBox();
+  const midX = model.x + model.width * 0.5,
+    midY = model.y + model.height * 0.5;
+  await p.mouse.move(midX, midY);
+  await p.mouse.down();
+  await p.mouse.move(midX + model.width * 0.28, midY, { steps: 6 });
+  await p.mouse.up();
+  assert(
+    !(await p.locator("#project").isVisible()),
+    "Turning the model should not open its notes",
+  );
+  await p.locator(".work-link").first().focus();
+  await p.keyboard.press("ArrowRight");
+  assert.equal(await p.getAttribute("body", "data-project"), "zaraba");
+  await p.keyboard.press("ArrowLeft");
+  assert.equal(await p.getAttribute("body", "data-project"), "relay");
   await p.click("#step-next");
   assert.equal(await p.getAttribute("body", "data-project"), "zaraba");
   await p.click("#step-back");
   await p.click("#step-back");
   assert.equal(await p.getAttribute("body", "data-project"), "cipherbin");
-  await p.click("#computer");
+  await p.click("#machine");
   assert.equal(await p.textContent("#project-title"), "CipherBin");
   await p.keyboard.press("Escape");
   for (const [i, name] of [
@@ -124,19 +140,22 @@ async function testDesk() {
     "CipherBin",
   ].entries()) {
     const item = p.locator(".work-link").nth(i);
-    await item.hover();
+    await item.click();
+    assert.equal(await item.getAttribute("aria-pressed"), "true");
     await p.waitForFunction(
-      (n) => document.querySelector("#caption strong").textContent === n,
+      (n) =>
+        document.querySelector('#caption [aria-hidden="false"] h3')
+          .textContent === n,
       name,
     );
-    await item.click();
+    await p.click("#open-project");
     await p.waitForSelector("#project[open]");
     assert.equal(await p.textContent("#project-title"), name);
     assert.match(
       await p.locator("#project .actions a").first().getAttribute("href"),
       /^https:\/\/github.com\/kayden-vs\//,
     );
-    if (i < 3) {
+    if (i !== 3) {
       assert(
         await p.locator("#play").evaluate((button) => {
           const rect = button.getBoundingClientRect();
@@ -147,14 +166,28 @@ async function testDesk() {
       );
       await p.click("#play");
       await p.waitForSelector("#project li.visited:nth-child(2)");
-      if (!i)
+      await p.waitForSelector("#study canvas");
+      if (!i) {
+        await p.click("#play");
+        assert.equal(await p.textContent("#play span"), "Resume");
+        await p.click("#play");
         await p.waitForSelector(
           '#project li:last-child.visited[aria-current="step"]',
         );
+        await p.waitForFunction(
+          () => document.querySelector("#play span").textContent === "Replay",
+        );
+      }
+      await p.locator(".simulation li button").first().click();
+      assert.equal(
+        await p.getAttribute(".simulation li:first-child", "aria-current"),
+        "step",
+      );
     }
     if (i === 3) {
       await p.fill("#threat-rate", "52");
       assert.equal(await p.textContent("#threat-value"), "52%");
+      await p.waitForSelector("#study canvas");
     }
     await p.keyboard.press("Escape");
   }
@@ -253,7 +286,11 @@ async function touch() {
   await p.tap(".scroll");
   await at(p, "work");
   await p.tap(".work-link");
+  await p.tap("#open-project");
   await p.waitForSelector("#project[open]");
+  await p.locator(".simulation li button").last().tap();
+  await p.waitForSelector("#study canvas");
+  assert.equal(await p.textContent(".simulation output"), "Retry delivered");
   const panel = p.locator("#project article");
   assert(await panel.evaluate((el) => el.scrollHeight > el.clientHeight));
   const close = p.locator("#project .dismiss");
@@ -292,7 +329,7 @@ async function rendering() {
     return frames;
   }
   await jump(p, "work");
-  await p.click("#computer");
+  await p.click("#machine");
   const covered = await checkIdle();
   await p.keyboard.press("Escape");
   await p.waitForFunction((n) => window.framesSent > n, covered);
