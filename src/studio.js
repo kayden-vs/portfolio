@@ -330,6 +330,12 @@ function render() {
   }
   const now = performance.now();
   if (rectsDirty) measure();
+  else if (scrollY !== lastY) {
+    // Only the sticky merge symbol changes document position while scrolling.
+    const merge = stages.get("merge");
+    merge.top = merge.el.getBoundingClientRect().top + scrollY;
+    merge.bottom = merge.top + merge.size;
+  }
   const paused = still();
   const dt = previous ? clamp((now - previous) / 1000, 0.001, 0.1) : 1 / 60;
   previous = now;
@@ -380,7 +386,10 @@ function render() {
       }
     }
     if (id === "merge") {
-      const target = pr === null ? 0 : (pr - middleContribution) * 0.285;
+      const target =
+        pr === null
+          ? 0
+          : ((pr - middleContribution) / max(1, middleContribution)) * 0.57;
       m.twist = paused ? target : damp(m.twist, target, 7, dt);
     }
     m.dirty = false;

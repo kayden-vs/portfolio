@@ -195,15 +195,44 @@ async function testDesk() {
     "PASS Five project previews and notes, simulations and traffic slider",
   );
   await jump(p, "open-source");
+  const repositories = p.locator(".merges article");
+  const headings = await repositories.locator("h3").allTextContents();
+  assert.equal(new Set(headings).size, 10);
+  assert.equal(headings.length, 10);
   assert.deepEqual(
-    await p.locator(".pr").evaluateAll((list) => list.map((a) => a.pathname)),
+    await repositories.evaluateAll((groups) =>
+      groups.map((group) =>
+        Array.from(group.querySelectorAll(".pr"), (link) => link.pathname),
+      ),
+    ),
     [
-      "/uber-go/nilaway/pull/577",
-      "/uber-go/nilaway/pull/578",
-      "/nats-io/natscli/pull/1779",
-      "/usememos/memos/pull/6753",
-      "/oras-project/oras/pull/2577",
+      [
+        "/uber-go/nilaway/pull/603",
+        "/uber-go/nilaway/pull/578",
+        "/uber-go/nilaway/pull/577",
+      ],
+      ["/cockroachdb/pebble/pull/6284"],
+      ["/docker/cli/pull/7608"],
+      ["/mindersec/minder/pull/7598"],
+      ["/cortexproject/cortex/pull/8022"],
+      ["/grafana/alloy/pull/8008"],
+      ["/twmb/franz-go/pull/1639"],
+      ["/nats-io/natscli/pull/1779"],
+      ["/oras-project/oras/pull/2577"],
+      ["/usememos/memos/pull/6753"],
     ],
+  );
+  assert.equal(
+    await p.textContent(".oss-summary span"),
+    `${await p.locator(".pr").count()} merged PRs · ${headings.length} repositories`,
+  );
+  await repositories.last().scrollIntoViewIfNeeded();
+  assert(
+    await p.locator("#merge").evaluate((el) => {
+      const { top, bottom } = el.getBoundingClientRect();
+      return top >= 0 && bottom <= innerHeight;
+    }),
+    "The merge symbol should remain visible beside the last repository",
   );
   await p.click("#merge");
   await jump(p, "about");
@@ -252,7 +281,7 @@ async function testDesk() {
   await p.waitForSelector("html.still");
   await p.close();
   console.log(
-    "PASS Five contribution links in order, portrait, mocked form failure and success, persisted motion",
+    "PASS Contributions grouped by repository, portrait, mocked form failure and success, persisted motion",
   );
 }
 async function touch() {
@@ -420,6 +449,11 @@ async function layout() {
       }
       const rect = (selector) =>
         document.querySelector(selector).getBoundingClientRect();
+      if (
+        rect(".oss-summary span").height >
+        rect(".oss-summary a").height * 0.75
+      )
+        issues.push("wrapped contribution counts");
       if (rect(".intro").top < rect("h1").bottom - 1)
         issues.push("headline vs introduction");
       if (rect("#avatar").bottom < rect("#home").bottom - 1)

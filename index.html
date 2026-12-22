@@ -7,7 +7,7 @@
     <title>Rohit Kumar Roy — Backend Engineer</title>
     <meta
       name="description"
-      content="Rohit Kumar Roy, a backend engineer from Kolkata. Explore Go projects, open source contributions to NilAway, NATS CLI, Memos and ORAS, and experience at Journalyst."
+      content="Rohit Kumar Roy, a backend engineer from Kolkata. Explore Go projects, contributions to Docker CLI, Pebble, NilAway and more, and experience at Journalyst."
     />
     <meta property="og:title" content="Rohit Kumar Roy — Backend Engineer" />
     <meta property="og:type" content="website" />
@@ -323,81 +323,226 @@
         </h2>
         <div class="oss-grid">
           <div class="merges">
-            <a
-              class="pr"
-              href="https://github.com/uber-go/nilaway/pull/577"
-              target="_blank"
-              rel="noopener"
-            >
-              <div>
-                <h3><small>Uber / </small>NilAway</h3>
-                <span>#577 · Merged</span>
-              </div>
-              <p>
-                Caught missed nil dereferences when a function returns both a
-                pointer and an error.
-              </p>
-              <svg class="up"><use href="#arrow" /></svg> </a
-            ><a
-              class="pr"
-              href="https://github.com/uber-go/nilaway/pull/578"
-              target="_blank"
-              rel="noopener"
-            >
-              <div>
-                <h3><small>Uber / </small>NilAway</h3>
-                <span>#578 · Merged</span>
-              </div>
-              <p>
-                Traced nil returns through interface method expressions in Go.
-              </p>
-              <svg class="up"><use href="#arrow" /></svg> </a
-            ><a
-              class="pr"
-              href="https://github.com/nats-io/natscli/pull/1779"
-              target="_blank"
-              rel="noopener"
-            >
-              <div>
-                <h3>NATS CLI</h3>
-                <span>#1779 · Merged</span>
-              </div>
-              <p>
-                Added flags to both JetStream restore commands so operators can
-                set stream limits without a separate config file.
-              </p>
-              <svg class="up"><use href="#arrow" /></svg> </a
-            ><a
-              class="pr"
-              href="https://github.com/usememos/memos/pull/6753"
-              target="_blank"
-              rel="noopener"
-            >
-              <div>
-                <h3>Memos</h3>
-                <span>#6753 · Merged</span>
-              </div>
-              <p>
-                Changed the REST response for oversized memos from HTTP 429 to
-                413 while preserving gRPC error details.
-              </p>
-              <svg class="up"><use href="#arrow" /></svg> </a
-            ><a
-              class="pr"
-              href="https://github.com/oras-project/oras/pull/2577"
-              target="_blank"
-              rel="noopener"
-            >
-              <div>
-                <h3><small>CNCF / </small>ORAS</h3>
-                <span>#2577 · Merged</span>
-              </div>
-              <p>
-                Stopped duplicate config listings in OCI pulls by checking both
-                the digest and the title.
-              </p>
-              <svg class="up"><use href="#arrow" /></svg>
-            </a>
+            <div class="oss-summary">
+              <span>12 merged PRs · 10 repositories</span>
+              <a
+                href="https://github.com/search?q=author%3Akayden-vs+is%3Apr+is%3Amerged+is%3Apublic+-user%3Akayden-vs&amp;type=pullrequests"
+                target="_blank"
+                rel="noopener"
+                aria-label="View all merged pull requests on GitHub"
+                >GitHub
+                <svg class="up" aria-hidden="true"><use href="#arrow" /></svg
+              ></a>
+            </div>
+            <article>
+              <h3>Uber / NilAway</h3>
+              <a
+                class="pr"
+                href="https://github.com/uber-go/nilaway/pull/603"
+                target="_blank"
+                rel="noopener"
+              >
+                <p>
+                  Removed false nil warnings when a boolean check guarantees
+                  that a method returns its receiver.
+                </p>
+                <span
+                  >#603
+                  <svg class="up" aria-hidden="true"><use href="#arrow" /></svg
+                ></span>
+              </a>
+              <a
+                class="pr"
+                href="https://github.com/uber-go/nilaway/pull/578"
+                target="_blank"
+                rel="noopener"
+              >
+                <p>
+                  Traced nil returns through interface method expressions in Go.
+                </p>
+                <span
+                  >#578
+                  <svg class="up" aria-hidden="true"><use href="#arrow" /></svg
+                ></span>
+              </a>
+              <a
+                class="pr"
+                href="https://github.com/uber-go/nilaway/pull/577"
+                target="_blank"
+                rel="noopener"
+              >
+                <p>
+                  Caught nil dereferences after calls that return both a pointer
+                  and an error.
+                </p>
+                <span
+                  >#577
+                  <svg class="up" aria-hidden="true"><use href="#arrow" /></svg
+                ></span>
+              </a>
+            </article>
+            <article>
+              <h3>CockroachDB / Pebble</h3>
+              <a
+                class="pr"
+                href="https://github.com/cockroachdb/pebble/pull/6284"
+                target="_blank"
+                rel="noopener"
+              >
+                <p>
+                  Stopped compaction from deleting input tables when the first
+                  read fails.
+                </p>
+                <span
+                  >#6284
+                  <svg class="up" aria-hidden="true"><use href="#arrow" /></svg
+                ></span>
+              </a>
+            </article>
+            <article>
+              <h3>Docker CLI</h3>
+              <a
+                class="pr"
+                href="https://github.com/docker/cli/pull/7608"
+                target="_blank"
+                rel="noopener"
+              >
+                <p>
+                  Made <code>docker attach</code> exit successfully when you
+                  detach from a running container.
+                </p>
+                <span
+                  >#7608
+                  <svg class="up" aria-hidden="true"><use href="#arrow" /></svg
+                ></span>
+              </a>
+            </article>
+            <article>
+              <h3>Minder</h3>
+              <a
+                class="pr"
+                href="https://github.com/mindersec/minder/pull/7598"
+                target="_blank"
+                rel="noopener"
+              >
+                <p>
+                  Fixed intermittent SMTP test failures by opening the listening
+                  socket before the client connects.
+                </p>
+                <span
+                  >#7598
+                  <svg class="up" aria-hidden="true"><use href="#arrow" /></svg
+                ></span>
+              </a>
+            </article>
+            <article>
+              <h3>Cortex</h3>
+              <a
+                class="pr"
+                href="https://github.com/cortexproject/cortex/pull/8022"
+                target="_blank"
+                rel="noopener"
+              >
+                <p>
+                  Fixed flaky tests by waiting for ingesters to register and
+                  stopping the compactor before cleanup.
+                </p>
+                <span
+                  >#8022
+                  <svg class="up" aria-hidden="true"><use href="#arrow" /></svg
+                ></span>
+              </a>
+            </article>
+            <article>
+              <h3>Grafana Alloy</h3>
+              <a
+                class="pr"
+                href="https://github.com/grafana/alloy/pull/8008"
+                target="_blank"
+                rel="noopener"
+              >
+                <p>
+                  Enabled CPU vulnerability metrics when users select that
+                  collector in the Unix exporter.
+                </p>
+                <span
+                  >#8008
+                  <svg class="up" aria-hidden="true"><use href="#arrow" /></svg
+                ></span>
+              </a>
+            </article>
+            <article>
+              <h3>franz-go</h3>
+              <a
+                class="pr"
+                href="https://github.com/twmb/franz-go/pull/1639"
+                target="_blank"
+                rel="noopener"
+              >
+                <p>
+                  Fixed a retry bug that could interrupt Kafka offset commits
+                  during broker restarts.
+                </p>
+                <span
+                  >#1639
+                  <svg class="up" aria-hidden="true"><use href="#arrow" /></svg
+                ></span>
+              </a>
+            </article>
+            <article>
+              <h3>NATS CLI</h3>
+              <a
+                class="pr"
+                href="https://github.com/nats-io/natscli/pull/1779"
+                target="_blank"
+                rel="noopener"
+              >
+                <p>
+                  Added flags to both JetStream restore commands so operators
+                  can set stream limits without a separate config file.
+                </p>
+                <span
+                  >#1779
+                  <svg class="up" aria-hidden="true"><use href="#arrow" /></svg
+                ></span>
+              </a>
+            </article>
+            <article>
+              <h3>CNCF / ORAS</h3>
+              <a
+                class="pr"
+                href="https://github.com/oras-project/oras/pull/2577"
+                target="_blank"
+                rel="noopener"
+              >
+                <p>
+                  Stopped <code>oras pull</code> from listing a config file
+                  twice when its name matches the manifest title.
+                </p>
+                <span
+                  >#2577
+                  <svg class="up" aria-hidden="true"><use href="#arrow" /></svg
+                ></span>
+              </a>
+            </article>
+            <article>
+              <h3>Memos</h3>
+              <a
+                class="pr"
+                href="https://github.com/usememos/memos/pull/6753"
+                target="_blank"
+                rel="noopener"
+              >
+                <p>
+                  Changed the REST response for oversized memos from HTTP 429 to
+                  413 while preserving gRPC error details.
+                </p>
+                <span
+                  >#6753
+                  <svg class="up" aria-hidden="true"><use href="#arrow" /></svg
+                ></span>
+              </a>
+            </article>
           </div>
           <button
             class="stage"

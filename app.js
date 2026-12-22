@@ -220,7 +220,7 @@
     return b;
   });
   $$(
-    ".title, .job, .pr, #skills dl > div, .background article, .album, #about .copy > :not(.title), .work-link, .preview-bar, .stage .hand, #hello, .reach",
+    ".title, .job, .merges article, #skills dl > div, .background article, .album, #about .copy > :not(.title), .work-link, .preview-bar, .stage .hand, #hello, .reach",
   ).forEach((el) => {
     el.classList.add("reveal");
     reveal.observe(el);

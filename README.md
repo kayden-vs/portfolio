@@ -18,7 +18,7 @@ Open [the site](http://127.0.0.1:4173/). Opening the HTML file directly or using
 - Select a project by its thumbnail, the circular buttons or the left and right arrow keys. Turn the miniature slowly to see the signature plate on the back. Click the model or choose **View project** to read the notes and try the demo. Pause, replay or select an individual step in Relay, Zaraba, JobRadar and CipherBin. Sentinel-Proxy has an adjustable traffic example.
 - Drag the pass beside the Journalyst internship to swing it. Click it to read a note on the reverse.
 - Hover or tap a key to read its name above the keyboard. Hover a skill in the list to find its key. With the board focused, use the arrows to explore, Enter or Space to press and Escape to clear. While Skills is in view, repeat a letter to cycle through matching keys.
-- Open Source links directly to the merged pull requests. The [verification notes](docs/contributions.md) summarize their code and tests.
+- Open Source groups contributions by repository in order of latest merge. Each summary links to its pull request. The [verification notes](docs/contributions.md) cover the changes and tests.
 - Use the footer to pause motion. The setting persists locally, and system reduced motion takes precedence.
 - The contact form uses the existing Formspree endpoint. A failed submission preserves the text and provides the email address.
 
