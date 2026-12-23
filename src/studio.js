@@ -13,7 +13,7 @@ import { sky } from "./flock";
 
 import { min, max, abs, smooth, clamp, mix } from "./graphics";
 
-navigation();
+const advance = navigation(invalidate);
 demo();
 const all = (s) => Array.from(document.querySelectorAll(s));
 const one = (s) => document.querySelector(s);
@@ -31,7 +31,7 @@ let hover,
   nearest,
   readLayout = true,
   redraw = true,
-  last = 0,
+  last = null,
   raf = 0,
   mouseX = 0,
   mouseY = 0;
@@ -101,7 +101,7 @@ const shots = all(".land,.archive-art").map((el) => {
     img = el.querySelector("img") || new Image();
     img.alt = "";
     img.fetchPriority = name === "river" ? "high" : "low";
-    img.onload = () => invalidate(true);
+    img.onload = () => invalidate();
     if (!img.src) {
       img.src = "assets/scenes/" + name + ".webp";
       el.append(img);
@@ -235,8 +235,7 @@ function layout() {
   readLayout = false;
 }
 function select(s, dt, frozen) {
-  const top = scrollY;
-  const eye = top + s.h * 0.49;
+  const eye = s.scroll + s.h * 0.49;
   const best = links.reduce((a, b) =>
     abs(b.center - eye) < abs(a.center - eye) ? b : a,
   );
@@ -253,7 +252,7 @@ function select(s, dt, frozen) {
       : mix(s.focus, target, 1 - Math.exp(-dt * 6));
 }
 function paint(s, dt, frozen) {
-  const { w, h, dpr, canvas, c, img } = s;
+  const { w, h, dpr, canvas, c } = s;
   if (s.dirty) {
     canvas.width = Math.round(w * dpr);
     canvas.height = Math.round(h * dpr);
@@ -275,14 +274,35 @@ function paint(s, dt, frozen) {
   c.restore();
 }
 
+const relay = one("#case-relay");
+// Allow the first compositor commits to include the loaded type and
+// aperture. A scroll or deep link always takes precedence.
+let preparing = true;
 function draw(now) {
   raf = 0;
-  const dt = min(0.07, max(0, (now - last) * 0.001));
+  if (document.hidden) return;
+  // The first timestamp after suspension includes time spent in another
+  // app. A focus-only switch can throttle frames without hiding the tab.
+  const elapsed = last === null ? 0 : max(0, now - last);
+  const ms = elapsed > 100 ? 1000 / 60 : min(elapsed, 1000 / 30);
   last = now;
+  const moving = advance(ms);
+  redraw ||= moving;
+  const dt = ms * 0.001;
   const frozen = still() || !!one("dialog[open]");
   if (readLayout) layout();
+  // Snapshot geometry before writing any transforms. Reading scrollY or
+  // viewport dimensions mid-paint can force a synchronous style flush.
   const top = scrollY,
-    screen = innerHeight;
+    width = innerWidth,
+    screen = innerHeight,
+    density = devicePixelRatio;
+  // Warm the masked/translated layer combination without scrolling,
+  // touching the playhead, or holding up the first input.
+  if (preparing) {
+    preparing = top === 0 && !frozen && shots[0].t < 0.15;
+    relay.classList.toggle("preparing", preparing);
+  }
   let visible = false;
   let night = false;
   for (const s of shots) {
@@ -311,6 +331,8 @@ function draw(now) {
     }
 
     if (y <= screen * 0.14 && s.scene.classList.contains("dark")) night = true;
+    s.scroll = top;
+    s.viewport = screen;
     const tail = bottom - s.frameH;
     s.progress = clamp(-y / max(1, s.height - min(screen, s.frameH)));
     if (s.name === "night")
@@ -353,18 +375,19 @@ function draw(now) {
     album.style.transform =
       f > 0 ? `translate3d(0,${f * 32}px,0) rotate(${-f * 10}deg)` : "";
   }
-  fly(shots, still());
+  fly(shots, still(), width, screen, density, top);
   header.classList.toggle(
     "night",
     night || document.body.dataset.page === "skills",
   );
   redraw = false;
-  if (!frozen && visible && !document.hidden) raf = requestAnimationFrame(draw);
+  if (moving || (!frozen && visible)) raf = requestAnimationFrame(draw);
+  else last = null;
 }
 function invalidate(layout = false) {
   readLayout ||= layout;
   redraw = true;
-  if (!raf) raf = requestAnimationFrame(draw);
+  if (!raf && !document.hidden) raf = requestAnimationFrame(draw);
 }
 for (const link of links) {
   for (const event of ["focus", "pointerenter"])
@@ -391,7 +414,18 @@ addEventListener(
 addEventListener("scroll", () => invalidate(), { passive: true });
 addEventListener("resize", () => invalidate(true));
 addEventListener("motionchange", () => invalidate(true));
-document.addEventListener("visibilitychange", () => invalidate());
+function resync() {
+  last = null;
+  if (document.hidden) {
+    cancelAnimationFrame(raf);
+    raf = 0;
+  } else {
+    invalidate();
+  }
+}
+document.addEventListener("visibilitychange", resync);
+addEventListener("focus", resync);
+addEventListener("pageshow", resync);
 all("dialog").forEach((el) =>
   el.addEventListener("close", () => invalidate(true)),
 );

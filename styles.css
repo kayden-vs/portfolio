@@ -421,6 +421,26 @@ footer {
 #case-relay .summary p:first-child {
   max-width: 14em;
 }
+/* Prime the real reveal layers on the first hero frames. Only the
+   transparent corner of the aperture intersects the viewport. */
+@supports (mask-image: url("")) {
+  html:not(.still) #case-relay.preparing .frame {
+    transform: translate3d(0, -99.9svh, 0);
+    pointer-events: none;
+    mask: url(assets/studio/aperture.png) -90px -90px / 100px 100px no-repeat;
+    opacity: 0.2;
+  }
+  #case-relay.preparing .land {
+    transform: scale(1.17);
+  }
+  #case-relay.preparing .copy {
+    transform: translate3d(0, 14.3svh, 0);
+    opacity: 0.25;
+  }
+  #case-relay.preparing .strip {
+    opacity: 0.32;
+  }
+}
 #case-relay .frame {
   background: #223a48;
 }
@@ -797,6 +817,11 @@ dd {
 }
 #older svg {
   font-size: 2em;
+}
+/* The contact glyphs all fit their viewBoxes. Avoid rasterizing a
+   separate antialiased clip around each rotated arrow. */
+#contact svg {
+  overflow: visible;
 }
 #contact .frame {
   background: #fbd7b4;

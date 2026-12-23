@@ -127,7 +127,7 @@ export function office({ c, t, box, entry, exit }) {
   c.beginPath();
   c.rect(0, 150, 405, 147);
   c.clip();
-  distant(c, t, 405, 225, 72, 9);
+  distant(c, t, 405, 225, 72, 9, true);
   c.restore();
   for (const [a, b, d, q] of dust) {
     const u = (b + t * 0.023 * (0.65 + d)) % 1;

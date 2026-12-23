@@ -7,7 +7,7 @@ const packets = Array.from({ length: 56 }, () => [rand(), rand()]);
 export function engraving(s) {
   const { c, t, w, h, entry } = s;
   const k = min(w / 525, h / 318);
-  const turn = smooth((scrollY - s.top) / h);
+  const turn = smooth((s.scroll - s.top) / h);
   c.translate(w * 0.49, h * 0.52);
   c.scale(k, k);
   c.rotate(0.08 * sin(t * 0.37) - entry * 0.3);
@@ -65,9 +65,9 @@ export function engraving(s) {
     c.restore();
   }
   s.origin = {
-    leave: smooth((scrollY - s.top) / min(innerHeight * 0.43, s.height * 0.75)),
+    leave: smooth((s.scroll - s.top) / min(s.viewport * 0.43, s.height * 0.75)),
     x: s.artX + w * 0.49,
-    y: s.artY + h * 0.52 + s.top - scrollY,
+    y: s.artY + h * 0.52 + s.top - s.scroll,
     r: k * 1.03,
     angle: -0.5 + 0.08 * sin(t * 0.37),
   };

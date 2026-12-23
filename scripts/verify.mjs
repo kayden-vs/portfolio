@@ -63,6 +63,76 @@ async function verifyScroll(p) {
   }
   console.log("PASS Three reversible project stories and two archive projects");
 }
+// Interrupt a live wheel gesture between two frames. Playwright normally
+// emulates an always-focused tab, so drive the timestamps deterministically.
+async function resumeScroll() {
+  const p = await pageWith({ viewport: { width: 1280, height: 800 } });
+  await p.addInitScript(() => {
+    const queue = new Map();
+    let id = 0,
+      now = 1,
+      hidden = false;
+    window.requestAnimationFrame = (fn) => {
+      queue.set(++id, fn);
+      return id;
+    };
+    window.cancelAnimationFrame = (key) => queue.delete(key);
+    Object.defineProperty(document, "hidden", { get: () => hidden });
+    window.visibility = (value) => {
+      hidden = value;
+      document.dispatchEvent(new Event("visibilitychange"));
+    };
+    window.frame = (dt) => {
+      now += dt;
+      const callbacks = Array.from(queue.values());
+      queue.clear();
+      for (const fn of callbacks) fn(now);
+      return scrollY;
+    };
+  });
+  await p.goto(base);
+  const result = await p.evaluate(() => {
+    frame(16);
+    document.body.dispatchEvent(
+      new WheelEvent("wheel", { deltaY: 750, cancelable: true, bubbles: true }),
+    );
+    frame(16);
+    const before = frame(16);
+    visibility(true);
+    const hidden = frame(3000);
+    visibility(false);
+    const visible = frame(16);
+    const resumed = frame(16);
+    window.dispatchEvent(new Event("focus"));
+    const focused = frame(2000);
+    const next = frame(16);
+    const relay = document.querySelector("#case-relay .frame");
+    const offset = relay.getBoundingClientRect().top;
+    for (let i = 0; i < 100; i++) frame(16);
+    return {
+      before,
+      hidden,
+      visible,
+      resumed,
+      focused,
+      next,
+      offset,
+      end: scrollY,
+    };
+  });
+  assert(result.before > 0 && result.before < 300);
+  assert.equal(result.before, result.hidden);
+  assert.equal(result.before, result.visible);
+  assert(result.resumed > result.before && result.resumed < 400);
+  assert.equal(result.resumed, result.focused);
+  assert(result.next > result.focused && result.next < 500);
+  assert(Math.abs(result.offset) < 1, "Camera and scroll must share a frame");
+  assert.equal(result.end, 750);
+  await p.close();
+  console.log(
+    "PASS Interrupted wheel, hidden tab, focus and synchronized camera",
+  );
+}
 async function checkHero(p) {
   await p.locator("#home img").evaluate((img) => img.decode());
   assert.equal(await p.locator("#home canvas").count(), 1);
@@ -505,6 +575,7 @@ try {
   await testDesk();
   await touch();
   await rendering();
+  await resumeScroll();
   assert.deepEqual(errors, []);
   console.log("All browser checks passed");
 } finally {

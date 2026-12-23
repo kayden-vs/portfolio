@@ -54,7 +54,26 @@ for (const [side, stations] of sides.entries()) {
 const paper = new Image();
 paper.fetchPriority = "low";
 paper.src = "assets/scenes/lantern.webp";
-export const ready = paper.decode().catch(() => {});
+// Keep the two full-resolution lanterns in one resident texture. Drawing
+// crops straight from the WebP can force two decodes during a frame commit,
+// even if the browser previously resolved HTMLImageElement.decode().
+let texture;
+export const ready = paper
+  .decode()
+  .then(async () => {
+    const bitmap = window.createImageBitmap
+      ? await createImageBitmap(paper).catch(() => paper)
+      : paper;
+    const atlas = document.createElement("canvas");
+    atlas.width = paper.naturalWidth;
+    atlas.height = paper.naturalHeight;
+    atlas
+      .getContext("2d", { willReadFrequently: true })
+      .drawImage(bitmap, 0, 0);
+    if (bitmap !== paper) bitmap.close();
+    texture = atlas;
+  })
+  .catch(() => {});
 const glow = surface(128, 128);
 const light = glow.createRadialGradient(64, 64, 0, 64, 64, 64);
 light.addColorStop(0, "#fff7ce");
@@ -127,10 +146,10 @@ function lantern(c, x, y, r, side, t, power = 1) {
   c.save();
   c.translate(x, y);
   c.rotate(0.011 * sin(t * 1.5 + x));
-  const size = paper.naturalHeight;
+  const size = texture?.height;
   if (size && r > 5) {
     c.drawImage(
-      paper,
+      texture,
       (side + 0.14) * size,
       0.157 * size,
       0.7 * size,

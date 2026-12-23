@@ -60,6 +60,9 @@ function starling(c, phase, bank, shade) {
   wing(false);
 }
 const sprites = new Map();
+// A GPU canvas used as a source can promote a software destination
+// mid-animation. The office window only needs twelve 48px silhouettes.
+const windowSprites = new Map();
 const clusters = [];
 function cluster(index) {
   const g = document.createElement("canvas");
@@ -73,27 +76,29 @@ function cluster(index) {
   }
   return g;
 }
-export function bird(c, x, y, size, phase, bank, shade = "#19171a") {
+export function bird(c, x, y, size, phase, bank, cache = sprites) {
   if (size > 13) {
     c.save();
     c.translate(x, y);
     c.scale(size, size);
-    starling(c, phase, bank, shade);
+    starling(c, phase, bank, "#19171a");
     c.restore();
     return;
   }
   const frame = ((Math.floor(phase * 2) % 12) + 12) % 12;
-  if (!sprites.has(frame)) {
+  if (!cache.has(frame)) {
     const g = document.createElement("canvas");
     g.width = g.height = 48;
-    const b = g.getContext("2d");
+    const b = g.getContext("2d", {
+      willReadFrequently: cache === windowSprites,
+    });
     b.translate(24, 24);
     b.scale(28, 28);
     starling(b, (frame * tau) / 12, 0, "#161415");
-    sprites.set(frame, g);
+    cache.set(frame, g);
   }
   c.drawImage(
-    sprites.get(frame),
+    cache.get(frame),
     x - size * 0.86,
     y - size * 0.86,
     size * 1.72,
@@ -109,7 +114,7 @@ const flock = Array.from({ length: 4400 }, () => ({
   beat: rng() * 8 + 7,
   drift: rng() - 0.5,
 }));
-export function distant(c, t, w, base, range, count) {
+export function distant(c, t, w, base, range, count, throughWindow = false) {
   for (const b of flock.slice(0, count)) {
     const f = (b.f + t * (0.032 + b.depth * 0.009)) % 1;
     const x = (f * 1.3 - 0.15) * w;
@@ -127,6 +132,7 @@ export function distant(c, t, w, base, range, count) {
       max(4, w * 0.005) * (1 + b.depth),
       b.phase + sin(t * 2 + b.phase) + t * 7,
       0.1,
+      throughWindow ? windowSprites : sprites,
     );
   }
   c.globalAlpha = 1;

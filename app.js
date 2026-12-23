@@ -331,10 +331,14 @@
       if (position >= steps.length) position = 0;
       icon.setAttribute("d", "M5 4v16h5V4zM14 4v16h5V4z");
       title.textContent = "Pause";
-      const start = performance.now() - position * 900;
+      let lastFrame = performance.now();
       function advance(now) {
         if (!sheet.open) return;
-        show(Math.min(steps.length, Math.max(0, (now - start) / 900)));
+        // A backgrounded tab can skip minutes of animation callbacks.
+        // Continue the simulation from the step the visitor actually saw.
+        const elapsed = Math.max(0, now - lastFrame);
+        lastFrame = now;
+        show(Math.min(steps.length, position + Math.min(elapsed, 70) / 900));
         if (position < steps.length) playback = requestAnimationFrame(advance);
         else stop();
       }

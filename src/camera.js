@@ -1,4 +1,4 @@
-import { clamp, smooth, min, max } from "./graphics";
+import { smooth, min, max } from "./graphics";
 
 // The incoming and outgoing plates share screen space. Keep their focal
 // points aligned while light, water, ink and sky reveal the next view.
@@ -45,23 +45,18 @@ function setMask(node, value) {
 export function compose(s, top, tail, still) {
   const { frame, copy, el, paragraphs, frameH, name } = s;
   if (!frame) return;
-  const enter = still ? 0 : clamp(top / innerHeight);
-  const exit = still
-    ? 0
-    : clamp(-(tail + max(0, frameH - innerHeight)) / innerHeight);
+  const { entry: enter, exit, viewport } = s;
   // The longer chapters flow natively past the lens. Pin only the
   // illustration in the pull request list, leaving every link reachable.
   const paper = name === "ink";
-  const full =
-    (frameH <= innerHeight + 3 || name === "night") && name !== "tree";
+  const full = (frameH <= viewport + 3 || name === "night") && name !== "tree";
   const amount = smooth(1 - enter);
   if (name === "night")
     el.style.setProperty("--sunrise", smooth(exit * 1.12).toFixed(3));
   const entering = enter > 0;
   const leave = exit > 0;
   const incoming = full ? -top : -top * (1 - enter) * 0.64;
-  const outgoing =
-    name === "night" ? 0 : full ? -tail : exit * innerHeight * 0.71;
+  const outgoing = name === "night" ? 0 : full ? -tail : exit * viewport * 0.71;
   const dy = entering ? incoming : leave ? outgoing : 0;
   frame.style.transform = dy ? `translate3d(0,${dy}px,0)` : "";
   if (entering && full) {
@@ -71,7 +66,7 @@ export function compose(s, top, tail, still) {
     if (entering) {
       frame.style.maskImage = 'url("assets/studio/feather.png")';
       frame.style.maskRepeat = "no-repeat";
-      const edge = enter * (1 - enter) * innerHeight * 1.48;
+      const edge = enter * (1 - enter) * viewport * 1.48;
       const span = max(frameH * 1.3, edge * 5);
       frame.style.maskSize = "100% " + span + "px";
       frame.style.maskPosition = "0 " + (edge - 0.2 * span) + "px";

@@ -191,7 +191,7 @@ function unfold(c, s, w, h) {
   if (!u || u === 1) return;
   const x0 = chart.left + chart.width * 0.5;
   const y0 = chart.top + chart.height * 0.36 + Math.min(0, h - frameH);
-  const y = mix(y0 - exit * h, note.y - scrollY, u);
+  const y = mix(y0 - exit * h, note.y - s.scroll, u);
   const x = mix(x0, note.x, u) + w * 0.055 * sin(PI * u);
   const size = min(chart.width, chart.height) * (0.39 - 0.35 * u);
   c.save();
@@ -210,7 +210,7 @@ export function flightLayer() {
   document.querySelector("main").append(el);
   const c = el.getContext("2d");
   let prev = false;
-  return (shots, still) => {
+  return (shots, still, w, h, density, scroll) => {
     const home = shots[0];
     const incoming = shots.find(
       (s) =>
@@ -232,15 +232,12 @@ export function flightLayer() {
       !writing
     ) {
       if (prev) {
-        el.width = 1;
         el.hidden = true;
         prev = false;
       }
       return;
     }
-    const w = innerWidth,
-      h = innerHeight,
-      k = min(devicePixelRatio, 2);
+    const k = min(density, 2);
     prev = true;
     el.hidden = false;
     if (el.width !== Math.round(w * k) || el.height !== Math.round(h * k)) {
@@ -254,7 +251,7 @@ export function flightLayer() {
     if (bank.visible) {
       // Share the kite between chapters. The frame itself still moves as
       // the bank enters, so work in viewport coordinates for the flight.
-      const dist = bank.top - scrollY;
+      const dist = bank.top - scroll;
       const dy = still ? dist : dist * (1 - (1 - bank.entry) * 0.64);
       c.save();
       c.translate(0, dy);
@@ -270,7 +267,7 @@ export function flightLayer() {
       paper(c);
       c.restore();
     }
-    if (still) c.translate(0, home.top - scrollY);
+    if (still) c.translate(0, home.top - scroll);
     const origin = home.visible
       ? kite(
           c,

@@ -1,5 +1,5 @@
 import Lenis from "lenis";
-export function navigation() {
+export function navigation(wake) {
   let lenis;
   // Keep touch, browser history and nested dialogs native.
   function reset() {
@@ -7,19 +7,19 @@ export function navigation() {
     lenis = null;
     if (document.documentElement.classList.contains("still")) return;
     lenis = new Lenis({
-      autoRaf: true,
       lerp: 0.105,
       syncTouch: false,
       stopInertiaOnNavigate: true,
       prevent: (node) => node.nodeName === "DIALOG",
     });
+    lenis.on("virtual-scroll", () => wake());
+    lenis.raf(1);
   }
   reset();
   addEventListener("motionchange", reset);
   function stop() {
     dispatchEvent(new Event("cancellaunch"));
-    if (lenis?.isScrolling === "smooth")
-      lenis.scrollTo(window.scrollY, { immediate: true, force: true });
+    if (lenis?.isScrolling === "smooth") lenis.reset();
   }
   addEventListener("wheel", () => dispatchEvent(new Event("cancellaunch")), {
     passive: true,
@@ -33,6 +33,7 @@ export function navigation() {
     e.preventDefault();
     const { top } = e.detail.getBoundingClientRect();
     const delta = top;
+    wake();
     lenis.scrollTo(scrollY + delta, {
       duration: Math.min(1.65, 0.44 + (0.34 * Math.abs(delta)) / innerHeight),
       easing: (x) => x * x * (3 - 2 * x),
@@ -49,6 +50,7 @@ export function navigation() {
     const distance = Math.abs(section.getBoundingClientRect().top);
     const returning = link.closest("footer") && section.id === "home";
     if (returning) dispatchEvent(new Event("launchkite"));
+    wake();
     lenis.scrollTo(section, {
       duration: returning
         ? 2.12
@@ -63,4 +65,18 @@ export function navigation() {
       },
     });
   });
+
+  // Advance before sampling scrollY for the scene. Feed only foreground
+  // time to Lenis so a suspended tab cannot finish a gesture in one frame.
+  return (dt) => {
+    if (!lenis?.isAnimating) return false;
+    // A native jump (focus, history, or scrollIntoView) wins even on the
+    // last interpolated frame. Allow subpixel rounding at fractional zoom.
+    if (Math.abs(lenis.animatedScroll - window.scrollY) > 1.5) {
+      lenis.reset();
+      return false;
+    }
+    lenis.raf(lenis.time + dt);
+    return true;
+  };
 }

@@ -32,7 +32,7 @@ Use Node.js 22.12 or newer. Run `npm ci` followed by `npm run dev` to build and 
 | Capture desktop and mobile screenshots | `npm run preview` |
 | Export a 30 fps MP4 with a fixed animation clock | `npm run walkthrough` |
 
-The browser scripts use Playwright and the running local server. Install Chromium with `npx playwright install chromium` if necessary. The environment variables `PORTFOLIO_URL` and `CHROMIUM_PATH` override the defaults. Set `PORTFOLIO_BROWSER_CHANNEL=chrome` to run in installed Chrome. The scroll profile reports animation callback intervals for comparison on the same machine, not hardware frame presentation times. Tests intercept form submissions. Exports stay in `artifacts/studio/`. MP4 export requires FFmpeg with libx264 on PATH.
+The browser scripts use Playwright and the running local server. Install Chromium with `npx playwright install chromium` if necessary. The environment variables `PORTFOLIO_URL` and `CHROMIUM_PATH` override the defaults. Set `PORTFOLIO_BROWSER_CHANNEL=chrome` to run in installed Chrome. The scroll profile reports animation callback intervals for comparison on the same machine, not hardware frame presentation times. Set `PROFILE_DELAY=250` to start scrolling shortly after load or `PROFILE_DPR=2` to exercise a high-density display. The browser tests interrupt a wheel gesture and check that the camera stays aligned through a hidden tab and a focus change. Tests intercept form submissions. Exports stay in `artifacts/studio/`. MP4 export requires FFmpeg with libx264 on PATH.
 
 ## Scenes
 
