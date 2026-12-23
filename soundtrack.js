@@ -1,7 +1,7 @@
 // Four bars of electric piano with a second, offset voice. The browser
 // schedules the notes on its audio clock, independently of the visuals.
 (() => {
-  const switches = document.querySelectorAll(".audio, #avatar, #headset");
+  const switches = document.querySelectorAll(".audio");
   const beat = 60 / 72;
   const chords = [
     [38, 57, 60, 64, 65],
@@ -113,19 +113,12 @@
       button.title = playing ? "Pause music" : "Play music";
       document.body.classList.toggle("listening", playing);
 
-      button.setAttribute(
-        "aria-label",
-        button.id === "avatar"
-          ? button.title + " on Rohit’s headphones"
-          : button.title,
-      );
+      button.setAttribute("aria-label", button.title);
     }
   }
   if (!window.AudioContext) {
     document.querySelector(".audio").hidden = true;
 
-    document.querySelector("#avatar").disabled = true;
-    document.querySelector("#headset").disabled = true;
     return;
   }
   switches.forEach((button) => button.addEventListener("click", toggle));

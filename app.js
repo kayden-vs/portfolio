@@ -194,12 +194,6 @@
 
   const sheet = $("#project");
   const trace = {
-    sentinel: [
-      "Reading traffic",
-      "Checking history",
-      "Pattern flagged",
-      "Threshold raised",
-    ],
     relay: [
       "Event stored",
       "Worker claims lease",
@@ -227,47 +221,39 @@
       "Notification sent",
     ],
   };
-  // The five exhibits are ordinary document content. The index only scrolls
-  // to an exhibit, so links, browser find and keyboard order all agree.
-  let active = 0;
-  const buttons = works.map((w, i) => {
-    const b = document.createElement("button");
-    b.className = "work-link";
-    b.textContent = w.name;
-    b.setAttribute("aria-label", "Jump to " + w.name);
-    b.onclick = () => jumpTo(i);
-    $("#projects").append(b);
+  const summaries = [
+    "Webhook delivery that survives a worker crash.",
+    "A live order book built in Go. Over 6 million matches per second in benchmarks.",
+    "I built a job search that scans 10+ sources and sends the matches to Telegram.",
+  ];
+  const scenes = ["coast", "orders", "sky"];
+  const cases = works.map((w, i) => {
     const row = document.createElement("article");
     row.id = "case-" + w.id;
-    row.className = "case";
-    row.innerHTML = `
-      <div class="instrument">
-        <button id="${i ? "machine-" + w.id : "machine"}" data-model="${w.id}" class="stage machine" aria-label="Explore ${w.name}" aria-haspopup="dialog" style="--poster:url(assets/studio/${w.id}.webp)"></button>
-        <div class="sequence" role="group" aria-label="Simulation steps">${trace[w.id].map((step, k) => `<span data-index="${k + 1}" data-step="${k + 1} / ${trace[w.id].length}">${step}</span>`).join("")}</div>
-      </div>
-      <div class="case-text">
-        <div class="folio"><b>0${i + 1} / 05</b> ${w.desc}</div>
-        <h3>${w.name}</h3>
-        <p>${w.summary}</p>
-        <p>${w.story}</p>
-        <div class="stack">${w.stack}</div>
-        <div class="sources">${source(w)}${w.live ? url(w.live, "Live site") : ""}
-        <button class="details" aria-haspopup="dialog">${w.demo || "Adjust traffic"} <svg aria-hidden="true"><use href="#arrow"/></svg></button></div>
+    if (i < 3) {
+      row.className = "scene case" + (i === 2 ? "" : " dark");
+      const next = works[i + 1];
+      row.innerHTML = `<div class="frame">
+      <div class="land" data-art="${scenes[i]}" aria-hidden="true"></div>
+      <div class="copy">
+      <h2>${w.name}</h2>
+      <div class="summary"><p>${summaries[i]}</p><p>${w.story}</p></div>
+      <div class="sources">
+        <button class="details text-link" aria-haspopup="dialog">${w.demo} ${arrow}</button>
+        ${source(w)}${w.live ? url(w.live, "Live site") : ""}
+      </div></div>
+      <div class="strip"><span>${w.stack}</span>
+      <a href="#${i < 2 ? "case-" + next.id : "open-source"}">${i < 2 ? next.name : "Open source"} <svg class="down"><use href="#arrow"/></svg></a></div>
       </div>`;
-    $("#reel").append(row);
-    $(".machine", row).onclick = $(".details", row).onclick = () => details(w);
-    return b;
+      $("#work").append(row);
+    } else {
+      row.innerHTML = `<button class="details" aria-haspopup="dialog"><strong>${w.name}</strong><span>${w.desc}</span><span>${w.stack}</span>${arrow}</button><p>${w.summary}</p>`;
+      $("#older").append(row);
+    }
+    $(".details", row).onclick = () => details(w);
+    return row;
   });
-  const cases = $$(".case");
-  function highlight(index) {
-    active = index;
-    buttons.forEach((b, i) =>
-      b.setAttribute("aria-pressed", String(i === index)),
-    );
-    if (!sheet.open) document.body.dataset.project = works[index].id;
-  }
   function jumpTo(i, animate = true) {
-    highlight(i);
     if (
       animate &&
       !window.dispatchEvent(
@@ -275,15 +261,10 @@
       )
     )
       return;
-    cases[i].scrollIntoView({ block: "center", behavior: "instant" });
+    cases[i].scrollIntoView({ block: "start", behavior: "instant" });
   }
-  highlight(0);
-  window.addEventListener("exhibit", (e) => highlight(e.detail));
-  const study = (position) =>
-    window.dispatchEvent(new CustomEvent("projectdemo", { detail: position }));
-
   let playback;
-  function simulation(steps) {
+  function simulation(steps, id) {
     const play = $("#play"),
       items = $$("li", sheet),
       last = steps.length - 1;
@@ -293,11 +274,14 @@
       position = 0;
     function show(progress) {
       position = progress;
+      window.dispatchEvent(
+        new CustomEvent("projectdemo", { detail: { id, p: position } }),
+      );
       const index = Math.min(last, Math.floor(progress));
-      const still = root.classList.contains("still");
-      if (!still) study(progress);
+      $("#meter").style.transform =
+        "scaleX(" + Math.min(1, progress / steps.length) + ")";
       if (index === current) return;
-      if (still) study(index + 1);
+
       current = index;
       items.forEach((item, j) => {
         item.classList.toggle("visited", j <= index);
@@ -305,7 +289,6 @@
         else item.removeAttribute("aria-current");
       });
       $("output", sheet).textContent = steps[index];
-      $("#readout").textContent = "0" + (index + 1) + " / 0" + steps.length;
     }
     function stop() {
       cancelAnimationFrame(playback);
@@ -350,33 +333,29 @@
         ctx.fillStyle = (i * 37) % 100 < rate ? "#ff724f" : "#8fefc1";
         ctx.fillRect((i % 25) * 37, Math.floor(i / 25) * 37, 29, 29);
       }
-      study(rate / 100);
     }
     range.oninput = paint;
     paint();
   }
   function details(w) {
-    document.body.dataset.project = w.id;
+    sheet.dataset.project = w.id;
     const steps = w.extra ? null : trace[w.id];
     const controls = steps
       ? `
-      <div class="readout"><output aria-live="polite">Ready to run</output>
-      <span id="readout" aria-hidden="true">00 / 0${steps.length}</span></div>
-      <ol aria-label="Simulation steps">${steps.map((step, i) => `<li><button aria-label="${i + 1}. ${step}" title="${step}"></button></li>`).join("")}</ol>
+      <canvas width="1120" height="160" id="sim-view" aria-hidden="true"></canvas><div class="readout"><output aria-live="polite">Ready to run</output>
+      <div class="meter"><i id="meter"></i></div></div>
+      <ol aria-label="Simulation steps">${steps.map((step, i) => `<li><button aria-label="${i + 1}. ${step}" title="${step}">${step}</button></li>`).join("")}</ol>
       <button id="play" class="btn">
         <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M6 4v16l14-8z"/></svg><span>${w.demo}</span>
       </button>`
       : w.extra;
     $("article", sheet).innerHTML = `
       <div class="project-heading">
-        <div class="label">${w.desc} ${w.date ? `<span>${w.date}</span>` : ""}</div>
         <h2 id="project-title">${w.name}</h2>
         <div class="actions">${source(w)} ${w.live ? url(w.live, "Live version") : ""}</div>
-        <p class="lead">${w.intro}</p>
+        <p class="lead">${w.intro}</p><p>${w.story}</p>
       </div>
       <div class="simulation">
-        <div class="serial" aria-hidden="true">RR / 0${works.indexOf(w) + 1}<span>Local simulation</span></div>
-        <div id="study" aria-hidden="true"><img src="assets/studio/${w.id}.webp" alt=""></div>
         <div class="controls">${controls}</div>
       </div>
       <div class="engineering">
@@ -387,8 +366,14 @@
       </div>`;
     sheet.showModal();
     $("article", sheet).scrollTop = 0;
-    if (steps) simulation(steps);
-    else traffic();
+    if (steps) {
+      simulation(steps, w.id);
+      if (!root.classList.contains("still")) $("#play").click();
+      else
+        window.dispatchEvent(
+          new CustomEvent("projectdemo", { detail: { id: w.id, p: 1 } }),
+        );
+    } else traffic();
   }
   sheet.onclose = () => {
     cancelAnimationFrame(playback);
@@ -421,9 +406,15 @@
     }
     if (current === 1 && ["ArrowLeft", "ArrowRight"].includes(e.key)) {
       const d = e.key === "ArrowRight" ? 1 : -1;
-      jumpTo((active + d + works.length) % works.length);
-      if (buttons.includes(document.activeElement))
-        buttons[active].focus({ preventScroll: true });
+      const active = cases
+        .slice(0, 3)
+        .findLastIndex(
+          (row) => row.getBoundingClientRect().top <= innerHeight * 0.5,
+        );
+      const next = (active + d + 3) % 3;
+      jumpTo(next);
+      if (document.activeElement.closest(".case"))
+        $(".details", cases[next]).focus({ preventScroll: true });
     }
   });
   function route() {
@@ -437,7 +428,9 @@
     if (hash === "internship") $("#experience").scrollIntoView();
   }
   window.addEventListener("hashchange", route);
-  route();
+  if (document.readyState === "complete") route();
+  else addEventListener("DOMContentLoaded", route, { once: true });
+  measure();
   let timeout;
   function toast(text) {
     const note = $("#toast");

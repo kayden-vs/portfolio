@@ -27,8 +27,8 @@ export function navigation() {
   addEventListener("seekproject", (e) => {
     if (!lenis) return;
     e.preventDefault();
-    const { top, height } = e.detail.getBoundingClientRect();
-    const delta = top + (height - innerHeight) / 2;
+    const { top } = e.detail.getBoundingClientRect();
+    const delta = top;
     lenis.scrollTo(scrollY + delta, {
       duration: Math.min(1.65, 0.44 + (0.34 * Math.abs(delta)) / innerHeight),
       easing: (x) => x * x * (3 - 2 * x),
@@ -39,7 +39,7 @@ export function navigation() {
     if (!lenis || !link || e.metaKey || e.shiftKey || e.altKey || e.ctrlKey)
       return;
     const section = document.getElementById(link.hash.slice(1));
-    if (!section?.matches("main section")) return;
+    if (!section?.matches("main section, .case")) return;
     e.preventDefault();
     if (link.hash !== location.hash) history.pushState(null, "", link.hash);
     const distance = Math.abs(section.getBoundingClientRect().top);

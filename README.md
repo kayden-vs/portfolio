@@ -1,41 +1,44 @@
 # Rohit Kumar Roy
 
-A scroll-driven backend engineering portfolio. The 3D portrait, five project miniatures, ID pass, keyboard, marble run and headphones share a WebGL renderer. A second transparent canvas draws the red cable between them.
+A scroll-driven backend engineering portfolio. The river, lighthouse, sky, ink landscape, office, observatory, paper and tree use generated WebP scenery. The portrait is Rohit’s own photo. The motion runs in the browser without a video download.
 
 ## Preview
 
-The checked-in scripts work on a static HTTP host. From the repository root run
+Serve the checked-in files from the repository root and open [the portfolio](http://127.0.0.1:4173/).
 
 ```sh
 python3 -m http.server 4173 --bind 127.0.0.1
 ```
 
-Open [the site](http://127.0.0.1:4173/). Opening the HTML file directly or using a browser without WebGL 2 shows stills rendered from the same scene.
-
 ## Explore
 
-- Click the portrait, the headphones in Contact or the header waveform to start or stop the locally synthesized electric piano. Music starts muted.
-- Scroll through the five projects to advance their simulations. Scroll back to rewind. The project index and left and right arrow keys jump between projects. Click a model or use the demo link beside GitHub for additional controls and notes. Pause, replay or select an individual step in Relay, Zaraba, JobRadar and CipherBin. Sentinel-Proxy has an adjustable traffic example.
-- The Journalyst pass turns as it scrolls past. Click to turn it by hand or drag to swing it.
-- Hover or tap a key to read its name above the keyboard. Hover a skill in the list to find its key. With the board focused, use the arrows to explore, Enter or Space to press and Escape to clear. While Skills is in view, repeat a letter to cycle through matching keys.
-- Open Source groups contributions by repository in order of latest merge. The marble run tracks the current pull request. Each summary links to GitHub. The [verification notes](docs/contributions.md) cover the changes and tests.
-- Use the footer to pause motion. The setting persists locally, and system reduced motion takes precedence.
-- The contact form uses the existing Formspree endpoint. A failed submission preserves the text and provides the email address.
+- The waveform toggles locally synthesized electric piano. Music starts muted.
+- Scroll through Relay, Zaraba and JobRadar. Each project reveals a second paragraph as it scrolls. The left and right arrow keys move between features. The demo links open simulations with individual steps, pause and replay.
+- Open source groups 12 merged pull requests by repository. Each pull request has a crane in the ink landscape. Scrolling, hovering or focusing a link brings its crane forward. See the [verification notes](docs/contributions.md).
+- Experience covers Journalyst. In Skills, five constellations map the 32 skills. Hover a word or tap a star to find its match. With the chart focused, use left and right to move within a group or up and down to change group. Enter or Space plays a note when music is enabled. Type an initial to cycle through matching skills and Escape to clear.
+- The Archive keeps Sentinel-Proxy and CipherBin available along with the traffic slider and snippet simulation. Project detail URLs use hashes such as `#project-relay`.
+- The contact form uses the existing Formspree endpoint. Failed submissions preserve the message. The footer can pause motion across visits. System reduced motion takes precedence.
 
 ## Development
 
-Use Node.js 22.12 or newer and npm. Run `npm ci`, then `npm run dev` to build and serve the repository.
+Use Node.js 22.12 or newer. Run `npm ci` followed by `npm run dev` to build and serve locally.
 
 | Task | Command |
 | --- | --- |
-| Bundle the 3D scene and scroll handler after a source edit | `npm run build` |
-| Regenerate ambient occlusion before building after a geometry change | `npm run bake` |
-| Bake only the keyboard and ID pass | `npm run bake -- keys badge` |
-| Render the fallback images using a running local server | `npm run posters` |
-| Check interactions, layouts, forms, rendering pauses and browser fallbacks | `npm test` |
-| Capture the desktop and mobile sections | `npm run preview` |
-| Record the site in Chromium | `npm run walkthrough` |
+| Bundle the browser code into assets/studio/site.js | `npm run build` |
+| Check animations, navigation, responsive layouts, form feedback and fallback behavior | `npm test` |
+| Capture desktop and mobile screenshots | `npm run preview` |
+| Export a 30 fps MP4 with a fixed animation clock | `npm run walkthrough` |
 
-The browser scripts expect the local server above. They use Playwright and Chromium. Run `npx playwright install chromium` if needed, including the FFmpeg runtime used for recordings. The environment variables `PORTFOLIO_URL` and `CHROMIUM_PATH` override the defaults. Tests intercept contact form requests. Captures stay in `artifacts/studio/`.
+The browser scripts use Playwright and the running local server. Install Chromium with `npx playwright install chromium` if necessary. The environment variables `PORTFOLIO_URL` and `CHROMIUM_PATH` override the defaults. Tests intercept form submissions. Exports stay in `artifacts/studio/`. MP4 export requires FFmpeg with libx264 on PATH.
 
-Edit `index.html` for the profile and contribution copy, `app.js` for the project data and interactions, `styles.css` for layout, and `soundtrack.js` for the score. The [studio notes](docs/studio.md) cover the scene, materials, motion and sources. The static host serves `assets/studio/site.js` for the page and `assets/studio/renderer.js` for WebGL. Rebuild both with `npm run build` after editing `src/`.
+## Scenes
+
+- `src/studio.js` controls the frame clock, cropping, visibility and scroll transitions. Text, links and dialogs remain native HTML.
+- The hero image is present in the HTML before JavaScript runs. Only transparent Canvas 2D effects are added to it. `src/weather.js` draws the kite, glints, lantern, leaves and sunlit dust. The tree is the only WebGL surface, and the original image remains underneath.
+- `src/flight.js` projects a folding glider and turns market marks into a flock. `src/camera.js` maps scroll position to the exposure and framing of each scene.
+- `src/signals.js` draws the order book and archive engraving. `src/flock.js` shares the bird’s coordinates with its tracking rectangle.
+- `src/ink.js` animates the cranes. `src/constellations.js` holds the star coordinates, used for both rendering and hit testing.
+- `src/demo.js` renders project diagrams from the simulation playhead in `app.js`.
+
+The earlier 3D assets and their bake tools remain in the repository for reference. They are outside the active browser bundle.

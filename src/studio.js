@@ -1,434 +1,304 @@
+import { demo } from "./demo";
 import { navigation } from "./scroll";
 import { setupKeyboard } from "./keyboard-controls";
+import { night, stars } from "./constellations";
+import { ink } from "./ink";
+import { compose } from "./camera";
+import { flightLayer } from "./flight";
 
-import { direct } from "./direction";
+import { orders, engraving } from "./signals";
+import { river, coast, office, tree, water } from "./weather";
+import { sky } from "./flock";
+
+import { min, max, abs, smooth, clamp, mix } from "./graphics";
+
 navigation();
-const rendererURL = new URL("renderer.js", document.currentScript.src);
-const { abs, min, max, PI } = Math;
-const clamp = (v, lo, hi) => max(lo, min(v, hi));
-const damp = (a, b, rate, dt) => b + (a - b) * Math.exp(-rate * dt);
+demo();
+const all = (s) => Array.from(document.querySelectorAll(s));
+const one = (s) => document.querySelector(s);
 const still = () => document.documentElement.classList.contains("still");
-const stages = new Map(
-  [...document.querySelectorAll(".stage")].map((el) => [
-    el.id,
-    { el, dirty: true, rotate: 0, angle: 0, twist: 0, velocity: 0, press: -5 },
-  ]),
-);
-const motion = direct(stages);
-const contributions = document.querySelectorAll(".pr");
-const middleContribution = (contributions.length - 1) / 2;
-const dialogs = [...document.querySelectorAll("dialog")];
-const pointer = { x: 0, y: 0 };
-let worker,
-  local,
-  raf,
-  pending = false,
-  busy = false,
-  running = false,
-  rectsDirty = true,
-  previous = 0,
-  lastY = scrollY,
-  velocity = 0,
-  t = 0,
-  playTime = 0,
-  x = 0,
-  y = 0,
-  pr = null,
-  skill = null,
-  held = null,
-  key = -1,
-  demo = null;
+const compact = matchMedia("(max-aspect-ratio:11/10),(max-width:740px)");
+const art = { river, coast, orders, sky, office, tree, ink, night, engraving };
+const fly = flightLayer();
 
-function redraw(id) {
-  if (id) stages.get(id).dirty = true;
-  if (!raf && !pending && running) raf = requestAnimationFrame(render);
-}
-
-function resize() {
-  rectsDirty = true;
-  for (const stage of stages.values()) stage.dirty = true;
-  redraw();
-}
-
-function fallback() {
-  running = false;
-  document.body.classList.add("flat");
-  for (const id of ["keys", "merge"]) stages.get(id).el.disabled = true;
-}
-
-function present(id, image, centers) {
-  if (centers) updateSwitches(centers);
-  const stage = id.startsWith("study-") ? demo : stages.get(id);
+const about = one("#about");
+const album = one(".album");
+let aboutTop, albumOffset;
+const links = all(".pr");
+const header = one("header");
+let hover,
+  nearest,
+  readLayout = true,
+  redraw = true,
+  last = 0,
+  raf = 0,
+  mouseX = 0,
+  mouseY = 0;
+const board = one("#keys");
+let selected = -1,
+  group = null;
+const rows = all("#skills dl>div");
+const centers = setupKeyboard(board, (index, category, play) => {
+  selected = index;
+  group = category;
+  const tag = board.querySelector(".key-label");
+  if (index >= 0) {
+    tag.style.left = clamp(stars[index][0] / 100) * 100 + "%";
+    tag.style.translate =
+      stars[index][0] > 70
+        ? "-90% 10px"
+        : stars[index][0] < 28
+          ? "-15% 10px"
+          : "-50% 10px";
+    tag.style.top = stars[index][1] + "%";
+  }
+  if (play) dispatchEvent(new CustomEvent("chime", { detail: category }));
+  invalidate();
+});
+centers(stars.flatMap((pair) => pair.map((n) => n / 100)));
+const shots = all(".land,.archive-art").map((el) => {
+  const name = el.dataset.art || "engraving";
+  const scene = el.closest("section,article");
+  const frame = scene.querySelector(".frame,.scroll-painting");
+  let img;
   if (
-    !stage ||
-    (stage === demo &&
-      (id !== "study-" + stage.project || !stage.el.isConnected))
+    ["river", "tree", "office", "coast", "sky", "ink", "night"].includes(name)
   ) {
-    image.close?.();
-    return;
+    img = el.querySelector("img") || new Image();
+    img.alt = "";
+    img.fetchPriority = name === "river" ? "high" : "low";
+    img.onload = () => invalidate(true);
+    if (!img.src) {
+      img.src = "assets/scenes/" + name + ".webp";
+      el.append(img);
+    }
   }
-  if (!stage.surface) {
-    const surface = document.createElement("canvas");
-    surface.className = "model";
-    surface.setAttribute("aria-hidden", "true");
-    stage.surface = surface;
-    stage.ctx = surface.getContext(worker ? "bitmaprenderer" : "2d");
-    (stage.el.querySelector(".portrait") || stage.el).prepend(surface);
-  }
-  const { surface, ctx } = stage;
-  if (surface.width !== image.width || surface.height !== image.height) {
-    surface.width = image.width;
-    surface.height = image.height;
-  }
-  if (worker) ctx.transferFromImageBitmap(image);
-  else {
-    ctx.clearRect(0, 0, image.width, image.height);
-    ctx.drawImage(image, 0, 0);
-  }
-  if (!document.body.classList.contains("ready"))
-    document.body.classList.add("ready");
-}
+  const canvas = document.createElement("canvas");
+  const c = canvas.getContext("2d");
+  el.append(canvas);
+  return {
+    el,
+    name,
+    scene,
+    frame,
+    img,
+    canvas,
+    c,
+    copy: frame?.querySelector(".copy") || scene.querySelector(".oss-body"),
+    strip: frame?.querySelector(".strip"),
+    paragraphs: scene.querySelectorAll(".summary p"),
+    t: 0,
+    px: 0,
+    py: 0,
+    visible: false,
+  };
+});
 
-function receive(data) {
-  if (data.started || data.restored) {
-    running = true;
-    document.body.classList.remove("flat");
-    for (const id of ["keys", "merge"]) stages.get(id).el.disabled = false;
-    resize();
-  } else if (data.image) present(data.id, data.image, data.centers);
-  else if (data.done) {
-    busy = false;
-    if (pending) render();
-  } else if (data.dirty) redraw(data.dirty);
-  else if (data.lost) fallback();
-  else if (data.unavailable) startLocal();
-}
+function layout() {
+  aboutTop = about.getBoundingClientRect().top + scrollY;
+  albumOffset = album.offsetTop;
 
-async function startLocal() {
-  worker?.terminate();
-  worker = null;
-  busy = pending = false;
-  try {
-    const { createRenderer } = await import(rendererURL.href);
-    local = createRenderer(document.createElement("canvas"), receive, present);
-    if (local) receive({ started: true });
-    else fallback();
-  } catch {
-    fallback();
+  for (const s of shots) {
+    const { el, scene, frame } = s;
+    const bounds = scene.getBoundingClientRect();
+    if (s.paragraphs.length) {
+      s.offset = s.paragraphs[0].offsetHeight - s.paragraphs[1].offsetHeight;
+      s.sources = s.frame.querySelector(".sources");
+    }
+    s.top = bounds.top + scrollY;
+    s.height = bounds.height;
+    s.frameH = frame?.offsetHeight || innerHeight;
+    s.phone = compact.matches;
+    const w = el.offsetWidth,
+      h = el.offsetHeight;
+    if (s.w !== w || s.h !== h || s.scale !== devicePixelRatio) {
+      s.scale = devicePixelRatio;
+      s.w = w;
+      s.h = h;
+      s.dpr = min(devicePixelRatio, 2.5, 3840 / w, 2560 / h);
+
+      s.dirty = true;
+    }
+    if (s.name === "night") {
+      s.chart = {
+        left: board.offsetLeft,
+        top: board.offsetTop,
+        width: board.offsetWidth,
+        height: board.offsetHeight,
+      };
+    }
+    const k = max(w / 1586, h / 992),
+      bw = k * 1586,
+      bh = k * 992;
+    const focal =
+      {
+        river: s.phone ? 0.86 : 0.5,
+        office: 0.86,
+        coast: s.phone ? 0.853 : 0.69,
+        ink: s.phone ? 0.04 : 0.74,
+        night: 0.92,
+        tree: s.phone ? 0.24 : 0,
+      }[s.name] ?? 0.5;
+    s.box = { x: (w - bw) * focal, y: (h - bh) * 0.5, w: bw, h: bh, k };
+    if (s.img) s.img.style.objectPosition = focal * 100 + "% 50%";
   }
+  for (const link of links) {
+    const b = link.getBoundingClientRect();
+    link.center = b.top + scrollY + b.height * 0.5;
+  }
+  readLayout = false;
 }
-
-function start() {
-  if (location.protocol === "file:") return fallback();
-  if (
-    typeof OffscreenCanvas !== "undefined" &&
-    OffscreenCanvas.prototype.transferToImageBitmap &&
-    typeof Worker !== "undefined" &&
-    document.createElement("canvas").getContext("bitmaprenderer")
-  ) {
+function select(s, dt, frozen) {
+  const top = scrollY;
+  const eye = top + s.h * 0.49;
+  const best = links.reduce((a, b) =>
+    abs(b.center - eye) < abs(a.center - eye) ? b : a,
+  );
+  const next = hover && abs(hover.center - eye) < s.h * 0.49 ? hover : best;
+  if (nearest !== next) {
+    nearest?.classList.remove("active");
+    next.classList.add("active");
+    nearest = next;
+  }
+  const target = links.indexOf(next);
+  s.focus =
+    frozen || s.focus == null
+      ? target
+      : mix(s.focus, target, 1 - Math.exp(-dt * 6));
+}
+function paint(s, dt, frozen) {
+  const { w, h, dpr, canvas, c, img } = s;
+  if (s.dirty) {
+    canvas.width = Math.round(w * dpr);
+    canvas.height = Math.round(h * dpr);
+    s.dirty = false;
+  }
+  if (!s.waterTried && s.name === "tree" && img.naturalWidth) {
+    s.waterTried = true;
     try {
-      worker = new Worker(rendererURL, { type: "module" });
-      worker.onmessage = ({ data }) => receive(data);
-      worker.onerror = () => (running ? fallback() : startLocal());
-      return;
+      s.shader = water(s.el, img);
     } catch {}
   }
-  startLocal();
+  s.shader?.(s);
+  if (s.name === "ink") select(s, dt, frozen);
+  if (s.name === "night") {
+    Object.assign(s, { selected, group, dt, frozen });
+    const active = group ?? Math.min(4, Math.floor(s.progress * 5));
+    rows.forEach((r, i) => r.classList.toggle("lit", active === i));
+  }
+  c.save();
+  c.setTransform(dpr, 0, 0, dpr, 0, 0);
+  c.clearRect(0, 0, w, h);
+  art[s.name](s);
+  c.restore();
 }
 
-const playChime = (detail) =>
-  window.dispatchEvent(new CustomEvent("chime", { detail }));
-const board = stages.get("keys");
-const updateSwitches = setupKeyboard(board.el, (index, category, play) => {
-  key = index;
-  skill = category;
-  board.press = play ? t : -5;
-  if (play) playChime(category);
-  redraw("keys");
-});
-contributions.forEach((link, i) => {
-  const point = () => {
-    pr = i;
-    redraw("merge");
-  };
-  const clear = () => {
-    if (pr === i) pr = null;
-    redraw("merge");
-  };
-  link.addEventListener("pointerenter", point);
-  link.addEventListener("pointerleave", clear);
-  link.addEventListener("focus", point);
-  link.addEventListener("blur", clear);
-});
-
-for (const [id, m] of stages) {
-  const { el } = m;
-  if (id === "keys") continue;
-  const machine = !!el.dataset.model;
-  let ignore = false;
-  if (id === "badge" || id === "merge" || machine) {
-    el.addEventListener("pointerdown", (e) => {
-      if (e.button || !e.isPrimary || !running) return;
-      ignore = false;
-      held = {
-        m,
-        x: e.clientX,
-        width: el.clientWidth,
-        tilt: m.twist,
-        angle: m.angle,
-        pointer: e.pointerId,
-        time: e.timeStamp,
-      };
-      el.setPointerCapture(e.pointerId);
-    });
-    el.addEventListener("pointermove", (e) => {
-      if (held?.pointer !== e.pointerId || held.m !== m) return;
-      const dx = (e.clientX - held.x) / held.width;
-      if (!ignore && abs(dx) < 0.012) return;
-      ignore = true;
-      if (id === "badge") m.twist = clamp(held.tilt + dx * 1.54, -0.62, 0.62);
-      else if (machine) {
-        const next = held.angle + dx * 7;
-        const seconds = clamp((e.timeStamp - held.time) / 1000, 0.004, 0.096);
-        const spin = clamp((next - m.angle) / seconds, -16, 16);
-        m.velocity = damp(m.velocity, spin, 31, seconds);
-        m.rotate = m.angle = next;
-        held.time = e.timeStamp;
-      } else m.rotate = m.angle = held.angle + dx * 7;
-      redraw(id);
-    });
-    function release(e) {
-      if (held?.pointer !== e.pointerId) return;
-      if (machine && ignore && !still()) {
-        // A slow turn rests on the front or back. A flick carries through.
-        m.velocity *= Math.exp(-Math.max(0, e.timeStamp - held.time) / 87);
-        const turn = abs(m.velocity) > 6 ? 2 * PI : PI;
-        m.rotate = turn * Math.round((m.angle + 0.213 * m.velocity) / turn);
-      } else {
-        if (id === "merge" && ignore && !still())
-          m.rotate = 2 * PI * Math.round(m.angle / (2 * PI));
-        m.velocity = 0;
+function draw(now) {
+  raf = 0;
+  const dt = min(0.07, (now - last) * 0.001);
+  last = now;
+  const frozen = still() || !!one("dialog[open]");
+  if (readLayout) layout();
+  const top = scrollY,
+    screen = innerHeight;
+  let visible = false;
+  let night = false;
+  for (const s of shots) {
+    const y = Math.round(s.top - top);
+    const bottom = y + Math.round(s.height);
+    if (y >= screen || bottom <= 0) {
+      if (s.visible && s.frame) {
+        s.frame.style.transform = "";
+        s.el.style.transform = "";
+        s.frame.style.maskImage = "";
+        s.frame.style.opacity = "";
+        s.frame.style.pointerEvents = "";
+        if (s.name === "ink") s.scene.style.backgroundColor = "";
       }
-      held = null;
-      redraw(id);
-    }
-    el.addEventListener("lostpointercapture", release);
-    if (machine) {
-      el.addEventListener(
-        "click",
-        (e) => {
-          if (ignore && e.detail) e.stopImmediatePropagation();
-        },
-        true,
-      );
+      if (!s.dirty && (y > screen * 2 || bottom < -screen)) {
+        s.canvas.width = 1;
+        s.canvas.height = 1;
+        s.dirty = true;
+      }
+      s.visible = false;
       continue;
     }
-  }
-  el.addEventListener("click", (e) => {
-    if (ignore && e.detail) return;
-    if (id === "badge" && document.body.classList.contains("flat")) {
-      el.setAttribute("aria-pressed", el.classList.toggle("backside"));
-      return;
+    const active = y < screen && bottom > 0;
+    if (y <= screen * 0.14 && s.scene.classList.contains("dark")) night = true;
+    const tail = bottom - s.frameH;
+    s.progress = clamp(-y / max(1, s.height - min(screen, s.frameH)));
+    s.entry = still() ? 0 : clamp(y / screen);
+    s.exit = still() ? 0 : clamp(-(tail + max(0, s.frameH - screen)) / screen);
+    if (redraw || !s.visible) {
+      compose(s, y, tail, still());
+      if (
+        s.scene.matches(".case") &&
+        y <= screen * 0.45 &&
+        bottom > screen * 0.45
+      )
+        document.body.dataset.project = s.scene.id.slice(5);
     }
-    m.press = t;
-    if (id === "badge") {
-      m.rotate += PI;
-      el.setAttribute(
-        "aria-pressed",
-        String(Math.round(m.rotate / PI) % 2 === 1),
-      );
-      playChime(2);
+    if (!frozen) {
+      s.t += dt;
+      s.px = mix(s.px, mouseX, dt * 3);
+      s.py = mix(s.py, mouseY, dt * 3);
     }
-    if (id === "merge") {
-      m.rotate += still() ? PI / 2 : PI * 2;
-      playChime(3);
-    }
-    redraw(id);
-  });
-}
-
-addEventListener("pointermove", (e) => {
-  if (e.pointerType === "touch" || still()) return;
-  pointer.x = (e.clientX / innerWidth) * 2 - 1;
-  pointer.y = (e.clientY / innerHeight) * 2 - 1;
-});
-document.addEventListener("pointerleave", () => {
-  pointer.x = pointer.y = 0;
-});
-// Request a frame only when the simulation changes. The rest of the
-// portfolio stays frozen, including the model behind the dialog.
-const notes = document.querySelector("#project");
-addEventListener("projectdemo", ({ detail }) => {
-  const el = document.querySelector("#study");
-  if (!el || !running) return;
-  if (demo?.el !== el) demo = { el, project: document.body.dataset.project };
-  demo.position = detail;
-  demo.dirty = true;
-  redraw();
-});
-notes.addEventListener("close", () => {
-  demo = null;
-});
-addEventListener("motionchange", resize);
-addEventListener("resize", resize);
-addEventListener("scroll", () => redraw(), { passive: true });
-new ResizeObserver(resize).observe(document.querySelector("main"));
-document.fonts.ready.then(resize);
-function resume() {
-  previous = 0;
-  redraw();
-}
-document.addEventListener("visibilitychange", resume);
-for (const dialog of dialogs) dialog.addEventListener("close", resume);
-
-function measure() {
-  for (const m of stages.values()) {
-    // Exclude the scroll-driven zoom from the dimensions of the backing
-    // buffer. Otherwise resizing far from the top under-samples the art.
-    m.top = 0;
-    for (let node = m.el; node; node = node.offsetParent)
-      m.top += node.offsetTop;
-    m.size = m.el.offsetWidth;
-    m.bottom = Math.min(
-      m.top + m.size,
-      m.el.closest("section").getBoundingClientRect().bottom + scrollY,
-    );
+    if (!s.visible || s.dirty || !frozen || redraw) paint(s, dt, frozen);
+    s.visible = true;
+    visible ||= active;
   }
-  rectsDirty = false;
-}
-
-function submit(frame) {
-  if (worker) {
-    busy = true;
-    worker.postMessage(frame);
-  } else local.render(frame);
-}
-
-function render() {
-  raf = null;
-  pending = false;
-  if (!running || document.hidden) return;
-  const covered = dialogs.some((d) => d.open);
-  if (covered && !demo?.dirty && document.body.classList.contains("ready"))
-    return;
-  // Keep at most one frame in flight. While it renders, scrolling and input
-  // stay live, and the next request takes only the most recent positions.
-  if (busy) {
-    pending = true;
-    return;
+  if (redraw) {
+    const y = aboutTop - top;
+    const f = still() ? 0 : clamp((y + albumOffset) / screen - 0.22);
+    const progress = still() ? 0 : clamp(y / screen);
+    about.style.setProperty("--dawn", smooth(progress).toFixed(3));
+    album.style.transform =
+      f > 0 ? `translate3d(0,${f * 32}px,0) rotate(${-f * 10}deg)` : "";
   }
-  if (notes.open && demo?.dirty) {
-    demo.dirty = false;
-    submit({
-      views: [{ id: "study-" + demo.project, size: demo.el.clientWidth }],
-      project: demo.project,
-      demo: demo.position,
-      dpr: devicePixelRatio,
-      paused: still(),
+  fly(shots, still());
+  header.classList.toggle(
+    "night",
+    night || document.body.dataset.page === "skills",
+  );
+  redraw = false;
+  if (!frozen && visible && !document.hidden) raf = requestAnimationFrame(draw);
+}
+function invalidate(layout = false) {
+  readLayout ||= layout;
+  redraw = true;
+  if (!raf) raf = requestAnimationFrame(draw);
+}
+for (const link of links) {
+  for (const event of ["focus", "pointerenter"])
+    link.addEventListener(event, (e) => {
+      if (e.pointerType === "touch") return;
+      hover = link;
+      invalidate();
     });
-    return;
-  }
-  const now = performance.now();
-  if (rectsDirty) measure();
-  else if (scrollY !== lastY) {
-    // The track stays alongside the visible contribution.
-    const merge = stages.get("merge");
-    merge.top = merge.el.getBoundingClientRect().top + scrollY;
-    merge.bottom = merge.top + merge.size;
-  }
-  const paused = still();
-  const dt = previous ? clamp((now - previous) / 1000, 0.001, 0.1) : 1 / 60;
-  previous = now;
-  if (!paused) t += dt;
-  const listening = document.body.classList.contains("listening");
-  if (!listening) playTime = t;
-  const beat =
-    listening && !paused
-      ? 0.5 - 0.5 * Math.cos((t - playTime) * PI * 2 * 1.2)
-      : 0;
-  x = paused ? 0 : damp(x, pointer.x, 8.5, dt);
-  y = paused ? 0 : damp(y, pointer.y, 8.5, dt);
-  const top = scrollY,
-    h = innerHeight;
-  velocity = paused
-    ? 0
-    : damp(velocity, clamp((top - lastY) / (h * dt), -3, 3), 9, dt);
-  lastY = top;
-  const views = [];
-  for (const [id, m] of stages) {
-    const rel = m.top - top,
-      size = m.size;
-    if (!size || (paused && !m.dirty)) continue;
-    // Prepare one frame just ahead of the viewport, including the first
-    // texture upload. Only visible stages continue animating.
-    const margin = m.el.dataset.model
-      ? h * 0.24
-      : m.dirty && !m.surface
-        ? min(240, h * 0.25)
-        : 0;
-    if (rel >= h + margin || m.bottom <= top - margin) continue;
-    const page =
-      id === "avatar"
-        ? clamp(-top / h, -1, 0)
-        : clamp((rel + size / 2 - h / 2) / (0.56 * (h + size)), -1, 1);
-    if (m.el.dataset.model && !paused) {
-      if (held?.m !== m) {
-        // Closed form of a critically damped spring. The same flick settles
-        // over the same time on a 60 Hz touchscreen and a 120 Hz trackpad.
-        const delta = m.angle - m.rotate;
-        const c = m.velocity + 9 * delta;
-        const decay = Math.exp(-9 * dt);
-        m.angle = m.rotate + (delta + dt * c) * decay;
-        m.velocity = (m.velocity - 9 * dt * c) * decay;
-      }
-    } else m.angle = paused ? m.rotate : damp(m.angle, m.rotate, 7.5, dt);
-    if (id === "badge" && held?.m !== m) {
-      if (paused) m.twist = m.velocity = 0;
-      else {
-        m.velocity += (-71 * m.twist - 6.45 * m.velocity + velocity * 5.8) * dt;
-        m.twist += m.velocity * dt;
-      }
-    }
-    if (id === "merge") {
-      const target =
-        pr === null
-          ? 0
-          : ((pr - middleContribution) / max(1, middleContribution)) * 0.57;
-      m.twist = paused ? target : damp(m.twist, target, 7, dt);
-    }
-    m.dirty = false;
-    views.push({
-      id,
-      size,
-      page,
-      angle: m.angle,
-      twist: m.twist,
-      age: t - m.press,
-      model: m.el.dataset.model,
-      cue: paused ? null : m.cue,
-      speed: velocity,
+  for (const event of ["blur", "pointerleave"])
+    link.addEventListener(event, () => {
+      if (hover === link) hover = null;
+      invalidate();
     });
-  }
-  if (!views.length) {
-    previous = 0;
-    document.body.classList.add("ready");
-    return;
-  }
-  const frame = {
-    views,
-    t,
-    dt,
-    x,
-    y,
-    beat,
-    paused,
-    skill: skill ?? motion.skill,
-    key,
-    dpr: devicePixelRatio,
-    project: document.body.dataset.project,
-  };
-  submit(frame);
-  if (!paused && !covered) redraw();
 }
-
-start();
+addEventListener(
+  "pointermove",
+  (e) => {
+    if (e.pointerType === "touch") return;
+    mouseX = (e.clientX / innerWidth) * 2 - 1;
+    mouseY = (e.clientY / innerHeight) * 2 - 1;
+  },
+  { passive: true },
+);
+addEventListener("scroll", () => invalidate(), { passive: true });
+addEventListener("resize", () => invalidate(true));
+addEventListener("motionchange", () => invalidate(true));
+document.addEventListener("visibilitychange", () => invalidate());
+all("dialog").forEach((el) =>
+  el.addEventListener("close", () => invalidate(true)),
+);
+const observer = new ResizeObserver(() => invalidate(true));
+all("main section,.frame").forEach((el) => observer.observe(el));
+document.fonts.ready.then(() => invalidate(true));
+invalidate(true);
+document.body.classList.add("ready");

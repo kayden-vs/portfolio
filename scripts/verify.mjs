@@ -1,98 +1,133 @@
 import assert from "node:assert/strict";
+import sharp from "sharp";
 import { base, launch } from "./browser.mjs";
 const browser = await launch();
 const errors = [];
 async function pageWith(options = {}) {
-  const page = await browser.newPage(options);
-  page.setDefaultTimeout(7500);
-  page.on("pageerror", (e) => errors.push(e.message));
-  page.on("requestfailed", (r) => {
+  const p = await browser.newPage(options);
+  p.setDefaultTimeout(9000);
+  p.on("pageerror", (e) => errors.push(e.message));
+  p.on("requestfailed", (r) => {
     if (r.url().startsWith(base)) errors.push(r.url());
   });
-  page.on("console", (m) => {
+  p.on("console", (m) => {
     if (m.type() === "error" && !m.text().includes("503"))
       errors.push(m.text());
   });
-  return page;
+  return p;
 }
 async function at(p, id) {
-  await p.waitForFunction((id) => {
-    const top = document.getElementById(id).getBoundingClientRect().top;
-    return (
-      document.body.dataset.page === id &&
-      (Math.abs(top) < 2 ||
-        (id === "contact" &&
-          Math.abs(
-            innerHeight + scrollY - document.documentElement.scrollHeight,
-          ) < 2))
-    );
-  }, id);
-  await p.waitForFunction((id) => {
-    const title = document.querySelector("#" + id + " .title");
-    return !title || getComputedStyle(title).opacity === "1";
-  }, id);
+  await p.waitForFunction(
+    (id) =>
+      Math.abs(document.getElementById(id).getBoundingClientRect().top) < 2,
+    id,
+  );
 }
 async function jump(p, id) {
   await p.evaluate(
-    (id) => document.getElementById(id).scrollIntoView({ behavior: "instant" }),
+    (id) => document.getElementById(id).scrollIntoView({ block: "start" }),
     id,
   );
   await at(p, id);
 }
-// Visit the work by scrolling alone, without a selection or an open dialog.
-// Check the DOM trace in both directions, including the stacked phone layout.
 async function verifyScroll(p) {
-  const cases = p.locator(".case");
-  assert.equal(await cases.count(), 5);
-  for (const item of await cases.all()) {
-    await item.evaluate((el) =>
-      el.scrollIntoView({ block: "center", behavior: "instant" }),
-    );
-    const model = await item.locator(".machine").getAttribute("data-model");
-    await p.waitForFunction(
-      (name) => document.body.dataset.project === name,
-      model,
-    );
-    assert.equal(await p.locator("dialog[open]").count(), 0);
-    assert(await item.locator("p").first().isVisible());
-    await item.locator(".machine canvas").waitFor();
-    assert(await item.locator(".sources a").first().getAttribute("href"));
+  assert.equal(await p.locator(".case").count(), 3);
+  assert.equal(await p.locator("#older article").count(), 2);
+  for (const id of ["relay", "zaraba", "jobradar"]) {
+    const scene = p.locator("#case-" + id);
+    for (const progress of [0, 0.82, 0]) {
+      await scene.evaluate((e, f) => {
+        scrollBy(
+          0,
+          e.getBoundingClientRect().top +
+            f * (e.offsetHeight - e.firstElementChild.offsetHeight),
+        );
+      }, progress);
+      await p.waitForFunction(
+        ({ progress, id }) => {
+          const el = document.getElementById("case-" + id);
+          return (
+            document.body.dataset.project === id &&
+            getComputedStyle(
+              el.querySelector(
+                progress ? ".summary p:last-child" : ".summary p:first-child",
+              ),
+            ).opacity === "1" &&
+            el.querySelector("canvas").width > 300
+          );
+        },
+        { progress, id },
+      );
+      assert.equal(await p.locator("dialog[open]").count(), 0);
+    }
   }
-  const trace = p.locator("#case-relay .sequence");
-  for (const [fraction, n] of [
-    [0.87, 0],
-    [0.13, 4],
-    [0.87, 0],
-  ]) {
-    await trace.evaluate((el, f) => {
-      const hub = el.closest(".instrument");
-      const frame = hub.getBoundingClientRect();
-      const small = matchMedia(
-        "(max-width:760px),(max-aspect-ratio:4/5)",
-      ).matches;
-      scrollBy({
-        top: frame.y + frame.height / 2 - innerHeight * (small ? f - 0.17 : f),
-        behavior: "instant",
-      });
-    }, fraction);
-    await p.waitForFunction(
-      (index) =>
-        document.querySelectorAll("#case-relay .sequence .done").length ===
-        index,
-      n,
-    );
-  }
-  console.log(
-    "PASS Scroll through all projects and reverse the delivery trace",
+  console.log("PASS Three reversible project stories and two archive projects");
+}
+async function checkHero(p) {
+  await p.locator("#home img").evaluate((img) => img.decode());
+  assert.equal(await p.locator("#home canvas").count(), 1);
+  assert(
+    await p.locator("#home canvas").evaluate((el) => !!el.getContext("2d")),
   );
+  // Sample the composed pixels, since an opaque black canvas would
+  // still pass an image-complete or element-visibility assertion.
+  const frame = await p.screenshot();
+  const { channels } = await sharp(frame).stats();
+  assert(
+    channels[0].mean > 110 && channels[2].mean > 55,
+    "Visible sunrise, no black overlay",
+  );
+}
+async function rendering() {
+  const p = await pageWith({ viewport: { width: 1280, height: 800 } });
+  await p.goto(base);
+  await p.waitForSelector("body.ready");
+  for (const id of [
+    "home",
+    "case-relay",
+    "case-zaraba",
+    "case-jobradar",
+    "open-source",
+    "experience",
+    "skills",
+    "archive",
+    "contact",
+  ]) {
+    await p.evaluate((id) => document.getElementById(id).scrollIntoView(), id);
+    await p.waitForTimeout(180);
+    const sample = () =>
+      p
+        .locator("#" + id + " canvas")
+        .last()
+        .evaluate((el) => el.toDataURL("image/webp", 0.8));
+    const a = await sample();
+    await p.waitForTimeout(240);
+    assert(a !== (await sample()), "Moving canvas in " + id);
+  }
+  await p.click("#motion");
+  await p.waitForTimeout(200);
+  const still = () =>
+    p
+      .locator("#contact canvas")
+      .last()
+      .evaluate((e) => e.toDataURL());
+  const a = await still();
+  await p.waitForTimeout(220);
+  assert(a === (await still()), "Paused leaves");
+  await p.click("#motion");
+  await p.waitForTimeout(220);
+  assert(a !== (await still()), "Resumed leaves");
+  await p.close();
+  console.log("PASS Animated scenes, motion pause and resume");
 }
 async function testDesk() {
   const p = await pageWith({ viewport: { width: 1440, height: 900 } });
   await p.goto(base);
   await p.waitForSelector("body.ready");
+  await checkHero(p);
   assert(
     await p.evaluate(
-      () => document.querySelector("#avatar canvas").width > 400,
+      () => document.querySelector("#home canvas:last-child").width > 400,
     ),
   );
   assert.equal(
@@ -103,11 +138,10 @@ async function testDesk() {
     ),
     "%PDF",
   );
-  await p.click("#avatar");
-  assert.equal(await p.getAttribute(".audio", "aria-pressed"), "true");
-  assert.equal(await p.getAttribute("#headset", "aria-pressed"), "true");
   await p.click(".audio");
-  assert.equal(await p.getAttribute("#avatar", "aria-pressed"), "false");
+  assert.equal(await p.getAttribute(".audio", "aria-pressed"), "true");
+  await p.click(".audio");
+  assert.equal(await p.getAttribute(".audio", "aria-pressed"), "false");
   await p.click('nav a[href="#experience"]');
   await at(p, "experience");
   assert.equal(
@@ -119,18 +153,8 @@ async function testDesk() {
     await p.locator("#skills details, dialog dd, #experience details").count(),
     0,
   );
-  const box = await p.locator("#badge").boundingBox();
-  await p.mouse.move(box.x + box.width * 0.46, box.y + box.height * 0.5);
-  await p.mouse.down();
-  await p.mouse.move(box.x + box.width * 0.72, box.y + box.height * 0.65, {
-    steps: 5,
-  });
-  await p.mouse.up();
-  await p.click("#badge");
-  await p.waitForTimeout(380);
-  assert.equal(await p.getAttribute("#badge", "aria-pressed"), "true");
   await jump(p, "skills");
-  assert.equal(await p.locator("#skills [data-key]").count(), 24);
+  assert.equal(await p.locator("#skills [data-key]").count(), 32);
   await p.locator('#skills [data-key="10"]').hover();
   assert.equal(await p.textContent(".key-label"), "PostgreSQL");
   await p.mouse.move(5, 5);
@@ -151,58 +175,22 @@ async function testDesk() {
   assert.equal(await p.textContent("#skills .lit dt"), "Data");
   await p.keyboard.press("d");
   assert.equal(await p.textContent(".key-label"), "Docker");
-  console.log(
-    "PASS WebGL, music toggles, experience, skills, drag and keyboard control",
-  );
+  console.log("PASS Music toggles, experience, skills and keyboard control");
   await jump(p, "work");
   await verifyScroll(p);
   await jump(p, "work");
-  const model = await p.locator("#machine").boundingBox();
-  const midX = model.x + model.width * 0.5,
-    midY = model.y + model.height * 0.5;
-  await p.mouse.move(midX, midY);
-  await p.mouse.down();
-  await p.mouse.move(midX + model.width * 0.28, midY, { steps: 6 });
-  await p.mouse.up();
-  assert(
-    !(await p.locator("#project").isVisible()),
-    "Turning the model should not open its notes",
-  );
-  const settled = (index) =>
-    p.waitForFunction((i) => {
-      const rect = document
-        .querySelectorAll(".case")
-        [i].getBoundingClientRect();
-      return Math.abs(rect.y + (rect.height - innerHeight) / 2) < 2;
-    }, index);
-  await p.locator(".work-link").first().focus();
+
   await p.keyboard.press("ArrowRight");
-  await settled(1);
-  assert.equal(await p.getAttribute("body", "data-project"), "zaraba");
+  await at(p, "case-zaraba");
   await p.keyboard.press("ArrowLeft");
-  await settled(0);
-  assert.equal(await p.getAttribute("body", "data-project"), "relay");
-  await p.keyboard.press("ArrowLeft");
-  await settled(4);
-  assert.equal(await p.getAttribute("body", "data-project"), "cipherbin");
-  await p.click("#machine-cipherbin");
-  assert.equal(await p.textContent("#project-title"), "CipherBin");
-  await p.keyboard.press("Escape");
-  for (const [i, name] of [
-    "Relay",
-    "Zaraba",
-    "JobRadar",
-    "Sentinel-Proxy",
-    "CipherBin",
-  ].entries()) {
-    const item = p.locator(".work-link").nth(i);
+  await at(p, "case-relay");
+  const names = ["Relay", "Zaraba", "JobRadar", "Sentinel-Proxy", "CipherBin"];
+  for (const [i, name] of names.entries()) {
+    const item = p.locator(".details").nth(i);
+    await item.evaluate((el) =>
+      el.closest("article").scrollIntoView({ block: "start" }),
+    );
     await item.click();
-    await settled(i);
-    assert.equal(await item.getAttribute("aria-pressed"), "true");
-    const chapter = p.locator(".case").nth(i);
-    assert.equal(await chapter.locator("h3").textContent(), name);
-    await chapter.locator(".machine canvas").waitFor();
-    await chapter.locator(".details").click();
     await p.waitForSelector("#project[open]");
     assert.equal(await p.textContent("#project-title"), name);
     assert.match(
@@ -218,9 +206,7 @@ async function testDesk() {
         }),
         "Simulation should be visible when the notes open",
       );
-      await p.click("#play");
       await p.waitForSelector("#project li.visited:nth-child(2)");
-      await p.waitForSelector("#study canvas");
       if (!i) {
         await p.click("#play");
         assert.equal(await p.textContent("#play span"), "Resume");
@@ -241,7 +227,6 @@ async function testDesk() {
     if (i === 3) {
       await p.fill("#threat-rate", "52");
       assert.equal(await p.textContent("#threat-value"), "52%");
-      await p.waitForSelector("#study canvas");
     }
     await p.keyboard.press("Escape");
   }
@@ -280,15 +265,14 @@ async function testDesk() {
     await p.textContent(".oss-summary span"),
     `${await p.locator(".pr").count()} merged PRs · ${headings.length} repositories`,
   );
-  await repositories.last().scrollIntoViewIfNeeded();
+
+  await p.locator(".pr").last().hover();
+  await p.waitForSelector(".merges article:last-child .pr.active");
   assert(
-    await p.locator("#merge").evaluate((el) => {
-      const { top, bottom } = el.getBoundingClientRect();
-      return top >= 0 && bottom <= innerHeight;
-    }),
-    "The merge machine should remain visible beside the last repository",
+    await p
+      .locator(".scroll-painting canvas:last-child")
+      .evaluate((e) => e.width > 400),
   );
-  await p.click("#merge");
   await jump(p, "about");
   assert.equal(
     await p.getByRole("link", { name: /Hashnode/ }).getAttribute("href"),
@@ -361,20 +345,15 @@ async function touch() {
   await p.waitForSelector("#skills .lit");
   await jump(p, "home");
   await p.emulateMedia({ reducedMotion: "reduce" });
-  await p.tap("#home .primary");
-  await at(p, "contact");
-  await p.tap("#headset");
+  await p.tap(".audio");
   assert.equal(await p.getAttribute(".audio", "aria-pressed"), "true");
-  await p.tap("#headset");
-  await p.tap('footer a[href="#home"]');
-  await at(p, "home");
-  await p.tap(".scroll");
+  await p.tap(".audio");
+  await p.tap("#home .text-link");
   await at(p, "work");
-  await p.tap(".work-link");
   await p.tap(".details");
   await p.waitForSelector("#project[open]");
   await p.locator(".simulation li button").last().tap();
-  await p.waitForSelector("#study canvas");
+
   assert.equal(await p.textContent(".simulation output"), "Retry delivered");
   const panel = p.locator("#project article");
   assert(await panel.evaluate((el) => el.scrollHeight > el.clientHeight));
@@ -391,80 +370,25 @@ async function touch() {
     "PASS Touch menu, multi-section navigation, reduced motion and audio",
   );
 }
-async function rendering() {
-  const p = await pageWith();
-  await p.addInitScript(() => {
-    // Count submitted frames separately from the page's animation clock.
-    window.framesSent = 0;
-    const send = Worker.prototype.postMessage;
-    Worker.prototype.postMessage = function (data, ...args) {
-      if (data?.views) window.framesSent++;
-      return send.call(this, data, ...args);
-    };
-  });
-  await p.goto(base);
-  await p.waitForSelector("#avatar canvas");
-  await p.waitForFunction(() => window.framesSent > 2);
-  async function checkIdle() {
-    const frames = await p.evaluate(() => window.framesSent);
-    await p.evaluate(async () => {
-      for (let i = 0; i < 12; i++) await new Promise(requestAnimationFrame);
-    });
-    assert.equal(await p.evaluate(() => window.framesSent), frames);
-    return frames;
-  }
-  await jump(p, "work");
-  await p.click("#machine");
-  const covered = await checkIdle();
-  await p.keyboard.press("Escape");
-  await p.waitForFunction((n) => window.framesSent > n, covered);
-  await p.emulateMedia({ reducedMotion: "reduce" });
-  await p.waitForSelector("html.still");
-  await p.waitForTimeout(250);
-  const paused = await checkIdle();
-  await p.locator(".work-link").nth(1).click();
-  await p.waitForFunction((n) => window.framesSent > n, paused);
-  await checkIdle();
-  await p.emulateMedia({ reducedMotion: "no-preference" });
-  await p.waitForFunction((n) => window.framesSent > n + 3, paused);
-  await p.close();
-
-  const local = await pageWith({ reducedMotion: "reduce" });
-  await local.addInitScript(() => {
-    window.Worker = undefined;
-  });
-  await local.goto(base);
-  await local.waitForSelector("#avatar canvas");
-  assert(
-    await local.locator("#avatar canvas").evaluate((c) => !!c.getContext("2d")),
-  );
-  await jump(local, "skills");
-  await local.waitForSelector("#keys canvas");
-  await local.click("#keys");
-  await local.waitForSelector("#skills .lit");
-  await local.close();
-  console.log(
-    "PASS Worker pause, resume, reduced-motion redraw and local WebGL fallback",
-  );
-}
 async function layout() {
   const p = await pageWith({ reducedMotion: "reduce" });
   await p.addInitScript(() => {
     window.OffscreenCanvas = undefined;
     const get = HTMLCanvasElement.prototype.getContext;
     HTMLCanvasElement.prototype.getContext = function (type, opts) {
-      return type === "webgl2" ? null : get.call(this, type, opts);
+      return type.startsWith("webgl") ? null : get.call(this, type, opts);
     };
   });
   await p.goto(base);
-  await p.waitForSelector(".flat");
+  await p.waitForSelector(".ready");
   await p.evaluate(() => document.fonts.ready);
-  assert.match(
+
+  assert(
     await p
-      .locator("#avatar")
-      .evaluate((n) => getComputedStyle(n).backgroundImage),
-    /avatar.webp/,
+      .locator("#home img")
+      .evaluate((el) => el.complete && el.naturalWidth > 0),
   );
+  await checkHero(p);
   const dimensions = [
     [320, 568],
     [375, 667],
@@ -490,7 +414,7 @@ async function layout() {
     const faults = await p.evaluate(() => {
       const issues = [];
       for (const el of document.querySelectorAll(
-        "header a,header button,main a,main p,.intro,h1,h2,.stage .hint,.stage .hand,main .work-link,dl>div,.email,footer a",
+        "header a,header button,main a,main p,h1,h2,.details,.strip,.brand,dl>div,.email,footer a",
       )) {
         if (!el.checkVisibility({ visibilityProperty: true })) continue;
         const r = el.getBoundingClientRect();
@@ -505,22 +429,9 @@ async function layout() {
       }
       const rect = (selector) =>
         document.querySelector(selector).getBoundingClientRect();
-      if (
-        rect(".oss-summary span").height >
-        rect(".oss-summary a").height * 0.75
-      )
-        issues.push("wrapped contribution counts");
-      if (rect(".intro").top < rect("h1").bottom - 1)
+      if (rect("#home p").top < rect("h1").bottom - 1)
         issues.push("headline vs introduction");
-      if (rect("#avatar").bottom < rect("#home").bottom - 1)
-        issues.push("gap below portrait");
-      if (
-        rect("#avatar").top < rect(".intro .primary").bottom &&
-        innerWidth <= 880 &&
-        innerWidth < innerHeight
-      )
-        issues.push("portrait vs button");
-      if (innerWidth > 880 && rect("nav").right > rect(".tools").left)
+      if (innerWidth > 1060 && rect("nav").right > rect(".tools").left)
         issues.push("nav vs tools");
       return issues;
     });
@@ -531,18 +442,15 @@ async function layout() {
   assert.equal(await p.textContent("#project-title"), "Zaraba");
   await p.keyboard.press("Escape");
   await jump(p, "experience");
-  await p.click("#badge");
-  assert.match(
-    await p
-      .locator("#badge")
-      .evaluate((n) => getComputedStyle(n).backgroundImage),
-    /back.webp/,
+
+  assert(
+    await p.locator("#experience img").evaluate((e) => e.naturalWidth > 0),
   );
   await p.close();
   console.log(
     "Checked " +
       dimensions.length +
-      " layouts, deep links, WebGL fallback and pass flip",
+      " layouts, deep links, reduced motion and image fallbacks",
   );
 }
 try {

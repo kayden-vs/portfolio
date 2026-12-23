@@ -1,46 +1,105 @@
-import { mkdir, rename } from "node:fs/promises";
+import { mkdir } from "node:fs/promises";
+import { spawn } from "node:child_process";
+import { once } from "node:events";
 import { launch, base } from "./browser.mjs";
-await mkdir("artifacts/studio", { recursive: true });
+
+const dir = "artifacts/studio";
+await mkdir(dir, { recursive: true });
 const browser = await launch();
+const fps = 30;
+// Fix the animation clock for export so encoding time never changes the
+// pace of the camera, the flock or the lighthouse beam.
+const ffmpeg = spawn(
+  "ffmpeg",
+  [
+    "-hide_banner",
+    "-loglevel",
+    "error",
+    "-y",
+    "-f",
+    "image2pipe",
+    "-framerate",
+    String(fps),
+    "-i",
+    "-",
+    "-vcodec",
+    "libx264",
+    "-crf",
+    "16",
+    "-preset",
+    "veryfast",
+    "-pix_fmt",
+    "yuv420p",
+    "-movflags",
+    "+faststart",
+    dir + "/flight.mp4",
+  ],
+  { stdio: ["pipe", "inherit", "inherit"] },
+);
 try {
-  const viewport = { width: 1200, height: 780 };
-  const ctx = await browser.newContext({
-    viewport,
-    recordVideo: { dir: "artifacts/studio", size: viewport },
+  const p = await browser.newPage({ viewport: { width: 1280, height: 800 } });
+  await p.addInitScript(() => {
+    let scheduled = new Map(),
+      id = 0;
+    window.requestAnimationFrame = (f) => {
+      scheduled.set(++id, f);
+      return id;
+    };
+    window.cancelAnimationFrame = (i) => scheduled.delete(i);
+    window.frame = (t, y) => {
+      window.scrollTo({ top: y, behavior: "instant" });
+      window.dispatchEvent(new Event("scroll"));
+      const batch = scheduled;
+      scheduled = new Map();
+      for (const fn of batch.values()) fn(t);
+    };
   });
-  const page = await ctx.newPage();
-  await page.goto(base);
-  await page.waitForSelector(".ready");
-  const wait = (ms) => page.waitForTimeout(ms);
-  // Scroll to the content itself using the site's regular wheel handler.
-  async function to(selector, align = 0.5) {
-    const delta = await page.locator(selector).evaluate((el, align) => {
-      const r = el.getBoundingClientRect();
-      return r.top + align * (r.height - innerHeight);
-    }, align);
-    await page.mouse.wheel(0, delta);
-    await wait(1880);
+  await p.goto(base);
+  await p.evaluate(async () => {
+    await document.fonts.ready;
+    await Promise.all([...document.images].map((e) => e.decode()));
+    window.frame(0, 0);
+  });
+  const points = [
+    ["home", 0, 0, 2.4],
+    ["case-relay", 0, 1.4, 1.95],
+    ["case-zaraba", 0, 1.75, 1.65],
+    ["case-jobradar", 0, 1.75, 2.5],
+    ["open-source", 0, 1.8, 1.25],
+    ["open-source", 1, 2.6, 0.7],
+    ["experience", 0, 1.5, 1.6],
+    ["skills", 0, 1.5, 1.2],
+    ["skills", 1, 2.3, 0.55],
+    ["about", 0, 1.4, 1.15],
+    ["archive", 0, 1.55, 0.85],
+    ["contact", 0, 1.4, 3.1],
+  ];
+  let ticks = 0,
+    from = 0;
+  for (const [id, align, travel, hold] of points) {
+    const to = await p.evaluate(
+      ([id, align]) => {
+        const b = document.getElementById(id).getBoundingClientRect();
+        return b.top + scrollY + align * (b.height - innerHeight);
+      },
+      [id, align],
+    );
+    for (let i = 1; i <= Math.round((travel + hold) * fps); i++) {
+      const f = travel ? Math.min(1, i / (travel * fps)) : 1;
+      const y = from + (to - from) * f * f * (3 - 2 * f);
+      await p.evaluate(
+        ([time, y]) => window.frame(time, y),
+        [(++ticks * 1000) / fps, y],
+      );
+      const out = await p.screenshot({ type: "jpeg", quality: 94 });
+      if (!ffmpeg.stdin.write(out)) await once(ffmpeg.stdin, "drain");
+    }
+    console.log(id, ticks);
+    from = to;
   }
-  await wait(1670);
-  await page.mouse.move(306, 440, { steps: 8 });
-  await page.mouse.move(729, 444, { steps: 15 });
-  for (const name of ["relay", "zaraba", "jobradar", "sentinel", "cipherbin"]) {
-    await to("#case-" + name);
-  }
-  await to("#experience");
-  await page.mouse.wheel(0, 220);
-  await wait(1420);
-  await to("#skills");
-  await to("#open-source", 0);
-  await to(".merges article:nth-of-type(4)");
-  await to(".merges article:nth-of-type(8)");
-  await to("#about");
-  await wait(1390);
-  await to("footer", 1);
-  await wait(1720);
-  const video = page.video();
-  await ctx.close();
-  await rename(await video.path(), "artifacts/studio/walkthrough.webm");
 } finally {
+  ffmpeg.stdin.end();
+  const [code] = await once(ffmpeg, "close");
   await browser.close();
+  if (code) throw Error("ffmpeg failed");
 }

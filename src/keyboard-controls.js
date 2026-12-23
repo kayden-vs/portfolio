@@ -1,4 +1,4 @@
-import { keycaps } from "./keyboard.js";
+import { skills } from "./constellations";
 
 export function setupKeyboard(board, change) {
   const rows = [...document.querySelectorAll("#skills dl > div")];
@@ -9,15 +9,16 @@ export function setupKeyboard(board, change) {
     current = -1,
     group = null;
 
-  // Keep the entire list readable as ordinary text, including skills that
-  // don't have a switch. Only the matching word reacts to a single key.
+  // Keep the text readable independently of the sky chart.
   rows.forEach((row, category) => {
     const list = row.querySelector("dd");
-    const names = list.textContent.split(",").map((s) => s.trim());
+    const names = list.textContent
+      .split(",")
+      .map((s) => s.trim().replace(/\s+/g, " "));
     list.replaceChildren();
     names.forEach((name, i) => {
       if (i) list.append(", ");
-      const index = keycaps.findIndex(
+      const index = skills.findIndex(
         (cap) => cap.label === name && cap.category === category,
       );
       if (index < 0) return list.append(name);
@@ -38,7 +39,7 @@ export function setupKeyboard(board, change) {
 
   function select(
     index,
-    category = keycaps[index]?.category ?? null,
+    category = skills[index]?.category ?? null,
     play = false,
   ) {
     if (current === index && group === category && !play) return;
@@ -48,12 +49,12 @@ export function setupKeyboard(board, change) {
     rows.forEach((row, i) => row.classList.toggle("lit", i === group));
     words[index]?.classList.add("sounding");
     tag.hidden = index < 0;
-    const name = keycaps[index]?.label ?? "";
+    const name = skills[index]?.label ?? "";
     if (tag.textContent !== name) {
       const tape = document.createElement("span");
       tape.textContent = name;
       tag.replaceChildren(tape);
-      if (index >= 0) tag.style.setProperty("--column", index % 6);
+
       status.textContent = name
         ? name + ", " + rows[group].querySelector("dt").textContent
         : "";
@@ -67,8 +68,8 @@ export function setupKeyboard(board, change) {
     const x = (e.clientX - bounds.left) / bounds.width;
     const y = (e.clientY - bounds.top) / bounds.height;
     let nearest = -1;
-    // Include the narrow gaps between keys, especially for touch.
-    let distance = 0.087 ** 2;
+    // Give small stars a generous touch target.
+    let distance = 0.112 ** 2;
     for (let i = 0; i < centers.length; i += 2) {
       const d = (x - centers[i]) ** 2 + (y - centers[i + 1]) ** 2;
       if (d < distance) {
@@ -87,14 +88,19 @@ export function setupKeyboard(board, change) {
   });
   board.addEventListener("click", (e) => {
     const index = e.detail ? pick(e) : Math.max(0, current);
-    select(index, keycaps[index]?.category, index >= 0);
+    select(index, skills[index]?.category, index >= 0);
   });
   board.addEventListener("blur", () => select(-1));
   board.addEventListener("focus", () => {
     if (board.matches(":focus-visible") && current < 0) select(0);
   });
 
-  const arrows = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -6, ArrowDown: 6 };
+  const order = rows.map((row) =>
+    Array.from(row.querySelectorAll("[data-key]"), (el) =>
+      Number(el.dataset.key),
+    ),
+  );
+  const arrows = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -1, ArrowDown: 1 };
   document.addEventListener("keydown", (e) => {
     if (
       e.metaKey ||
@@ -114,18 +120,26 @@ export function setupKeyboard(board, change) {
     if (e.key === "Escape") return select(-1);
     if (focused && Object.hasOwn(arrows, e.key)) {
       e.preventDefault();
-      const next = Math.max(0, current) + arrows[e.key];
-      select((next + keycaps.length) % keycaps.length);
+      const groupIndex = group ?? 0;
+      const index = Math.max(0, order[groupIndex].indexOf(current));
+      const step = arrows[e.key];
+      if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
+        const items = order[groupIndex];
+        select(items[(index + step + items.length) % items.length]);
+      } else {
+        const items = order[(groupIndex + step + order.length) % order.length];
+        select(items[Math.min(index, items.length - 1)]);
+      }
       return;
     }
     if (e.repeat || !/^[a-z]$/i.test(e.key)) return;
     const code = e.key.toLowerCase();
-    const matches = keycaps
+    const matches = skills
       .map((cap, i) => (cap.label.toLowerCase().startsWith(code) ? i : -1))
       .filter((i) => i >= 0);
     if (matches.length) {
       const index = matches[(matches.indexOf(current) + 1) % matches.length];
-      select(index, keycaps[index].category, true);
+      select(index, skills[index].category, true);
     }
   });
   return (points) => {

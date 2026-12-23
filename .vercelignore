@@ -14,10 +14,10 @@ assets/studio/*.bin
 pic.png
 assets/avatar/
 assets/prints/
-assets/paper.svg
 assets/fonts/anton*
 assets/fonts/dm*
 assets/fonts/fonts.css
 assets/fonts/ibm*
-assets/fonts/instrument*
+assets/studio/*-small.webp
+assets/studio/renderer.js
 assets/fonts/mona*

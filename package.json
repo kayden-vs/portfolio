@@ -2,7 +2,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "esbuild src/studio.js --bundle --minify --outfile=assets/studio/site.js --legal-comments=eof && esbuild src/renderer.js --bundle --format=esm --loader:.bin=binary --minify --outfile=assets/studio/renderer.js --legal-comments=eof",
+    "build": "esbuild src/studio.js --bundle --minify --outfile=assets/studio/site.js --legal-comments=eof",
     "posters": "node scripts/posters.mjs",
     "bake": "node scripts/occlusion.mjs",
     "test": "node scripts/verify.mjs",
