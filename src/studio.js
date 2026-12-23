@@ -1,12 +1,13 @@
 import { demo } from "./demo";
 import { navigation } from "./scroll";
 import { setupKeyboard } from "./keyboard-controls";
-import { night, stars } from "./constellations";
+import { night, chartState, projectsFor } from "./constellations";
 import { ink } from "./ink";
 import { compose } from "./camera";
 import { flightLayer } from "./flight";
 
-import { orders, engraving } from "./signals";
+import { engraving } from "./signals";
+import { orders, ready } from "./lake";
 import { river, coast, office, tree, water } from "./weather";
 import { sky } from "./flock";
 
@@ -41,28 +42,61 @@ const rows = all("#skills dl>div");
 const centers = setupKeyboard(board, (index, category, play) => {
   selected = index;
   group = category;
-  const tag = board.querySelector(".key-label");
-  if (index >= 0) {
-    tag.style.left = clamp(stars[index][0] / 100) * 100 + "%";
-    tag.style.translate =
-      stars[index][0] > 70
-        ? "-90% 10px"
-        : stars[index][0] < 28
-          ? "-15% 10px"
-          : "-50% 10px";
-    tag.style.top = stars[index][1] + "%";
-  }
   if (play) dispatchEvent(new CustomEvent("chime", { detail: category }));
   invalidate();
 });
-centers(stars.flatMap((pair) => pair.map((n) => n / 100)));
+const title = one("#sky-name");
+const words = all("#skills [data-key]");
+const setChart = (s) => {
+  if (
+    s.map &&
+    s.mapProgress === s.progress &&
+    s.lastSelected === selected &&
+    s.lastGroup === group &&
+    s.mapReduced === s.reduced
+  )
+    return;
+  s.mapProgress = s.progress;
+  s.mapReduced = s.reduced;
+  const map = chartState(s);
+  s.map = map;
+  if (
+    s.mapIndex !== map.index ||
+    s.lastSelected !== selected ||
+    s.lastGroup !== group
+  ) {
+    centers(map.coords.flatMap((pair) => pair.map((n) => n / 100)));
+    s.mapIndex = map.index;
+    s.lastSelected = selected;
+    s.lastGroup = group;
+    rows.forEach((r, i) => r.classList.toggle("lit", group === i));
+    words.forEach((word) =>
+      word.classList.toggle("used", map.shown.includes(word.textContent)),
+    );
+    const uses = selected >= 0 ? projectsFor(selected) : [];
+    if (selected >= 0 && !uses.length && rows[group])
+      uses.push(rows[group].querySelector("dt").textContent);
+    title.textContent = selected >= 0 ? uses.join(" · ") : map.project.name;
+    title.classList.toggle("explore", selected >= 0);
+  }
+  title.style.opacity = selected >= 0 ? "1" : map.fade.toFixed(3);
+};
 const shots = all(".land,.archive-art").map((el) => {
   const name = el.dataset.art || "engraving";
   const scene = el.closest("section,article");
   const frame = scene.querySelector(".frame,.scroll-painting");
   let img;
   if (
-    ["river", "tree", "office", "coast", "sky", "ink", "night"].includes(name)
+    [
+      "orders",
+      "river",
+      "tree",
+      "office",
+      "coast",
+      "sky",
+      "ink",
+      "night",
+    ].includes(name)
   ) {
     img = el.querySelector("img") || new Image();
     img.alt = "";
@@ -74,7 +108,17 @@ const shots = all(".land,.archive-art").map((el) => {
     }
   }
   const canvas = document.createElement("canvas");
-  const c = canvas.getContext("2d");
+  // Keep path-heavy lighting effects on the CPU to avoid first-use GPU
+  // pipeline compilation. Thousands of birds use accelerated sprite copies.
+  const c = canvas.getContext("2d", {
+    willReadFrequently: [
+      "coast",
+      "night",
+      "orders",
+      "office",
+      "engraving",
+    ].includes(name),
+  });
   el.append(canvas);
   return {
     el,
@@ -94,13 +138,49 @@ const shots = all(".land,.archive-art").map((el) => {
   };
 });
 
+const bank = shots.find((s) => s.name === "tree");
+addEventListener("messageaccepted", () => {
+  bank.receipt = bank.t;
+  invalidate();
+});
+addEventListener("launchkite", () => {
+  bank.launch = bank.t;
+  invalidate();
+});
+addEventListener("cancellaunch", () => {
+  bank.launch = null;
+});
+const lake = shots.find((s) => s.name === "orders");
+ready.then(() => invalidate());
+addEventListener("projectdemo", ({ detail: { id, p, waiting } }) => {
+  if (id !== "zaraba") return;
+  lake.trade = p * (waiting ? 0.04 : 0.18);
+  invalidate();
+});
+one("#project").addEventListener("close", () => {
+  if (lake.trade == null) return;
+  // Resume from the simulated fill without advancing the wave clock.
+  lake.phase = lake.trade * 10 - (lake.t % 10) - (lake.progress || 0) * 4.1;
+  lake.trade = null;
+  invalidate();
+});
 function layout() {
   aboutTop = about.getBoundingClientRect().top + scrollY;
   albumOffset = album.offsetTop;
+  const quote = one("#about .copy p:nth-of-type(2)").getBoundingClientRect();
+  const chartScene = shots.find((s) => s.name === "night");
+  chartScene.note = {
+    x: quote.left + quote.width * 0.47,
+    y: quote.bottom + scrollY,
+  };
 
   for (const s of shots) {
     const { el, scene, frame } = s;
     const bounds = scene.getBoundingClientRect();
+    if (s.name === "engraving") {
+      s.artX = el.offsetLeft;
+      s.artY = el.offsetTop;
+    }
     if (s.paragraphs.length) {
       s.offset = s.paragraphs[0].offsetHeight - s.paragraphs[1].offsetHeight;
       s.sources = s.frame.querySelector(".sources");
@@ -120,6 +200,9 @@ function layout() {
       s.dirty = true;
     }
     if (s.name === "night") {
+      frame.style.top = still()
+        ? ""
+        : Math.min(0, innerHeight - s.frameH) + "px";
       s.chart = {
         left: board.offsetLeft,
         top: board.offsetTop,
@@ -134,13 +217,16 @@ function layout() {
       {
         river: s.phone ? 0.86 : 0.5,
         office: 0.86,
+        orders: s.phone ? 0.71 : 0.5,
         coast: s.phone ? 0.853 : 0.69,
         ink: s.phone ? 0.04 : 0.74,
         night: 0.92,
-        tree: s.phone ? 0.24 : 0,
+        tree: s.phone ? 0.815 : 0,
       }[s.name] ?? 0.5;
-    s.box = { x: (w - bw) * focal, y: (h - bh) * 0.5, w: bw, h: bh, k };
-    if (s.img) s.img.style.objectPosition = focal * 100 + "% 50%";
+    const alignment = s.name === "tree" ? 0.81 : 0.5;
+    s.box = { x: (w - bw) * focal, y: (h - bh) * alignment, w: bw, h: bh, k };
+    if (s.img)
+      s.img.style.objectPosition = focal * 100 + "% " + alignment * 100 + "%";
   }
   for (const link of links) {
     const b = link.getBoundingClientRect();
@@ -173,18 +259,14 @@ function paint(s, dt, frozen) {
     canvas.height = Math.round(h * dpr);
     s.dirty = false;
   }
-  if (!s.waterTried && s.name === "tree" && img.naturalWidth) {
-    s.waterTried = true;
-    try {
-      s.shader = water(s.el, img);
-    } catch {}
-  }
-  s.shader?.(s);
+  if (!frozen) s.shader?.();
+  s.frozen = frozen;
+  s.dt = frozen ? 0 : dt;
   if (s.name === "ink") select(s, dt, frozen);
   if (s.name === "night") {
     Object.assign(s, { selected, group, dt, frozen });
-    const active = group ?? Math.min(4, Math.floor(s.progress * 5));
-    rows.forEach((r, i) => r.classList.toggle("lit", active === i));
+    s.reduced = still();
+    setChart(s);
   }
   c.save();
   c.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -195,7 +277,7 @@ function paint(s, dt, frozen) {
 
 function draw(now) {
   raf = 0;
-  const dt = min(0.07, (now - last) * 0.001);
+  const dt = min(0.07, max(0, (now - last) * 0.001));
   last = now;
   const frozen = still() || !!one("dialog[open]");
   if (readLayout) layout();
@@ -220,13 +302,21 @@ function draw(now) {
         s.canvas.height = 1;
         s.dirty = true;
       }
+      if (s.name === "tree") {
+        s.down = 0;
+        s.launch = null;
+      }
       s.visible = false;
       continue;
     }
-    const active = y < screen && bottom > 0;
+
     if (y <= screen * 0.14 && s.scene.classList.contains("dark")) night = true;
     const tail = bottom - s.frameH;
     s.progress = clamp(-y / max(1, s.height - min(screen, s.frameH)));
+    if (s.name === "night")
+      s.progress = clamp(
+        (-y - max(0, s.frameH - screen)) / max(1, s.height - s.frameH),
+      );
     s.entry = still() ? 0 : clamp(y / screen);
     s.exit = still() ? 0 : clamp(-(tail + max(0, s.frameH - screen)) / screen);
     if (redraw || !s.visible) {
@@ -245,13 +335,21 @@ function draw(now) {
     }
     if (!s.visible || s.dirty || !frozen || redraw) paint(s, dt, frozen);
     s.visible = true;
-    visible ||= active;
+    visible = true;
   }
   if (redraw) {
     const y = aboutTop - top;
     const f = still() ? 0 : clamp((y + albumOffset) / screen - 0.22);
     const progress = still() ? 0 : clamp(y / screen);
     about.style.setProperty("--dawn", smooth(progress).toFixed(3));
+    about.style.setProperty(
+      "--haze",
+      (still() ? 0 : smooth(progress * 2.4)).toFixed(3),
+    );
+    about.style.setProperty(
+      "--unfold",
+      smooth(1.32 - 2.2 * progress).toFixed(3),
+    );
     album.style.transform =
       f > 0 ? `translate3d(0,${f * 32}px,0) rotate(${-f * 10}deg)` : "";
   }
@@ -297,8 +395,55 @@ document.addEventListener("visibilitychange", () => invalidate());
 all("dialog").forEach((el) =>
   el.addEventListener("close", () => invalidate(true)),
 );
+// Promote only the current chapter and its neighbours. This gives the
+// compositor a head start without retaining a page of full-size surfaces.
+if ("IntersectionObserver" in window) {
+  const nearby = new IntersectionObserver(
+    (entries) => {
+      for (const { target, isIntersecting } of entries)
+        target.classList.toggle("near", isIntersecting);
+    },
+    { rootMargin: "125% 0px" },
+  );
+  all("main .scene,#about,#archive,#open-source").forEach((el) =>
+    nearby.observe(el),
+  );
+}
 const observer = new ResizeObserver(() => invalidate(true));
 all("main section,.frame").forEach((el) => observer.observe(el));
 document.fonts.ready.then(() => invalidate(true));
+// Decode the next plates after first paint. Prime shared sprite caches on
+// a small, detached surface, never on the user's active scene or timeline.
+const idle =
+  window.requestIdleCallback?.bind(window) ?? ((fn) => setTimeout(fn, 48));
+async function prepare() {
+  const scratch = document.createElement("canvas");
+  scratch.width = 320;
+  scratch.height = 200;
+  const c = scratch.getContext("2d", { willReadFrequently: true });
+  for (const s of shots) {
+    await new Promise((resolve) => idle(resolve, { timeout: 900 }));
+    if (s.img) await s.img.decode().catch(() => {});
+    if (s.name === "tree" && s.img.naturalWidth) water(s);
+    if (!s.visible && ["coast", "orders", "sky", "night"].includes(s.name)) {
+      c.save();
+      c.scale(320 / s.w, 200 / s.h);
+      art[s.name]({
+        ...s,
+        c,
+        entry: 0,
+        exit: 0,
+        progress: 0,
+        selected: -1,
+        group: null,
+        dt: 0,
+        frozen: true,
+      });
+      c.restore();
+    }
+  }
+  scratch.width = 1;
+}
 invalidate(true);
+requestAnimationFrame(() => idle(prepare));
 document.body.classList.add("ready");

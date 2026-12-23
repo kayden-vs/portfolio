@@ -5,6 +5,8 @@
     "build": "esbuild src/studio.js --bundle --minify --outfile=assets/studio/site.js --legal-comments=eof",
     "posters": "node scripts/posters.mjs",
     "bake": "node scripts/occlusion.mjs",
+    "profile": "node scripts/scroll-profile.mjs",
+    "lighting": "node scripts/lighting.mjs",
     "test": "node scripts/verify.mjs",
     "preview": "node scripts/preview.mjs",
     "walkthrough": "node scripts/walkthrough.mjs",

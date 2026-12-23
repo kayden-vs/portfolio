@@ -17,9 +17,13 @@ export function navigation() {
   reset();
   addEventListener("motionchange", reset);
   function stop() {
+    dispatchEvent(new Event("cancellaunch"));
     if (lenis?.isScrolling === "smooth")
       lenis.scrollTo(window.scrollY, { immediate: true, force: true });
   }
+  addEventListener("wheel", () => dispatchEvent(new Event("cancellaunch")), {
+    passive: true,
+  });
   for (const event of ["pointerdown", "keydown", "popstate"])
     addEventListener(event, stop, { passive: true, capture: true });
   // A shortcut travels along the same path as a wheel gesture. The
@@ -43,9 +47,16 @@ export function navigation() {
     e.preventDefault();
     if (link.hash !== location.hash) history.pushState(null, "", link.hash);
     const distance = Math.abs(section.getBoundingClientRect().top);
+    const returning = link.closest("footer") && section.id === "home";
+    if (returning) dispatchEvent(new Event("launchkite"));
     lenis.scrollTo(section, {
-      duration: Math.min(1.42, 0.52 + (0.19 * distance) / innerHeight),
-      easing: (x) => x * x * (3 - 2 * x),
+      duration: returning
+        ? 2.12
+        : Math.min(1.42, 0.52 + (0.19 * distance) / innerHeight),
+      easing: (x) => {
+        const p = returning ? Math.max(0, (x - 0.19) / 0.81) : x;
+        return p * p * (3 - 2 * p);
+      },
       onComplete: () => {
         section.tabIndex = -1;
         section.focus({ preventScroll: true });

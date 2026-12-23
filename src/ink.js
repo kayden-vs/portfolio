@@ -100,6 +100,7 @@ export function ink(s) {
     const n = i / 11,
       d = Math.abs(i - focus);
     const leader = 1 - smooth(d);
+    const merged = smooth(progress * 13 - i + 0.5);
     const depth = 1 - n * 0.53;
     const size = scale * (0.068 * depth + 0.071 * leader);
     const x =
@@ -107,16 +108,18 @@ export function ink(s) {
       scale *
         (0.43 -
           n * 0.77 +
-          0.055 * sin(t * 0.31 + i * 2) +
+          (0.055 - 0.04 * merged) * sin(t * 0.31 + i * 2) +
           0.034 * cos(n * 17 + t * 0.46));
     const y =
       ty +
       scale *
         ((i % 2 ? 1 : -1) * (0.034 + 0.14 * n) +
-          0.086 * sin(n * 6 + t * 0.26) +
+          (0.086 - 0.062 * merged) * sin(n * 6 + t * 0.26) +
           0.018 * cos(t * 0.87 + i * 0.56));
+    if (i === 0) s.lead = { x, y, size };
     c.globalAlpha =
-      (0.54 + 0.27 * depth + 0.18 * leader) * smooth((1 - entry) * 3);
+      (0.48 + 0.08 * merged + 0.27 * depth + 0.18 * leader) *
+      smooth((1 - entry) * 3);
     crane(
       c,
       x,

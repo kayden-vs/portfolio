@@ -32,7 +32,7 @@ const ffmpeg = spawn(
     "yuv420p",
     "-movflags",
     "+faststart",
-    dir + "/flight.mp4",
+    dir + "/return-flight.mp4",
   ],
   { stdio: ["pipe", "inherit", "inherit"] },
 );
@@ -62,17 +62,21 @@ try {
   });
   const points = [
     ["home", 0, 0, 2.4],
-    ["case-relay", 0, 1.4, 1.95],
-    ["case-zaraba", 0, 1.75, 1.65],
+    ["case-relay", 0, 1.7, 3.4],
+    ["case-zaraba", 0, 2.2, 2.6],
+    ["case-zaraba", 1, 1.9, 1.1],
     ["case-jobradar", 0, 1.75, 2.5],
     ["open-source", 0, 1.8, 1.25],
     ["open-source", 1, 2.6, 0.7],
     ["experience", 0, 1.5, 1.6],
     ["skills", 0, 1.5, 1.2],
-    ["skills", 1, 2.3, 0.55],
+    ["skills", 0.25, 0.85, 1.15],
+    ["skills", 0.5, 0.85, 0.88],
+    ["skills", 0.75, 0.85, 0.88],
+    ["skills", 1, 0.85, 0.65],
     ["about", 0, 1.4, 1.15],
     ["archive", 0, 1.55, 0.85],
-    ["contact", 0, 1.4, 3.1],
+    ["contact", 0, 2.4, 3.2],
   ];
   let ticks = 0,
     from = 0;

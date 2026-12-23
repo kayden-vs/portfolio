@@ -104,6 +104,13 @@ async function rendering() {
     await p.waitForTimeout(240);
     assert(a !== (await sample()), "Moving canvas in " + id);
   }
+  // After the landing, the paper stops even as the canopy keeps moving.
+  await p.waitForTimeout(2860);
+  const paper = () => p.locator(".flight").evaluate((e) => e.toDataURL());
+  const landed = await paper();
+  assert(landed.length > 2000);
+  await p.waitForTimeout(310);
+  assert(landed === (await paper()), "The kite settled on the bank");
   await p.click("#motion");
   await p.waitForTimeout(200);
   const still = () =>
@@ -154,7 +161,33 @@ async function testDesk() {
     0,
   );
   await jump(p, "skills");
-  assert.equal(await p.locator("#skills [data-key]").count(), 32);
+  assert.equal(await p.locator("#skills [data-key]").count(), 33);
+  for (const [name, fraction, tools] of [
+    ["Relay", 0, ["Go", "Docker"]],
+    ["Zaraba", 0.25, ["Go", "Templ", "gRPC", "Protobuf"]],
+    ["JobRadar", 0.5, ["Python", "SQLite"]],
+    ["Journalyst", 0.75, ["Vitest", "Drizzle"]],
+    ["", 1, []],
+    ["Relay", 0, ["PostgreSQL"]],
+  ]) {
+    await p
+      .locator("#skills")
+      .evaluate(
+        (el, f) =>
+          scrollBy(
+            0,
+            el.getBoundingClientRect().top +
+              f * (el.offsetHeight - innerHeight),
+          ),
+        fraction,
+      );
+    await p.waitForFunction(
+      (name) => document.querySelector("#sky-name").textContent === name,
+      name,
+    );
+    const visible = await p.locator("#skills .used").allTextContents();
+    for (const tool of tools) assert(visible.includes(tool));
+  }
   await p.locator('#skills [data-key="10"]').hover();
   assert.equal(await p.textContent(".key-label"), "PostgreSQL");
   await p.mouse.move(5, 5);
@@ -223,6 +256,16 @@ async function testDesk() {
         await p.getAttribute(".simulation li:first-child", "aria-current"),
         "step",
       );
+    }
+    if (i === 1) {
+      for (const [price, expected] of [
+        ["99", "Bid queued"],
+        ["100", "Trade settled"],
+      ]) {
+        await p.selectOption("#bid-price", price);
+        await p.locator(".simulation li button").last().click();
+        assert.equal(await p.textContent(".simulation output"), expected);
+      }
     }
     if (i === 3) {
       await p.fill("#threat-rate", "52");
@@ -313,6 +356,9 @@ async function testDesk() {
   assert.equal(await p.inputValue("[name=message]"), "");
   assert.equal(requests, 2);
   await p.click("#message .dismiss");
+  await p.click('footer a[href="#home"]');
+  await at(p, "home");
+  await jump(p, "contact");
   await p.click("#motion");
   await p.waitForSelector("html.still");
   await p.reload();

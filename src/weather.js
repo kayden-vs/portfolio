@@ -1,127 +1,79 @@
 import { cos, sin, min, max, PI, random, smooth, line, dot } from "./graphics";
+import { paper } from "./paper";
 import { distant } from "./flock";
 
-// Sway the canopy and ripple the water without shifting the trunk.
-const vertex = `
-attribute vec2 p;
-varying vec2 point;
-varying float light;
-uniform float t;
-
-uniform vec4 bounds;
-void main(){
- gl_Position=vec4(p,0.,1.);
- vec2 uv=p*.5+.5;uv.y=1.-uv.y;
- vec2 q=uv*bounds.xy+bounds.zw;
- point=q;
- float x=q.x,y=q.y;
- float water=0.;light=0.;
-  water=smoothstep(.84,.94,y)*(1.-smoothstep(.31,.60,x+.7*(y-.9)));
-  // Clusters bend most at branch tips. Bark and the bank stay grounded.
-  float twig=(1.-smoothstep(.78,.925,x))*(1.-smoothstep(.63,.78,y));
-  float gust=.6*sin(x*13.+y*6.-t*1.3)+.4*cos(y*23.-x*17.+t*.87);
-  float flutter=sin(140.*x+31.*y-3.*t)*cos(88.*y+1.7*t);
-  point+=twig*vec2(.004*gust+.0008*flutter,.003*sin(9.*x+1.33*t)+.0013*gust+.00088*flutter);
-  light=twig*(.05*gust+.025*flutter);
-  light+=.095*max(.0,1.-length(q-vec2(.756,.36))*8.)*(1.+sin(3.*t)*.26+gust);
- if(water>0.){
-  float z=1./(y-.715);
-  float a=sin(z*14.+x*23.+t*1.6);
-  float b=sin(z*31.-x*13.-t*1.8);
-  float d=cos(x*64.+sin(y*113.-3.*t)+z*53.+t);
-  point+=water*vec2(.00085*(a+d),.0015*a+.0011*b+.00077*d);
-  light+=water*(a+b+d)*.027;
- }
-}`;
-const fragment = `
-precision highp float;
-uniform sampler2D scene;
-varying vec2 point;
-varying float light;
-void main(){
- vec3 rgb=texture2D(scene,point).rgb;
- gl_FragColor=vec4(rgb*(1.+light),1.);
-}`;
-export function water(el, image) {
+export async function water(s) {
   const canvas = document.createElement("canvas");
-  const gl = canvas.getContext("webgl", {
-    antialias: false,
-    alpha: true,
-    depth: false,
-  });
-  if (!gl) return;
-  const program = gl.createProgram();
-  for (const [type, source] of [
-    [gl.VERTEX_SHADER, vertex],
-    [gl.FRAGMENT_SHADER, fragment],
-  ]) {
-    const shader = gl.createShader(type);
-    gl.shaderSource(shader, source);
-    gl.compileShader(shader);
-    gl.attachShader(program, shader);
+  if (
+    !canvas.transferControlToOffscreen ||
+    !window.createImageBitmap ||
+    !window.Worker
+  )
+    return;
+  let worker;
+  function fallback() {
+    worker?.terminate();
+    canvas.remove();
+    s.shader = null;
   }
-  gl.linkProgram(program);
-  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return;
-  gl.useProgram(program);
-  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
-  // Evaluate the waves per grid vertex. Extra rows at the waterline
-  // retain small ripples without running trigonometry per screen pixel.
-  const mesh = [];
-  const rows = 144,
-    columns = 128;
-  const row = (i) =>
-    i < 72 ? -1 + (0.4 * i) / 72 : -0.6 + (1.6 * (i - 72)) / 72;
-  for (let i = 0; i < rows; i++) {
-    if (i) mesh.push(-1, row(i));
-    for (let j = 0; j <= columns; j++) {
-      const x = (j * 2) / columns - 1;
-      mesh.push(x, row(i), x, row(i + 1));
+  try {
+    const image = await createImageBitmap(s.img);
+    const surface = canvas.transferControlToOffscreen();
+    worker = new Worker("assets/studio/canopy.js");
+    canvas.hidden = true;
+    s.img.after(canvas);
+    let busy = false;
+    function render(first = false) {
+      if (busy) return;
+      busy = true;
+      const { w, h, t, dpr, box } = s;
+      const data = { w, h, t, dpr, box };
+      if (first)
+        worker.postMessage({ ...data, canvas: surface, image }, [
+          surface,
+          image,
+        ]);
+      else worker.postMessage(data);
     }
-    if (i < rows - 1) mesh.push(1, row(i + 1));
+    worker.onmessage = ({ data }) => {
+      if (!data) return fallback();
+      canvas.hidden = false;
+      busy = false;
+    };
+    worker.onerror = fallback;
+    render(true);
+    s.shader = () => render();
+  } catch {
+    fallback();
   }
-  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(mesh), gl.STATIC_DRAW);
-  const a = gl.getAttribLocation(program, "p");
-  gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
-  gl.enableVertexAttribArray(a);
-  gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
-  for (const v of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T])
-    gl.texParameteri(gl.TEXTURE_2D, v, gl.CLAMP_TO_EDGE);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
-  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image);
-  const uniform = (n) => gl.getUniformLocation(program, n);
-
-  const time = uniform("t"),
-    bounds = uniform("bounds");
-  canvas.hidden = true;
-  image.after(canvas);
-  canvas.addEventListener("webglcontextlost", () => (canvas.hidden = true));
-  return ({ w, h, box, t, dpr }) => {
-    const scale = min(dpr, 1920 / w, 1400 / h);
-    const width = Math.round(w * scale),
-      height = Math.round(h * scale);
-    if (canvas.width !== width || canvas.height !== height) {
-      canvas.width = width;
-      canvas.height = height;
-      gl.viewport(0, 0, width, height);
-    }
-    gl.uniform4f(bounds, w / box.w, h / box.h, -box.x / box.w, -box.y / box.h);
-    gl.uniform1f(time, t);
-    gl.drawArrays(gl.TRIANGLE_STRIP, 0, mesh.length / 2);
-    if (canvas.hidden && !gl.isContextLost()) {
-      const pixel = new Uint8Array(4);
-      gl.readPixels(2, 2, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, pixel);
-      if (pixel[0] + pixel[1] + pixel[2] > 40) canvas.hidden = false;
-    }
-  };
 }
-
 const rng = random(170);
 const dust = Array.from({ length: 160 }, () => [rng(), rng(), rng(), rng()]);
 const leaves = Array.from({ length: 19 }, () => [rng(), rng(), rng(), rng()]);
 const leaf = new Path2D(
   "M0 0C-7 -5 -13 5 -5 15 Q-1 20 0 29 Q0 22 5 16 C15 0 4 -2 0 0",
 );
-export function tree({ c, w, h, t, box, phone, progress }) {
+export function tree(s) {
+  const { c, w, h, t, box, phone, progress } = s;
+
+  c.save();
+  if (s.receipt != null) {
+    const age = t - s.receipt;
+    const power =
+      0.12 +
+      0.85 * Math.pow(0.5 + 0.5 * cos(age * 4), 3) * smooth((6 - age) * 0.45);
+    const x = w * 0.28,
+      y = box.y + box.k * 835;
+    lamp(c, x, y, 31, power);
+    lamp(c, x, y, 9, 1);
+    for (let i = 1; i < 22; i++) {
+      const a = sin(i * 13 + t * 3) * 2;
+      c.globalAlpha = power * (1 - i / 22) * 0.86;
+      line(c, x + a - 3, y + i * 2, x - a + 3, y + i * 2, "#fffcd8", 1);
+    }
+  }
+  c.restore();
+
   c.translate(box.x, box.y);
   c.scale(box.k, box.k);
   for (const [v, b, d, offset] of leaves) {
@@ -144,9 +96,32 @@ export function tree({ c, w, h, t, box, phone, progress }) {
     c.restore();
   }
 }
-export function office({ c, t, w, h, box }) {
+export function office({ c, t, box, entry, exit }) {
   c.translate(box.x, box.y);
   c.scale(box.k, box.k);
+  c.save();
+  // Two query traces fan into the seven groups on the open right page.
+  // Their points rise into the observatory as the light changes.
+  const reveal = smooth((1 - entry) * 2);
+  const zoom = smooth(exit * 1.7);
+  for (let j = 0; j < 7; j++) {
+    const tx = 1165 + j * 37,
+      ty = 810 - 38 * sin((PI * j) / 7) + j * 1.3;
+    const x = tx + zoom * (70 * cos(j * 3.5) - 90);
+    const y = ty - zoom * (427 + 274 * sin(j * 3.4));
+    const u = smooth(t * 1.13 + reveal - j * 0.26);
+    c.globalAlpha = 0.72 * u;
+    c.beginPath();
+    c.moveTo(1164, 826 + (j % 2) * 12);
+    c.quadraticCurveTo(tx, 829 + (j % 2) * 10, tx, ty);
+    c.strokeStyle = j % 2 ? "#742808" : "#402312";
+    c.lineWidth = 2;
+    c.stroke();
+    c.globalAlpha = u;
+    dot(c, x, y, 4 + zoom * 3, zoom > 0.04 ? "#ffe4a8" : "#912d14");
+    if (zoom > 0.06) lamp(c, x, y, 26, zoom);
+  }
+  c.restore();
   c.save();
   c.translate(1175, 0);
   c.beginPath();
@@ -184,16 +159,10 @@ export function river({ c, t, w, h, px, py, phone, box, exit }) {
 }
 
 export function kite(c, t, w, h, phone, px, py, exit) {
-  const progress = 0;
   // A red patang rides the crosswind. Integrate the curved tail from
   // the spine so each segment inherits a delayed gust from the one above.
   const x = w * ((phone ? 0.856 : 0.85) + 0.042 * sin(t * 0.54) + px * 0.033);
-  const y =
-    h *
-    ((phone ? 0.402 : 0.263) +
-      0.032 * cos(t * 0.72) +
-      py * 0.038 -
-      progress * 0.21);
+  const y = h * ((phone ? 0.402 : 0.263) + 0.032 * cos(t * 0.72) + py * 0.038);
   const k = max(0.59, min(w / 1200, h / 760));
   const angle = 0.4 + 0.19 * sin(t * 1.31) + px * 0.13;
   c.save();
@@ -220,17 +189,7 @@ export function kite(c, t, w, h, phone, px, py, exit) {
   c.strokeStyle = "#bf401a";
   c.lineWidth = 1.3;
   c.stroke(path);
-  c.fillStyle = "#f1320d";
-  c.fill(new Path2D("M0 -30L30 0L0 30L-30 0Z"));
-  c.fillStyle = "#ae240d";
-  c.fill(new Path2D("M0 -30L0 30L-30 0Z"));
-  c.beginPath();
-  c.moveTo(-30, 0);
-  c.quadraticCurveTo(0, -29, 30, 0);
-  c.strokeStyle = "#782008a1";
-  c.lineWidth = 0.84;
-  c.stroke();
-  line(c, 0, -30, 0, 30, "#54221388", 0.95);
+  paper(c);
   c.restore();
   c.globalAlpha = 1 - smooth(exit * 7);
   c.beginPath();
@@ -306,7 +265,9 @@ export function coast({ c, t, w, h, box, progress, entry, exit }) {
     c.fillRect(x, y, 1 + b * 7, 1.2 + v);
   }
   c.restore();
-  const q = t * 0.66 + progress * 1.2 + 1.06;
+  // The first pulse disappears in the fog. Only the retry earns a reply.
+  const cycle = (t + progress * 3.5) % 8.8;
+  const q = cycle * 1.43 + 1.06;
   const direction = cos(q),
     intensity = 0.09 + 0.84 * (0.5 + 0.5 * sin(q)) ** 2;
   const sweep = direction * 1530;
@@ -336,6 +297,11 @@ export function coast({ c, t, w, h, box, progress, entry, exit }) {
   }
   lamp(c, 0, 0, 126 + intensity * 103, intensity);
   lamp(c, 0, 0, 57, 0.93);
-  lamp(c, -981, 353, 32, 0.28 + 0.71 * (0.5 + 0.5 * sin(q - 2.5)) ** 8);
+  const answer = max(
+    smooth((cycle - 5.27) * 2) * smooth((8.8 - cycle) * 0.75),
+    smooth((exit - 0.04) * 4),
+  );
+  lamp(c, -981, 353, 47, answer);
+  lamp(c, -981, 353, 13, answer);
   c.restore();
 }

@@ -8,9 +8,11 @@ export function launch() {
   );
   return chromium.launch({
     headless: true,
-    executablePath:
-      process.env.CHROMIUM_PATH ||
-      (existsSync(chromium.executablePath()) ? undefined : system),
+    channel: process.env.PORTFOLIO_BROWSER_CHANNEL,
+    executablePath: process.env.PORTFOLIO_BROWSER_CHANNEL
+      ? undefined
+      : process.env.CHROMIUM_PATH ||
+        (existsSync(chromium.executablePath()) ? undefined : system),
     args: ["--no-sandbox"],
   });
 }

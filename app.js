@@ -237,7 +237,7 @@
       <div class="land" data-art="${scenes[i]}" aria-hidden="true"></div>
       <div class="copy">
       <h2>${w.name}</h2>
-      <div class="summary"><p>${summaries[i]}</p><p>${w.story}</p></div>
+      <div class="summary"><p>${summaries[i]}</p><p>${w.id === "zaraba" ? "Ivory lanterns are bids. Amber lanterns are asks. Try lowering the bid to see what happens when the prices don’t meet." : w.story}</p></div>
       <div class="sources">
         <button class="details text-link" aria-haspopup="dialog">${w.demo} ${arrow}</button>
         ${source(w)}${w.live ? url(w.live, "Live site") : ""}
@@ -272,10 +272,32 @@
       title = $("span", play);
     let current = -1,
       position = 0;
+    const bid = $("#bid-price", sheet);
+    let waiting = false;
+    if (bid) {
+      bid.onchange = () => {
+        stop();
+        waiting = bid.value === "99";
+        steps = waiting
+          ? ["Order received", "Balance checked", "No match", "Bid queued"]
+          : trace.zaraba;
+        items.forEach((item, i) => {
+          const step = $("button", item);
+          step.textContent = step.title = steps[i];
+          step.setAttribute("aria-label", i + 1 + ". " + steps[i]);
+        });
+        current = -1;
+        show(steps.length);
+        if (root.classList.contains("still")) stop();
+        else play.click();
+      };
+    }
     function show(progress) {
       position = progress;
       window.dispatchEvent(
-        new CustomEvent("projectdemo", { detail: { id, p: position } }),
+        new CustomEvent("projectdemo", {
+          detail: { id, p: position, waiting },
+        }),
       );
       const index = Math.min(last, Math.floor(progress));
       $("#meter").style.transform =
@@ -342,6 +364,7 @@
     const steps = w.extra ? null : trace[w.id];
     const controls = steps
       ? `
+      ${w.id === "zaraba" ? `<div class="quote"><label>Bid <select id="bid-price" aria-label="Simulated bid price"><option value="100">100.00</option><option value="99">99.00</option></select></label><span>Best ask 100.00</span></div>` : ""}
       <canvas width="1120" height="160" id="sim-view" aria-hidden="true"></canvas><div class="readout"><output aria-live="polite">Ready to run</output>
       <div class="meter"><i id="meter"></i></div></div>
       <ol aria-label="Simulation steps">${steps.map((step, i) => `<li><button aria-label="${i + 1}. ${step}" title="${step}">${step}</button></li>`).join("")}</ol>
@@ -353,7 +376,7 @@
       <div class="project-heading">
         <h2 id="project-title">${w.name}</h2>
         <div class="actions">${source(w)} ${w.live ? url(w.live, "Live version") : ""}</div>
-        <p class="lead">${w.intro}</p><p>${w.story}</p>
+        <p class="lead">${w.intro}</p><p>${w.id === "zaraba" ? "Ivory lanterns are bids. Amber lanterns are asks. Try lowering the bid to see what happens when the prices don’t meet." : w.story}</p>
       </div>
       <div class="simulation">
         <div class="controls">${controls}</div>
@@ -468,6 +491,7 @@
       });
       if (!response.ok) throw Error();
       form.reset();
+      window.dispatchEvent(new Event("messageaccepted"));
       feedback.textContent = "Message sent. Thanks for reaching out.";
     } catch {
       feedback.textContent =

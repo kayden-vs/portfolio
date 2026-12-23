@@ -1,155 +1,74 @@
-import {
-  sin,
-  cos,
-  min,
-  max,
-  PI,
-  mix,
-  random,
-  smooth,
-  clamp,
-  line,
-  label,
-  dot,
-  stroke,
-  surface,
-} from "./graphics";
+import { min, PI, sin, cos, smooth, random, dot, line } from "./graphics";
 
-// A printable strip of price levels, tiled at changing depths. Sampling
-// the same atlas keeps the moving prices sharply registered at high DPI.
-let prices;
-function atlas() {
-  const c = surface(1728, 1152),
-    rng = random();
-  c.font = "500 17px Archivo,sans-serif";
-  c.fillStyle = "white";
-  for (let i = 0; i < 24; i++)
-    for (let j = 0; j < 48; j++) {
-      c.globalAlpha = 0.5 + rng() * 0.5;
-      c.fillText(
-        (312 + i * 0.08 + j * 0.001).toFixed(4),
-        i * 72 + 1,
-        j * 24 + 18,
-      );
+// Two working sketches. A burst of traffic, and a snippet copied from
+// one sheet to the other. They share the same ink and fold as the kite.
+const rand = random(45);
+const packets = Array.from({ length: 56 }, () => [rand(), rand()]);
+export function engraving(s) {
+  const { c, t, w, h, entry } = s;
+  const k = min(w / 525, h / 318);
+  const turn = smooth((scrollY - s.top) / h);
+  c.translate(w * 0.49, h * 0.52);
+  c.scale(k, k);
+  c.rotate(0.08 * sin(t * 0.37) - entry * 0.3);
+  for (const side of [-1, 1]) {
+    c.save();
+    c.translate(side * (102 - 99 * turn), -side * 15);
+    c.rotate(side * (0.145 + turn * 0.61));
+    c.scale(1 - turn * 0.56, 1 - turn * 0.56);
+    c.globalAlpha = 1 - turn;
+    for (let j = 7; j > 0; j--) {
+      c.fillStyle = "rgba(91,49,14,.037)";
+      c.fillRect(-108 - j, -110 - j, 216 + 2 * j, 227 + 2 * j);
     }
-  return c.canvas;
-}
-export function orders({ c, t, w, h, phone, progress, px, exit, entry }) {
-  prices ||= atlas();
-  const mid = h * (phone ? 0.718 : 0.6),
-    speed = t * 0.24 + progress * 1.5;
-  const start = w * (phone ? 0.47 : 0.409);
-  const beat = (speed * 1.3) % 1;
-  const edge = start + w * (0.024 * sin(speed * 2) + 0.016 * px);
-  const n = Math.ceil(w / (phone ? 1.6 : 2.5));
-  const rng = random(4901);
-  c.strokeStyle = "#fff";
-  for (const dir of [-1, 1]) {
-    const span = dir < 0 ? edge : w - edge;
-    const high =
-      dir < 0 ? h * (phone ? 0.18 : 0.51) : h * (phone ? 0.18 : 0.46);
-    const count = Math.round(n * (dir < 0 ? 0.41 : 0.59));
-    const sign = dir < 0 ? 1 : -1;
-    for (let i = 0; i < count; i++) {
-      const u = (i + 0.5) / count;
-      const x = edge + dir * u * span;
-      const a = u * u * (3 - 2 * u);
-      const wave =
-        sin(u * 7 - speed * 3 + dir) * 0.11 + sin(u * 12 - speed * 4) * 0.043;
-      const power = powHeight(u);
-      const magnitude = high * (0.004 + a * 0.48 + power * (0.5 + wave));
-      const extent = magnitude * (0.94 + 0.1 * rng());
-      const y = mid + sign * extent;
-      const thickness = (0.04 + 0.68 * a + 0.16 * sin(u * 4)) * magnitude;
-      c.globalAlpha = 0.3 + rng() * 0.54;
-      c.fillStyle = "#c2d2ff";
-      const gap = max(1, w / 1300);
-      c.fillRect(x, y, gap, -sign * thickness * (0.3 + 0.62 * rng()));
-      c.fillStyle = "#fff";
-      c.fillRect(x, y, gap, -sign * thickness * 0.091);
-      for (let j = 0; j < 4; j++) {
-        c.fillRect(
+    c.fillStyle = side > 0 ? "#fff8e6" : "#efe0bf";
+    c.fillRect(-109, -122, 218, 240);
+    for (let i = 0; i < 12; i++)
+      line(c, -107, -88 + i * 17, 106, -88 + i * 17, "#a492702e", 1.4);
+    if (side < 0) {
+      for (const [phase, y] of packets) {
+        const u = (phase + 0.17 * t) % 1;
+        const near = sin(u * PI);
+        const warn = Math.abs(u - 0.5) < 0.09;
+        const x = u * 179 - 90;
+        dot(
+          c,
           x,
-          y - sign * thickness * rng(),
-          gap * 1.12,
-          -sign * (1 + rng() * thickness * 0.13),
+          (y - 0.5) * (145 - near ** 5 * 108),
+          warn ? 3.4 : 2,
+          warn ? "#bf3511" : "#463625",
+        );
+      }
+      line(c, 0, -89, 0, 89, "#aa3218", 1.4);
+      c.strokeStyle = "#b14019";
+      c.beginPath();
+      c.arc(0, 0, 24 + sin(t * 3) * 3, 0, PI * 2);
+      c.stroke();
+    } else {
+      for (let j = 0; j < 7; j++) {
+        const start = -78 + (j === 0 || j === 6 ? 0 : 18);
+        const end = start + 48 + 65 * (0.5 + 0.5 * sin(j * 7));
+        const y = -54 + 17 * j;
+        const f = smooth(((t * 0.225) % 1) * 11 - j);
+        line(c, start, y, end, y, "#ae906d63", 3);
+        line(
+          c,
+          start,
+          y,
+          start + (end - start) * f,
+          y,
+          j === 4 ? "#be3c14" : "#67513e",
+          4,
         );
       }
     }
-    // Near columns carry individually legible prices.
-    let u = 0.03;
-    for (let i = 0; u < 1.05 && i < 160; i++) {
-      const a = u * u * (3 - 2 * u);
-      const wave =
-        sin(u * 7 - speed * 3 + dir) * 0.11 + sin(u * 12 - speed * 4) * 0.043;
-      const mag = high * (0.004 + a * 0.48 + powHeight(u) * (0.5 + wave));
-      const band = (0.07 + 0.62 * a + 0.16 * sin(u * 4)) * mag;
-      const col = max(3, (phone ? 33 : 65) * (0.09 + u * u) * max(1, w / 1500));
-      const x = edge + dir * u * span;
-      const y = mid + sign * mag;
-      const sy = 220 + 218 * sin(speed * 0.9 + i * 237);
-      c.globalAlpha = min(0.98, 0.53 + 0.5 * u);
-      c.drawImage(
-        prices,
-        (i % 24) * 72,
-        sy,
-        70,
-        min(700, (band * 72) / col),
-        x - col / 2,
-        dir < 0 ? y - band : y,
-        col,
-        band,
-      );
-      u += (col + 2) / span;
-    }
+    c.restore();
   }
-  c.globalAlpha = 1;
-  if (exit > 0.36 || entry > 0.32) return;
-  const y = mid;
-  const x2 = w - (phone ? 30 : w * 0.17);
-  line(c, edge, y, x2, y, "#ff5029", max(2, w / 650));
-  const contact = mix(x2, edge, smooth(beat * 1.28));
-  dot(c, contact, y, 4, "white");
-  c.globalAlpha = 1 - clamp((beat - 0.77) * 5);
-  if (beat > 0.77) {
-    c.beginPath();
-    c.arc(edge, y, 4 + (beat - 0.77) * 180, 0, PI * 2);
-    c.strokeStyle = "white";
-    c.lineWidth = 2;
-    c.stroke();
-  }
-  c.globalAlpha = 1;
-  label(
-    c,
-    phone ? x2 - 114 : x2 + 18,
-    phone ? y + 24 : y + 5,
-    "Match  ·  163 ns",
-    "white",
-    max(14, w * 0.012),
-  );
-}
-function powHeight(u) {
-  return Math.pow(u, 0.66);
-}
-
-export function engraving({ c, t, w, h, progress }) {
-  const size = min(w * 0.4, h * 0.45);
-  c.translate(w * 0.53, h * 0.5);
-  for (let j = 0; j < 65; j++) {
-    const f = j / 65,
-      a = f * PI + t * 0.11 + progress * 1.2;
-    c.beginPath();
-    c.ellipse(
-      size * 0.56 * cos(a * 2),
-      size * 0.31 * sin(a * 2),
-      size * 0.58,
-      size * (0.2 + 0.14 * sin(4 * a)),
-      a * 2 + 0.8,
-      0,
-      PI * 2,
-    );
-    c.strokeStyle = j === 35 ? "#fd4312" : "#171616";
-    c.lineWidth = max(0.6, w * 0.001) * (j === 35 ? 3 : 1);
-    c.stroke();
-  }
+  s.origin = {
+    leave: smooth((scrollY - s.top) / min(innerHeight * 0.43, s.height * 0.75)),
+    x: s.artX + w * 0.49,
+    y: s.artY + h * 0.52 + s.top - scrollY,
+    r: k * 1.03,
+    angle: -0.5 + 0.08 * sin(t * 0.37),
+  };
 }

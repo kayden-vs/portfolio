@@ -166,7 +166,8 @@ function tracking(c, x, y, r, a, w, h) {
     k,
   );
 }
-export function sky({ c, t, w, h, phone, progress, px, py, entry, exit }) {
+export function sky(s) {
+  const { c, t, w, h, phone, progress, py, entry, exit } = s;
   // Advect the group along a winding spine. Correlated waves in density,
   // altitude and turn angle keep the back of the flock following the front.
   const n = phone ? 1450 : min(3750, Math.round(w * 2.3));
@@ -179,8 +180,10 @@ export function sky({ c, t, w, h, phone, progress, px, py, entry, exit }) {
   c.lineWidth = 0.9;
   c.stroke();
   for (let i = 0; i < n; i++) {
-    const b = flock[i],
-      u = (b.f + t * 0.062 + progress * 0.15 + 0.01 * sin(drift + b.phase)) % 1;
+    const b = flock[i];
+    if (b.depth < progress * 0.39 + exit * 0.58) continue;
+    const u =
+      (b.f + t * 0.062 + progress * 0.15 + 0.01 * sin(drift + b.phase)) % 1;
     const d = sin(u * 10 - drift);
     const p = sin(u * 7 + drift * 0.8);
     const x =
@@ -202,7 +205,9 @@ export function sky({ c, t, w, h, phone, progress, px, py, entry, exit }) {
       (1.35 + pow3(b.depth) * 3.6) *
       max(0.84, w / 1550) *
       (1.2 + b.drift * 0.74);
-    c.globalAlpha = 0.46 + b.depth * 0.53;
+    c.globalAlpha =
+      (0.46 + b.depth * 0.53) *
+      smooth((b.depth - progress * 0.39 - exit * 0.58) * 12);
     const phase = t * b.beat + b.phase;
     if (b.depth > 0.55) bird(c, x, y, size * 1.36, phase, 0);
     else {
@@ -243,7 +248,11 @@ export function sky({ c, t, w, h, phone, progress, px, py, entry, exit }) {
   }
   c.globalAlpha = 1;
   // A complete flight goes beyond both edges before the next acquisition.
-  const u = (0.525 + t * 0.081 + progress * 0.18) % 1;
+  const u = mix(
+    (0.525 + t * 0.081 + progress * 0.18) % 1,
+    0.73,
+    smooth(exit * 3.8),
+  );
   const x = mix(w * -0.14, w * 1.14, u);
   const y =
     h *
@@ -260,6 +269,14 @@ export function sky({ c, t, w, h, phone, progress, px, py, entry, exit }) {
     7.8 * t + 1.16 + sin(t * 2.8),
     -0.16 + 0.15 * cos(u * 12),
   );
+  // The folded paper under the tracked wing carries into the ink scene.
+  s.carrier = { x, y, size };
+  c.fillStyle = "#cf3214";
+  c.beginPath();
+  c.moveTo(x - size * 0.25, y);
+  c.lineTo(x - size * 0.05, y + size * 0.13);
+  c.lineTo(x + size * 0.13, y + size * 0.018);
+  c.fill();
   const from = phone ? 0.27 : 0.43,
     to = phone ? 0.78 : 0.84;
   if (u > from && u < to && entry < 0.24 && exit < 0.28)

@@ -12,8 +12,33 @@
     <meta property="og:title" content="Rohit Kumar Roy — Backend Engineer" />
     <meta property="og:type" content="website" />
     <link rel="icon" href="favicon.svg" type="image/svg+xml" />
-    <link rel="stylesheet" href="styles.css?v=flight" />
+    <link rel="stylesheet" href="styles.css?v=return2" />
     <link rel="preload" as="image" href="assets/scenes/river.webp" />
+    <link rel="preload" as="image" href="assets/studio/aperture.png" />
+    <link
+      rel="preload"
+      as="image"
+      fetchpriority="low"
+      href="assets/studio/surface.png"
+    />
+    <link
+      rel="preload"
+      as="image"
+      fetchpriority="low"
+      href="assets/studio/page.png"
+    />
+    <link
+      rel="preload"
+      as="image"
+      fetchpriority="low"
+      href="assets/studio/wash.png"
+    />
+    <link
+      rel="preload"
+      as="image"
+      fetchpriority="low"
+      href="assets/studio/feather.png"
+    />
 
     <link
       rel="preload"
@@ -21,9 +46,9 @@
       as="font"
       crossorigin
     />
-    <script defer src="app.js?v=flight"></script>
+    <script defer src="app.js?v=return2"></script>
     <script defer src="soundtrack.js"></script>
-    <script defer src="assets/studio/site.js?v=flight"></script>
+    <script defer src="assets/studio/site.js?v=return2"></script>
   </head>
   <body>
     <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -393,7 +418,7 @@
                 <dt>Backend &amp; systems</dt>
                 <dd>
                   REST APIs, gRPC, Protobuf, Kafka, microservices, concurrency,
-                  distributed systems
+                  distributed systems, Templ
                 </dd>
               </div>
               <div>
@@ -421,7 +446,8 @@
             aria-label="Explore the skill constellations"
             aria-describedby="keys-help"
           >
-            <span class="key-label" aria-hidden="true" hidden></span>
+            <span id="sky-name"></span
+            ><span class="key-label" aria-hidden="true" hidden></span>
           </button>
           <span class="sr" id="keys-help"
             >Use arrow keys to move between stars. Enter plays the selected
@@ -431,6 +457,7 @@
         </div>
       </section>
       <section class="chapter split" id="about" aria-labelledby="about-title">
+        <div class="haze" aria-hidden="true"></div>
         <div class="copy">
           <h2 class="title" id="about-title">About <em>me</em></h2>
           <p>

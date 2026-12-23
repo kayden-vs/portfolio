@@ -205,12 +205,11 @@ nav a:is(:hover, [aria-current]):after,
   transform: scaleX(1);
 }
 header.floating:not(.expanded) {
-  background: #f8f5ebdf;
-  backdrop-filter: blur(16px);
+  background: #f8f5ebf5;
 }
 header.floating.night:not(.expanded) {
   color: white;
-  background: #0e0d17ce;
+  background: #0e0d17ed;
 }
 header.away:not(:focus-within, .expanded) {
   translate: 0 -105%;
@@ -306,9 +305,7 @@ main {
   padding-bottom: 15svh;
 }
 #case-relay .land:after {
-  background:
-    linear-gradient(0deg, #061825a6, transparent 19%),
-    linear-gradient(93deg, #081e30a8, transparent 64%);
+  background: url(assets/studio/shade.png) center/100% 100% no-repeat;
 }
 h1,
 h2 {
@@ -428,7 +425,7 @@ footer {
   background: #223a48;
 }
 #case-zaraba .frame {
-  background: #1012ea;
+  background: #20171e;
 }
 #case-jobradar .frame {
   background: #f5d3bd;
@@ -443,16 +440,16 @@ footer {
   margin-bottom: 19svh;
 }
 #case-jobradar .land:after {
-  background: linear-gradient(0deg, #ffddc9c9, transparent 14%);
+  background: url(assets/studio/bank.png) 100% bottom / 240% 80% no-repeat;
 }
 #case-zaraba .land:after {
-  background: linear-gradient(0deg, #1012ea 2%, transparent 17%);
+  background: url(assets/studio/foot.png) center/100% 100% no-repeat;
 }
 #experience .frame {
   background: #0d0908;
 }
 #experience .land:after {
-  background: linear-gradient(90deg, #080502c4, #08050299 33%, transparent 59%);
+  background: url(assets/studio/desk.png) center/100% 100% no-repeat;
 }
 .job {
   max-width: 38vw;
@@ -508,7 +505,7 @@ footer {
   position: relative;
 }
 .scroll-painting .land {
-  mix-blend-mode: multiply;
+  background-color: #fcf0d9;
 }
 .scroll-painting .land img {
   opacity: 0.93;
@@ -590,7 +587,7 @@ dt,
 }
 
 #skills {
-  min-height: 160svh;
+  min-height: 0;
 }
 #skills .frame {
   position: sticky;
@@ -603,20 +600,11 @@ dt,
   position: absolute;
   inset: 0;
   z-index: 1;
-  background:
-    radial-gradient(
-      ellipse 78% 38% at 77% 85%,
-      #ffefba,
-      #ffb7657a 32%,
-      transparent 94%
-    ),
-    linear-gradient(transparent 15%, #ffbf7788 58%, #fff2ca);
+  background: url(assets/studio/dawn.png) center/100% 100% no-repeat;
   opacity: var(--sunrise, 0);
 }
 #skills .land:after {
-  background:
-    linear-gradient(90deg, #04101c80, transparent 52%),
-    radial-gradient(ellipse 46% 76% at 18% 68%, #0013218c, transparent);
+  background: url(assets/studio/stars.png) center/100% 100% no-repeat;
 }
 #skills .copy {
   width: min(43vw, 840px);
@@ -718,7 +706,8 @@ dd {
   content: "";
   inset: 0;
   position: absolute;
-  background: linear-gradient(154deg, #222441 8%, #d17338 50%, transparent 78%);
+  background: url(assets/studio/dusk.png) center/100% 100% no-repeat;
+  mask: url(assets/studio/feather.png) top / 100% 100% no-repeat;
   opacity: calc(var(--dawn, 0) * 0.4);
   z-index: -1;
   pointer-events: none;
@@ -736,8 +725,9 @@ dd {
   padding: 3.4%;
   background: #fffdf6;
   box-shadow:
-    0 1px 3px #3f210911,
-    0 18px 35px -14px #4c310c5e;
+    1px 2px 0 #76492127,
+    4px 6px 0 #76492118,
+    7px 11px 0 #7649210a;
   rotate: 3.1deg;
   transition:
     rotate 0.8s var(--ease),
@@ -777,14 +767,14 @@ dd {
   color: #6b584f;
 }
 #archive {
-  background: #eaeae7;
+  background: #f2e9d7;
 }
 .archive-art {
   position: absolute;
   top: 0;
   right: 0;
   width: 47%;
-  height: 52%;
+  height: 45%;
 }
 #older {
   margin-top: 10svh;
@@ -812,9 +802,7 @@ dd {
   background: #fbd7b4;
 }
 #contact .land:after {
-  background:
-    linear-gradient(90deg, #ffe1c1df, #ffe1c172 32%, transparent 53%),
-    linear-gradient(0deg, #ffdebaaa, transparent 15%);
+  background: url(assets/studio/bank.png) center/100% 100% no-repeat;
 }
 #hello {
   font-size: min(12vw, 21svh);
@@ -1244,12 +1232,7 @@ textarea {
     font-size: 15px;
   }
   #skills .land:after {
-    background: linear-gradient(
-      0deg,
-      transparent 0%,
-      #091c2d33 19%,
-      transparent 44%
-    );
+    background: #00102333;
   }
   #about {
     padding-right: var(--pad);
@@ -1305,14 +1288,16 @@ textarea {
     padding-top: 23svh;
   }
   #contact .land:after {
-    background: linear-gradient(
-      0deg,
-      #fddcbbaf 0%,
-      transparent 17%,
-      #ffdec198 34%,
-      #ffdab7bd 50%,
-      transparent 68%
-    );
+    background:
+      linear-gradient(90deg, #fedbaaca, transparent 96%),
+      linear-gradient(
+        0deg,
+        #fddcbbaf 0%,
+        transparent 17%,
+        #ffdec198 34%,
+        #ffdab7bd 50%,
+        transparent 68%
+      );
   }
   #hello {
     font-size: 21vw;
@@ -1423,11 +1408,37 @@ textarea {
   z-index: 2;
 }
 @media (min-width: 741px) and (min-aspect-ratio: 11/10) {
+  #case-zaraba h2 {
+    font-size: min(11.8vw, 21svh);
+    font-weight: 690;
+    letter-spacing: -0.052em;
+    margin-left: -0.026em;
+  }
   #case-zaraba .copy {
-    margin-bottom: 24svh;
+    margin-left: 0.55vw;
+    margin-bottom: 25svh;
   }
   #case-zaraba .summary {
-    max-width: min(38vw, 30em);
+    max-width: 36.5vw;
+    margin-top: min(3.25vw, 5svh);
+  }
+  #case-zaraba .summary p:first-child {
+    font-size: clamp(19px, 1.85vw, 42px);
+    line-height: 1.36;
+    font-weight: 400;
+    letter-spacing: -0.012em;
+  }
+  #case-zaraba .sources {
+    margin-top: min(3.28vw, 6svh);
+    gap: 3.6vw;
+  }
+  #case-zaraba .strip {
+    font-size: clamp(15px, 1.49vw, 35px);
+    letter-spacing: -0.012em;
+    font-weight: 420;
+    bottom: 4.7svh;
+    left: 3.7vw;
+    right: 3.7vw;
   }
 }
 @media (max-width: 520px) {
@@ -1455,4 +1466,161 @@ textarea {
   display: block;
   width: 100%;
   margin: 0 0 1em;
+}
+
+#case-zaraba .sources .text-link:before {
+  opacity: 1;
+}
+#case-zaraba .sources .text-link {
+  font-weight: 400;
+  line-height: 1.1;
+  padding-bottom: 0;
+}
+@media (max-aspect-ratio: 11/10), (max-width: 740px) {
+  #case-zaraba .frame {
+    padding-top: max(74px, 10svh);
+  }
+  #case-zaraba .land img {
+    top: 28%;
+    height: 72%;
+    mask-image: linear-gradient(transparent, black 38%);
+  }
+  #case-zaraba .land:after {
+    background: linear-gradient(
+      #140d17a8,
+      transparent 60%,
+      transparent 78%,
+      #170c14cc
+    );
+  }
+  .still #case-zaraba .land {
+    height: 100%;
+  }
+}
+
+html:not(.still) #skills::after {
+  content: "";
+  display: block;
+  height: 183svh;
+}
+html:not(.still) #skills .frame {
+  position: sticky;
+}
+#sky-name,
+#keys .key-label {
+  position: absolute;
+  left: 0;
+  top: 78%;
+  width: 100%;
+  text-align: center;
+  font:
+    italic clamp(34px, 4vw, 86px)/1.1 Instrument,
+    serif;
+  letter-spacing: -0.03em;
+  color: #ffdfae;
+  pointer-events: none;
+}
+#sky-name.explore {
+  top: 87%;
+  font:
+    480 clamp(14px, 1.2vw, 29px)/1.28 Archivo,
+    sans-serif;
+}
+#keys .key-label {
+  max-width: 100%;
+  font-size: clamp(23px, 2.62vw, 51px);
+}
+#skills .used,
+#skills .sounding {
+  color: #ffd28a;
+  font-weight: 590;
+}
+#skills [data-key] {
+  cursor: crosshair;
+}
+#skills .sounding {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+@media (max-width: 740px), (max-aspect-ratio: 11/10) {
+  #skills .frame {
+    padding-bottom: 4svh;
+  }
+  #keys {
+    margin: 1.5em 0;
+  }
+  #keys .key-label {
+    font-size: 20px;
+  }
+  #sky-name.explore {
+    font-size: 14px;
+  }
+}
+
+html:not(.still)
+  :is(.scene.near, #open-source.near)
+  :is(.land, .land img, .copy),
+html:not(.still) #about.near,
+html:not(.still) #about.near :is(.photo, .album) {
+  will-change: transform;
+}
+#contact .land canvas:last-child {
+  z-index: 1;
+}
+
+#about .copy p:nth-of-type(2) {
+  color: #993313;
+  text-wrap: balance;
+  font:
+    400 clamp(25px, 2.26vw, 48px)/1.05 Signature,
+    cursive;
+  rotate: -1.7deg;
+  margin: 0.72em 0;
+  letter-spacing: -0.012em;
+}
+#about .copy p:nth-of-type(2):after {
+  display: block;
+  content: "";
+  height: 1px;
+  width: 47%;
+  margin-top: 0.23em;
+  background: #a232159e;
+  transform: scaleX(var(--unfold, 1)) rotate(-0.48deg);
+  transform-origin: 0 50%;
+}
+#sky-name,
+#keys .key-label {
+  text-shadow: 0 1px 0 #040a17;
+}
+
+#about .haze {
+  position: absolute;
+  inset: auto 0 100%;
+  height: 18svh;
+  pointer-events: none;
+  background: #fff0d1;
+  mask: url(assets/studio/feather.png) top / 100% 500% no-repeat;
+  opacity: var(--haze, 0);
+}
+
+#project .quote {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: max(0.92em, 15px);
+  margin-bottom: 0.8em;
+}
+.quote span {
+  color: #ffbc6f;
+}
+#bid-price {
+  color: inherit;
+  background: #2e2625;
+  border: 1px solid #8c7663;
+  font: inherit;
+  border-radius: 3px;
+  padding: 0.2em;
+  cursor: pointer;
 }

@@ -21,51 +21,178 @@ export const skills = keycaps.concat([
   { label: "benchmarking", category: 3 },
   { label: "CI/CD", category: 4 },
   { label: "Make", category: 4 },
+  { label: "Templ", category: 1 },
 ]);
 
-// Normalized chart coordinates, in skill-list order. Clusters trace a
-// swan, arrow, cup, kite and bow, each with a different navigation star.
-export const stars = [
-  [12, 38],
-  [22, 29],
-  [30, 17],
-  [43, 11],
-  [15, 18],
-  [35, 37],
-  [56, 18],
-  [71, 26],
-  [78, 18],
-  [74, 11],
-  [9, 59],
-  [24, 53],
-  [34, 64],
-  [31, 76],
-  [18, 71],
-  [46, 43],
-  [59, 38],
-  [67, 53],
-  [54, 63],
-  [42, 79],
-  [81, 41],
-  [92, 57],
-  [82, 71],
-  [63, 82],
-  [54, 27],
-  [67, 8],
-  [87, 30],
-  [24, 84],
-  [49, 54],
-  [61, 66],
-  [72, 76],
-  [88, 49],
+// The same star can carry through several drawings. A point with no label
+// is a fold or a corner, not a claim about a technology.
+export const maps = [
+  {
+    name: "Relay",
+    points: [
+      [50, 15, "Go"],
+      [40, 24],
+      [60, 24],
+      [60, 35, "Docker"],
+      [40, 35],
+      [36, 35],
+      [64, 35],
+      [57, 35],
+      [65, 67, "Prometheus", 1],
+      [35, 67, "PostgreSQL", 1],
+      [43, 35],
+      [50, 30],
+      [16, 41, "OpenTelemetry", 1],
+      [19, 24],
+      [50, 50],
+      [46, 67],
+      [46, 56],
+      [54, 56],
+      [54, 67],
+    ],
+    strokes: [
+      [0, 1, 2, 0],
+      [1, 4, 3, 2],
+      [5, 6],
+      [7, 8, 9, 10],
+      [12, 11, 13],
+      [15, 16, 17, 18],
+      [11, 14],
+    ],
+  },
+  {
+    name: "Zaraba",
+    points: [
+      [50, 15, "Go"],
+      [12, 35, "gRPC"],
+      [88, 35, "Protobuf"],
+      [73, 62, "Templ", 1],
+      [27, 62],
+      [50, 49],
+      [34, 43],
+      [66, 43],
+    ],
+    strokes: [
+      [1, 4, 3, 2, 5, 1],
+      [6, 0, 7],
+      [0, 5, 3],
+      [5, 4],
+    ],
+  },
+  {
+    name: "JobRadar",
+    points: [
+      [50, 15, "Python"],
+      [23, 25],
+      [39, 49],
+      [15, 63, "SQLite", 1],
+      [45, 58],
+      [62, 49],
+      [74, 36],
+      [86, 37, "AWS (EC2)"],
+      [75, 32],
+      [59, 38],
+      [68, 18],
+      [53, 31],
+      [36, 36],
+    ],
+    strokes: [
+      [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 0],
+      [2, 5],
+      [12, 11, 9],
+    ],
+  },
+  {
+    name: "Journalyst",
+    points: [
+      [50, 23],
+      [31, 17, "TypeScript"],
+      [13, 20],
+      [13, 61, "Drizzle", 1],
+      [31, 58],
+      [50, 66],
+      [69, 58],
+      [87, 61, "Vitest", 1],
+      [87, 20],
+      [69, 17, "PostgreSQL"],
+      [23, 45],
+      [30, 39],
+      [36, 42],
+      [43, 31],
+      [59, 47],
+      [68, 34],
+      [76, 41],
+    ],
+    strokes: [
+      [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 0, 5],
+      [10, 11, 12, 13],
+      [14, 15, 16],
+    ],
+  },
+  {
+    name: "",
+    points: [
+      [50, 13],
+      [76, 35],
+      [50, 64],
+      [24, 35],
+      [46, 71],
+      [36, 73],
+      [30, 79],
+      [21, 78],
+      [40, 25],
+      [60, 25],
+    ],
+    strokes: [
+      [0, 1, 2, 3, 0, 2, 4, 5, 6, 7],
+      [3, 8, 9, 1],
+    ],
+  },
 ];
-const paths = [
-  [0, 1, 2, 3, 2, 4, 2, 5],
-  [24, 6, 25, 9, 6, 7, 8, 9, 8, 26],
-  [10, 11, 12, 13, 27, 14, 10],
-  [15, 16, 17, 29, 18, 28, 15, 28, 18, 19],
-  [20, 31, 21, 22, 30, 23],
-];
+const uses = maps.flatMap((m) =>
+  m.points.filter((p) => p[2]).map(([, , label]) => [label, m.name]),
+);
+export function projectsFor(index) {
+  return [
+    ...uses,
+    ["SQL", "Journalyst"],
+    ["unit and integration testing", "Journalyst"],
+    ["concurrency", "Relay"],
+    ["benchmarking", "Zaraba"],
+    ["Go", "Sentinel-Proxy"],
+    ["gRPC", "Sentinel-Proxy"],
+    ["Redis", "Sentinel-Proxy"],
+    ["Go", "CipherBin"],
+    ["Templ", "CipherBin"],
+    ["PostgreSQL", "CipherBin"],
+  ]
+    .filter(([label]) => label === skills[index]?.label)
+    .map(([, name]) => name);
+}
+export function chartState(s) {
+  const current = clamp(s.progress) * 4;
+  const linked = maps.findIndex((m) =>
+    m.points.some(
+      ([, , label]) => label && label === skills[s.selected]?.label,
+    ),
+  );
+  const f = s.reduced && linked >= 0 ? linked : current;
+  const index = Math.round(f);
+  const project = maps[index];
+  const shown = project.points.filter((p) => p[2]).map((p) => p[2]);
+  const coords = skills.map((skill, i) => {
+    const point = project.points.find((p) => p[2] === skill.label);
+    return point ? point.slice(0, 2) : [NaN, NaN];
+  });
+  return {
+    project,
+    shown,
+    coords,
+    f,
+    fade: 1 - smooth((Math.abs(f - index) - 0.25) * 4),
+    index,
+  };
+}
 const rng = random(919);
 const field = Array.from({ length: 385 }, () => [rng(), rng(), rng(), rng()]);
 
@@ -94,15 +221,13 @@ function spark(c, x, y, k, amt, warm) {
   c.restore();
 }
 export function night(s) {
-  const { c, w, h, px, py, t, chart, entry, selected, group, dt, frozen } = s;
+  const { c, w, h, px, py, t, chart, entry, selected } = s;
   if (!chart) return;
   const { left, top, width, height } = chart;
   const x = (u) => left + (width * u) / 100,
     y = (v) => top + (height * v) / 100;
   const unit = min(width, height) / 520;
   const tick = clamp(1 - entry);
-  const chosen = group ?? Math.min(4, Math.floor(s.progress * 5));
-  s.power ??= Array(5).fill(0);
   for (const [a, b, size, phase] of field) {
     const u = a * w + px * size * 5;
     const v = b * h * 0.72 + py * size * 6;
@@ -141,50 +266,77 @@ export function night(s) {
     );
   }
   c.restore();
-  for (let g = 0; g < paths.length; g++) {
-    const power = (s.power[g] = mix(
-      s.power[g],
-      chosen === g ? 1 : 0,
-      frozen ? 1 : 1 - Math.exp(-dt * 6),
-    ));
-    const nodes = paths[g];
-    const drawn = smooth((tick - 0.16) * 1.5) * (nodes.length - 1);
-    for (let j = 0; j < drawn; j++) {
-      const [a, b] = stars[nodes[j]],
-        [d, e] = stars[nodes[j + 1]];
-      const u = clamp(drawn - j);
-      line(
+  const { project, fade, index, f } = s.map || chartState(s);
+  const enter = smooth((tick - 0.21) * 1.7) * (1 - smooth((s.exit || 0) * 5));
+  const adjacent = maps[index + (f > index ? 1 : -1)];
+  const shared = (i) =>
+    project.points[i][2] === "Go" && adjacent?.points[0][2] === "Go";
+  const strength = enter * fade;
+  // Exchange the nodes in pairs, keeping shared tools on the same star.
+  // Only one pair of shapes is in motion for a given scroll position.
+  if (adjacent && fade < 1) {
+    const n = max(project.points.length, adjacent.points.length);
+    const u = (1 - fade) * 0.5;
+    for (let i = 0; i < n; i++) {
+      const [a, b] = project.points[i % project.points.length];
+      const [d, e] = adjacent.points[i % adjacent.points.length];
+      spark(
         c,
-        x(a),
-        y(b),
         x(mix(a, d, u)),
         y(mix(b, e, u)),
-        power > 0.25
-          ? "rgba(255,212,145," + (0.48 + 0.42 * power) + ")"
-          : "#c6e9fa80",
-        0.88 + power * 0.5,
+        max(0.85, unit) * 1.3,
+        1 - fade,
+        true,
       );
     }
   }
-  for (let i = 0; i < stars.length; i++) {
-    const [a, b] = stars[i],
-      cat = skills[i].category;
-    const strength = s.power[cat];
-    const k =
-      0.68 +
-      0.28 * sin(i * 21.35) +
-      strength * 0.48 +
-      (selected === i ? 0.69 : 0);
-    const glow = sin(t * 1.7 + i * 87) * 0.14;
-    spark(c, x(a), y(b), k * max(0.76, unit), 0.83 + glow, strength > 0.5);
-    if (selected === i || (selected < 0 && paths[chosen][0] === i)) {
-      c.strokeStyle = "#ffca81a6";
-      c.lineWidth = 1;
-      c.beginPath();
-      c.arc(x(a), y(b), max(9, 14 * unit) + glow * 8, 0, tau);
-      c.stroke();
+  for (const stroke of project.strokes) {
+    for (let j = 1; j < stroke.length; j++) {
+      const [ax, ay] = project.points[stroke[j - 1]],
+        [bx, by] = project.points[stroke[j]];
+      const u = clamp(strength * 1.25 - j * 0.025);
+      c.globalAlpha = strength;
+      line(
+        c,
+        x(ax),
+        y(ay),
+        x(mix(ax, bx, u)),
+        y(mix(ay, by, u)),
+        "#fdd99ade",
+        max(0.85, unit),
+      );
     }
   }
+  c.font =
+    "480 " +
+    max(13, Math.min(width / 24, 19 * unit)) +
+    "px Archivo, sans-serif";
+  c.textAlign = "center";
+  c.textBaseline = "middle";
+  for (const [i, [a, b, label, under]] of project.points.entries()) {
+    const active = label && skills[selected]?.label === label;
+    const glow = sin(t * 1.7 + i * 87) * 0.12;
+    const size = (label ? 1.52 : 1.02) + (active ? 0.85 : 0) + glow;
+    spark(
+      c,
+      x(a),
+      y(b),
+      size * max(0.75, unit),
+      (shared(i) ? enter : strength) * (0.93 + glow),
+      true,
+    );
+    if (label) {
+      c.globalAlpha = shared(i) ? enter : enter * fade;
+      c.fillStyle = active ? "#ffc361" : "#fff1cf";
+      let dx = max(c.measureText(label).width * 0.53, 5);
+      c.fillText(
+        label,
+        max(left + dx, min(left + width - dx, x(a))),
+        y(b) + (under ? 1 : -1) * max(21, height * 0.058),
+      );
+    }
+  }
+  c.globalAlpha = 1;
   const comet = (t * 0.098 + 0.13) % 1;
   if (comet < 0.25) {
     const p = comet * 4;

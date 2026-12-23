@@ -1,41 +1,46 @@
-import { clamp, mix, smooth, min, max } from "./graphics";
+import { clamp, smooth, min, max } from "./graphics";
 
 // The incoming and outgoing plates share screen space. Keep their focal
 // points aligned while light, water, ink and sky reveal the next view.
 function reveal(s, p) {
-  const round = (x, y, feather) => {
-    const radius = Math.hypot(max(x, s.w - x), max(y, s.frameH - y));
-    const reach = mix(-feather, radius + feather, p);
-    return `radial-gradient(circle at ${x}px ${y}px,#000 ${max(0, reach - feather)}px,transparent ${max(0, reach + feather)}px)`;
-  };
-  const field = (axis, f) => {
-    const r = mix(-f, 100 + f, p);
-    return `linear-gradient(${axis}deg,#000 ${r - f}%,transparent ${r + f}%)`;
-  };
-  switch (s.name) {
-    case "coast":
-      // The bright spot over the river is replaced by the lantern glass.
-      return round(
-        s.box.x + 1225 * s.box.k,
-        s.frameH - s.h + s.box.y + 272 * s.box.k,
-        s.w * 0.22,
-      );
-    case "orders":
-      return field(12, 23);
-    case "sky":
-      return field(227, 32);
-    case "ink":
-      return round(s.w * 0.77, s.frameH * 0.32, s.w * 0.26);
-    case "office":
-      return field(286, 29);
-    case "night":
-      return round(s.w * 0.81, s.frameH * 0.23, s.w * 0.31);
-    default:
-      return field(0, 25);
+  const { name, w, frameH: h, box } = s;
+  const style = s.frame.style;
+  style.maskRepeat = "no-repeat";
+  if (name === "orders" || name === "office") {
+    const horizontal = name === "office";
+    style.maskImage = horizontal
+      ? 'url("assets/studio/page.png")'
+      : 'url("assets/studio/surface.png")';
+    style.maskSize = horizontal ? "400% 100%" : "100% 400%";
+    const edge = (horizontal ? w : h) * (-0.28 - 2.44 * p);
+    style.maskPosition = horizontal ? edge + "px 0" : "0 " + edge + "px";
+    return;
   }
+  const [x, y] = {
+    coast: [box.x + 1225 * box.k, h - s.h + box.y + 272 * box.k],
+
+    sky: [w * (s.phone ? 0.5 : 0.71), h * 0.66],
+    ink: [w * 0.77, h * 0.32],
+
+    night: [w * 0.81, h * 0.23],
+  }[name] || [w * 0.5, h * 0.5];
+  const radius = Math.hypot(max(x, w - x), max(y, h - y)) * 1.97;
+  const r = max(1, radius * p);
+  style.maskImage =
+    name === "ink"
+      ? 'url("assets/studio/wash.png")'
+      : 'url("assets/studio/aperture.png")';
+  style.maskSize = 2 * r + "px " + 2 * r + "px";
+  style.maskPosition = x - r + "px " + (y - r) + "px";
 }
 function setMask(node, value) {
-  node.style.maskImage = value;
+  const style = node.style;
+  if (style.maskSize) {
+    style.maskSize = "";
+    style.maskPosition = "";
+    style.maskRepeat = "";
+  }
+  style.maskImage = value;
 }
 export function compose(s, top, tail, still) {
   const { frame, copy, el, paragraphs, frameH, name } = s;
@@ -60,15 +65,17 @@ export function compose(s, top, tail, still) {
   const dy = entering ? incoming : leave ? outgoing : 0;
   frame.style.transform = dy ? `translate3d(0,${dy}px,0)` : "";
   if (entering && full) {
-    setMask(frame, reveal(s, amount));
+    reveal(s, amount);
     frame.style.opacity = String(smooth(amount * 7));
   } else {
-    setMask(
-      frame,
-      entering
-        ? `linear-gradient(transparent,black ${enter * (1 - enter) * innerHeight * 1.48}px)`
-        : "",
-    );
+    if (entering) {
+      frame.style.maskImage = 'url("assets/studio/feather.png")';
+      frame.style.maskRepeat = "no-repeat";
+      const edge = enter * (1 - enter) * innerHeight * 1.48;
+      const span = max(frameH * 1.3, edge * 5);
+      frame.style.maskSize = "100% " + span + "px";
+      frame.style.maskPosition = "0 " + (edge - 0.2 * span) + "px";
+    } else setMask(frame, "");
     frame.style.opacity = "";
   }
   frame.style.pointerEvents =

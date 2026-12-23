@@ -1,3 +1,4 @@
+import { tradePreview } from "./lake";
 import { mix, smooth, random, line, dot } from "./graphics";
 
 // Each state is a pure function of the demo playhead, so scrubbing,
@@ -6,7 +7,7 @@ export function demo() {
   const ink = "#eee9df",
     red = "#ff6539",
     rule = "#857e74";
-  addEventListener("projectdemo", ({ detail: { id, p } }) => {
+  addEventListener("projectdemo", ({ detail: { id, p, waiting } }) => {
     const el = document.querySelector("#sim-view");
     if (!el) return;
     const c = el.getContext("2d");
@@ -53,33 +54,7 @@ export function demo() {
         );
       }
     } else if (id === "zaraba") {
-      // The best bid meets the best ask. Settlement clears the pair.
-      for (const side of [-1, 1])
-        for (let j = 0; j < 36; j++) {
-          const x = 280 + side * (10 + 7 * j);
-          const h = 8 + rng() * 42;
-          c.fillStyle = side === 1 ? red : ink;
-          c.globalAlpha = j < 5 ? 1 - smooth(p - 3) : 0.66;
-          c.fillRect(x, 40 - h / 2, 3.5, h);
-        }
-      c.globalAlpha = 1;
-      for (const side of [-1, 1])
-        dot(
-          c,
-          280 + side * (230 * (1 - smooth(p / 2)) + 30 * (1 - smooth(p - 2))),
-          40,
-          6,
-          side === 1 ? red : ink,
-        );
-      line(
-        c,
-        280,
-        40 - 32 * smooth(p - 3),
-        280,
-        40 + 32 * smooth(p - 3),
-        ink,
-        2,
-      );
+      tradePreview(c, p, waiting);
     } else if (id === "jobradar") {
       for (let i = 0; i < 100; i++) {
         const score = (i * 37) % 100;

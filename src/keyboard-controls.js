@@ -1,4 +1,4 @@
-import { skills } from "./constellations";
+import { skills, projectsFor } from "./constellations";
 
 export function setupKeyboard(board, change) {
   const rows = [...document.querySelectorAll("#skills dl > div")];
@@ -11,6 +11,10 @@ export function setupKeyboard(board, change) {
 
   // Keep the text readable independently of the sky chart.
   rows.forEach((row, category) => {
+    row.addEventListener("click", (event) => {
+      const key = event.target.dataset.key;
+      if (key != null) select(Number(key), category, true);
+    });
     const list = row.querySelector("dd");
     const names = list.textContent
       .split(",")
@@ -56,7 +60,11 @@ export function setupKeyboard(board, change) {
       tag.replaceChildren(tape);
 
       status.textContent = name
-        ? name + ", " + rows[group].querySelector("dt").textContent
+        ? name +
+          ", " +
+          rows[group].querySelector("dt").textContent +
+          " " +
+          projectsFor(index).join(", ")
         : "";
     }
     change(index, category, play);
@@ -76,6 +84,9 @@ export function setupKeyboard(board, change) {
         distance = d;
         nearest = i / 2;
       }
+    }
+    if (nearest < 0 && Math.hypot(x - 0.5, y - 0.5) < 0.12) {
+      return skills.findIndex((_, i) => Number.isFinite(centers[2 * i]));
     }
     return nearest;
   }
