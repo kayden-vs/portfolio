@@ -26,7 +26,6 @@ const about = one("#about");
 const album = one(".album");
 let aboutTop, albumOffset;
 const links = all(".pr");
-const header = one("header");
 let hover,
   nearest,
   readLayout = true,
@@ -304,7 +303,6 @@ function draw(now) {
     relay.classList.toggle("preparing", preparing);
   }
   let visible = false;
-  let night = false;
   for (const s of shots) {
     const y = Math.round(s.top - top);
     const bottom = y + Math.round(s.height);
@@ -330,7 +328,6 @@ function draw(now) {
       continue;
     }
 
-    if (y <= screen * 0.14 && s.scene.classList.contains("dark")) night = true;
     s.scroll = top;
     s.viewport = screen;
     const tail = bottom - s.frameH;
@@ -376,10 +373,6 @@ function draw(now) {
       f > 0 ? `translate3d(0,${f * 32}px,0) rotate(${-f * 10}deg)` : "";
   }
   fly(shots, still(), width, screen, density, top);
-  header.classList.toggle(
-    "night",
-    night || document.body.dataset.page === "skills",
-  );
   redraw = false;
   if (moving || (!frozen && visible)) raf = requestAnimationFrame(draw);
   else last = null;

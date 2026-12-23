@@ -12,7 +12,7 @@ python3 -m http.server 4173 --bind 127.0.0.1
 
 ## Explore
 
-- The waveform toggles locally synthesized electric piano. Music starts muted.
+- The waveform starts “The Long Way Home”, an original 96-second score with piano samples from the [Versilian Community Sample Library](https://github.com/sgossner/VCSL) (CC0, Kawai grand). The MP3 loads on request. Once enabled, the waveform stays available past the hero. Music pauses in hidden tabs. The skill stars play live notes in the same key.
 - Scroll through Relay, Zaraba and JobRadar. Each project reveals a second paragraph as it scrolls. The left and right arrow keys move between features. The demo links open simulations with individual steps, pause and replay. In Zaraba, ivory bids and amber asks advance as pairs settle. The lantern simulation and the scene share the same drawing code. The illustrated order flow is simulated.
 - Open source groups 12 merged pull requests by repository. Each pull request has a crane in the ink landscape. Scrolling, hovering or focusing a link brings its crane forward. See the [verification notes](docs/contributions.md).
 - Experience covers Journalyst. In Skills, scroll through the lighthouse, boat, bird and journal to see each project's tools. The final stars trace the kite. The complete list contains 33 skills. Hover a word or tap a labeled star to see the associated projects where available. With the chart focused, use left and right to move within a group or up and down to change group. Enter or Space plays a note when music is enabled. Type an initial to cycle through matching skills and Escape to clear.

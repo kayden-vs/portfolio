@@ -49,26 +49,19 @@
   });
 
   let current = -1,
-    last = 0,
     starts = [];
-  const header = $("header"),
-    navLinks = $$("nav a");
+  const navLinks = $$("nav a");
   function track() {
     const top = window.scrollY;
     const next = Math.max(
       0,
       starts.findLastIndex((start) => start <= top + innerHeight * 0.45),
     );
-    header.classList.toggle("floating", top > 24);
-    // Accumulate small trackpad deltas and ignore changes of direction
-    // caused by a single pixel at the end of a gesture.
-    if (top < innerHeight * 0.26 || last - top > 8) {
-      header.classList.remove("away");
-      last = top;
-    } else if (top - last > 8 && !header.classList.contains("expanded")) {
-      header.classList.add("away");
-      last = top;
-    }
+    // The header scrolls with the introduction. Only a sound control
+    // remains available for listeners after the header leaves the page.
+    document.body.classList.toggle("past-nav", top > 128);
+    if (top > 128 && menu.getAttribute("aria-expanded") === "true")
+      toggle(false);
     if (current === next) return;
     current = next;
     const id = sections[current].id;

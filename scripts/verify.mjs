@@ -215,12 +215,35 @@ async function testDesk() {
     ),
     "%PDF",
   );
-  await p.click(".audio");
-  assert.equal(await p.getAttribute(".audio", "aria-pressed"), "true");
-  await p.click(".audio");
-  assert.equal(await p.getAttribute(".audio", "aria-pressed"), "false");
+  const score = p.locator("#score");
+  assert(await score.evaluate((el) => el.paused && el.loop && !el.currentSrc));
+  assert.equal(await p.locator("#music-pin").count(), 0);
+  await p.click("header .audio");
+  await p.waitForFunction(
+    () => document.querySelector("#score").currentTime > 0.1,
+  );
+  assert.equal(await p.getAttribute("header .audio", "aria-pressed"), "true");
   await p.click('nav a[href="#experience"]');
   await at(p, "experience");
+  assert(
+    await p
+      .locator("header")
+      .evaluate((h) => h.getBoundingClientRect().bottom < 0),
+  );
+  await p.click("#music-pin");
+  await p.waitForFunction(() => document.querySelector("#score").paused);
+  assert.equal(await p.getAttribute("header .audio", "aria-pressed"), "false");
+  const position = await score.evaluate((el) => el.currentTime);
+  await p.click("#music-pin");
+  await p.waitForFunction(
+    (t) => document.querySelector("#score").currentTime > t,
+    position,
+  );
+  await p.click("#music-pin");
+  assert.equal(await p.getAttribute("#music-pin", "aria-pressed"), "false");
+  console.log(
+    "PASS Hero-only navigation, on-demand soundtrack and floating playback control",
+  );
   assert.equal(
     await p.locator("#experience .job strong").textContent(),
     "Backend Developer Intern",
@@ -407,6 +430,9 @@ async function testDesk() {
       headers: { "Access-Control-Allow-Origin": "*" },
     }),
   );
+  const resume = p.locator("#contact .contact-actions a");
+  assert.equal(await resume.getAttribute("href"), "resume.pdf");
+  assert.equal(await resume.getAttribute("target"), "_blank");
   await p.click("[data-panel=message]");
   await p.fill("[name=name]", "Browser check");
   await p.fill("[name=email]", "test@example.com");
@@ -549,6 +575,8 @@ async function layout() {
         issues.push("headline vs introduction");
       if (innerWidth > 1060 && rect("nav").right > rect(".tools").left)
         issues.push("nav vs tools");
+      if (rect(".contact-actions").bottom > rect("#contact footer").top - 4)
+        issues.push("contact actions vs footer");
       return issues;
     });
     if (faults.length) errors.push({ width, height, faults });
