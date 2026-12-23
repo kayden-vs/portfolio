@@ -1,6 +1,6 @@
 # Rohit Kumar Roy
 
-A single-page backend engineering portfolio. [Experience](index.html#experience) and [Skills](index.html#skills) are visible in the main document. The 3D portrait, five working project miniatures, ID pass, keyboard, merge symbol and headphones share one WebGL context.
+A scroll-driven backend engineering portfolio. The 3D portrait, five project miniatures, ID pass, keyboard, marble run and headphones share a WebGL renderer. A second transparent canvas draws the red cable between them.
 
 ## Preview
 
@@ -15,10 +15,10 @@ Open [the site](http://127.0.0.1:4173/). Opening the HTML file directly or using
 ## Explore
 
 - Click the portrait, the headphones in Contact or the header waveform to start or stop the locally synthesized electric piano. Music starts muted.
-- Select a project by its thumbnail, the circular buttons or the left and right arrow keys. Turn the miniature slowly to see the signature plate on the back. Click the model or choose **View project** to read the notes and try the demo. Pause, replay or select an individual step in Relay, Zaraba, JobRadar and CipherBin. Sentinel-Proxy has an adjustable traffic example.
-- Drag the pass beside the Journalyst internship to swing it. Click it to read a note on the reverse.
+- Scroll through the five projects to advance their simulations. Scroll back to rewind. The project index and left and right arrow keys jump between projects. Click a model or use the demo link beside GitHub for additional controls and notes. Pause, replay or select an individual step in Relay, Zaraba, JobRadar and CipherBin. Sentinel-Proxy has an adjustable traffic example.
+- The Journalyst pass turns as it scrolls past. Click to turn it by hand or drag to swing it.
 - Hover or tap a key to read its name above the keyboard. Hover a skill in the list to find its key. With the board focused, use the arrows to explore, Enter or Space to press and Escape to clear. While Skills is in view, repeat a letter to cycle through matching keys.
-- Open Source groups contributions by repository in order of latest merge. Each summary links to its pull request. The [verification notes](docs/contributions.md) cover the changes and tests.
+- Open Source groups contributions by repository in order of latest merge. The marble run tracks the current pull request. Each summary links to GitHub. The [verification notes](docs/contributions.md) cover the changes and tests.
 - Use the footer to pause motion. The setting persists locally, and system reduced motion takes precedence.
 - The contact form uses the existing Formspree endpoint. A failed submission preserves the text and provides the email address.
 

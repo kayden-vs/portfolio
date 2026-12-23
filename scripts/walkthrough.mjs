@@ -24,31 +24,16 @@ try {
   await wait(1670);
   await page.mouse.move(306, 440, { steps: 8 });
   await page.mouse.move(729, 444, { steps: 15 });
-  await page.mouse.click(729, 444);
-  await wait(1600);
-  await page.click(".scroll");
-  await wait(2020);
-  for (let i = 0; i < 5; i++) {
-    await page.locator(".work-link").nth(i).click();
-    await wait(974);
+  for (const name of ["relay", "zaraba", "jobradar", "sentinel", "cipherbin"]) {
+    await to("#case-" + name);
   }
-  await page.mouse.move(80, 440);
   await to("#experience");
-  await page.click("#badge");
-  await wait(1550);
-  await page.click("#badge");
-  await wait(1000);
+  await page.mouse.wheel(0, 220);
+  await wait(1420);
   await to("#skills");
-  for (let i = 0; i < 5; i += 2) {
-    await page.locator("dt").nth(i).hover();
-    await wait(656);
-  }
-  await page.mouse.move(303, 392);
-  await page.mouse.click(303, 392);
-  await wait(720);
-  await to("#open-source");
-  await page.click("#merge");
-  await wait(1300);
+  await to("#open-source", 0);
+  await to(".merges article:nth-of-type(4)");
+  await to(".merges article:nth-of-type(8)");
   await to("#about");
   await wait(1390);
   await to("footer", 1);

@@ -111,24 +111,19 @@
       button.setAttribute("aria-pressed", String(playing));
 
       button.title = playing ? "Pause music" : "Play music";
-      if (button.id === "avatar")
-        button.querySelector(".hint span").textContent = playing
-          ? "Tap to pause"
-          : "Tap for music";
       document.body.classList.toggle("listening", playing);
 
       button.setAttribute(
         "aria-label",
         button.id === "avatar"
-          ? button.querySelector(".hint span").textContent +
-              " on Rohit’s headphones"
+          ? button.title + " on Rohit’s headphones"
           : button.title,
       );
     }
   }
   if (!window.AudioContext) {
     document.querySelector(".audio").hidden = true;
-    document.querySelector(".hint").hidden = true;
+
     document.querySelector("#avatar").disabled = true;
     document.querySelector("#headset").disabled = true;
     return;

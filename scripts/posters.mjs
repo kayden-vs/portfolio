@@ -18,7 +18,7 @@ try {
   await page.waitForSelector("body.ready");
   await page.addStyleTag({
     content:
-      ".stage{display:none!important}.stage.capture{display:block!important;position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;transform:none!important;margin:0!important} #home{height:100vh!important}",
+      ".instrument,.track{transform:none!important;position:static!important}.stage{display:none!important}.stage.capture{display:block!important;position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;transform:none!important;margin:0!important} #home{height:100vh!important}",
   });
   await page.evaluate(() => document.fonts.ready);
   for (const [id, images] of Object.entries({
@@ -35,11 +35,12 @@ try {
       const encoded = await page.evaluate(
         async ({ id, i }) => {
           document.querySelector(".capture")?.classList.remove("capture");
-          document.getElementById(id).classList.add("capture");
-          if (i)
-            document
-              .getElementById(id === "badge" ? "badge" : "step-next")
-              .click();
+          const target =
+            id === "machine"
+              ? document.querySelectorAll(".machine")[i]
+              : document.getElementById(id);
+          target.classList.add("capture");
+          if (id === "badge" && i) target.click();
           window.dispatchEvent(new Event("resize"));
           for (let j = 0; j < 4; j++) await new Promise(requestAnimationFrame);
           return document

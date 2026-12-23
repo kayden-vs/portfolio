@@ -161,7 +161,7 @@ export function createRenderer(canvas, notify, present) {
 
     switch (id) {
       case "avatar":
-        root.rotation.y = out * 0.59;
+        root.rotation.y = out * 0.82;
         m.pose(
           t,
           x,
@@ -171,17 +171,18 @@ export function createRenderer(canvas, notify, present) {
         );
         break;
       case "badge": {
-        const a = twist + 0.127 + 0.063 * sin(1.6 * t) + 0.088 * x + out * 0.16;
+        const a = twist + 0.127 + 0.088 * x + out * 0.16;
         root.rotation.set(0.037 + 0.15 * y, 0, a);
         root.position.set(2.52 * sin(a) - 0.31, 2.52 * (1 - cos(a)), 0);
-        m.card.rotation.y = -0.116 + 0.254 * x + out * 0.65 + angle;
+        m.card.rotation.y =
+          -0.116 + 0.254 * x + out * 0.65 + angle + (view.cue ?? 0) * PI;
         break;
       }
       case "keys":
         root.rotation.set(
           0.46 + 0.085 * y,
           -0.191 + 0.11 * x + out * 0.37,
-          -0.276 - 0.039 * sin(t * 0.52) + out * 0.071,
+          -0.276 + out * 0.071,
           "ZXY",
         );
         m.caps.forEach((o, i) => {
@@ -211,91 +212,57 @@ export function createRenderer(canvas, notify, present) {
         break;
       case "merge":
         root.rotation.set(
-          0.13 + 0.177 * y + 0.14 * sin(0.84 * t),
-          angle -
-            0.336 +
-            out * 0.964 +
-            entrance * 1.8 +
-            0.24 * cos(t * 0.775) +
-            x * 0.27 +
-            twist,
-          0.18 + out * 0.46 + 0.18 * twist,
+          0.17 + 0.065 * y,
+          angle - 0.27 + 0.25 * x + twist + 0.78 * out,
+          -0.035 * view.speed,
         );
+        m.run(view.cue?.progress ?? 0.28, t, view.cue?.number);
         break;
       case "headset":
         root.rotation.set(
           0.024 + 0.21 * y + beat * 0.225,
-          -0.39 + 0.32 * x + 0.31 * sin(t * 0.84) + out * 1.69,
-          -0.26 + 0.066 * sin(t * 0.95),
+          -0.39 + 0.32 * x + out * 1.69,
+          -0.26,
         );
-        root.position.y = sin(t * 1.47) * 0.093 - beat * 0.05;
+        root.position.y = -beat * 0.05;
         break;
     }
   }
 
-  // Each piece keeps its place on the arc if the visitor changes selection
-  // halfway through a turn. Render to one depth buffer while they overlap.
-  const moving = new Map();
-  let current;
+  // Keep the mechanical pose and the printed trace on the same timeline.
+  // The machine banks as it approaches, then makes a slower pass in front.
   function exhibit(view, frame) {
-    const { t, project, x, y, paused, direction } = frame;
-    if (paused) moving.clear();
-    if (current !== project || !moving.size) {
-      for (const [name, motion] of moving) {
-        if (name !== current) continue;
-        motion.from = motion.offset;
-        motion.to =
-          Math.abs(motion.from) > 0.4 ? Math.sign(motion.from) : -direction;
-        motion.start = t;
-      }
-      const from = moving.get(project)?.offset ?? (moving.size ? direction : 0);
-      moving.set(project, { from, offset: from, to: 0, start: t });
-      current = project;
-    }
-    const out = paused ? 0 : view.page;
-    for (const [name, motion] of moving) {
-      const selected = name === project;
-      const progress = smoothstep(
-        t - motion.start,
-        0,
-        selected ? 0.648 : 0.514,
-      );
-      if (!selected && progress >= 1) {
-        moving.delete(name);
-        continue;
-      }
-      const ease = selected ? progress ** 0.67 : progress;
-      const offset = (motion.offset = T.MathUtils.lerp(
-        motion.from,
-        motion.to,
-        ease,
-      ));
-      const away = abs(offset);
-      if (away >= 1) continue;
-      const object = scenes.get(name) || mount(name);
-      const { root, yaw } = object;
-      root.rotation.set(
-        0.334 + y * 0.082 + out * 0.078,
-        yaw +
-          (selected ? view.angle : 0) +
-          x * 0.142 +
-          out * 0.31 +
-          0.061 * sin(t * 1.41) +
-          offset * 1.63,
-        -0.041 + 0.024 * sin(t * 1.61) - offset * 0.33,
-        "ZXY",
-      );
-      root.position.set(
-        2.625 * offset,
-        -0.034 + 0.055 * sin(t * 1.947) + 0.25 * away,
-        -1.1 * away,
-      );
-      root.scale.setScalar(1 - away);
-      object.animate(t);
-      renderer.render(object.scene, object.camera);
-      renderer.autoClear = false;
-    }
-    renderer.autoClear = true;
+    const { t, x, y } = frame;
+    const m = scenes.get(view.model) || mount(view.model);
+    const { root, yaw } = m;
+    const p = view.cue?.travel ?? 0;
+    const bank = p * p * Math.sign(p);
+    // Approach the printer over its feed slot, cross the face of
+    // the coin, and follow a packet along the conveyor.
+    const pitch = {
+      relay: -0.46,
+      zaraba: 0.13,
+      jobradar: 0.24,
+      sentinel: 0.085,
+      cipherbin: -0.09,
+    }[view.model];
+    const sweep = {
+      relay: 0.42,
+      zaraba: 0.91,
+      jobradar: 0.62,
+      sentinel: 1.03,
+      cipherbin: 0.28,
+    }[view.model];
+    root.rotation.set(
+      0.31 + 0.09 * y + pitch * p + 0.16 * abs(bank),
+      yaw + view.angle + 0.12 * x + sweep * p + 1.32 * bank,
+      -0.05 - 0.26 * bank - 0.03 * view.speed,
+      "ZXY",
+    );
+    root.position.set(0, -0.045, -0.85 * abs(bank));
+    root.scale.setScalar(0.99 - 0.15 * abs(bank));
+    m.animate(t, view.cue?.step);
+    renderer.render(m.scene, m.camera);
   }
 
   // Adjust only after sustained pressure. Ignore shader compilation, and
@@ -318,9 +285,7 @@ export function createRenderer(canvas, notify, present) {
     const width = max(...frame.views.map((v) => v.size));
     const solo =
       frame.views.length === 1 && !frame.paused
-        ? scenes.get(
-            frame.views[0].id === "machine" ? frame.project : frame.views[0].id,
-          )
+        ? scenes.get(frame.views[0].model ?? frame.views[0].id)
         : null;
     const resolution =
       software && !frame.paused
@@ -341,7 +306,7 @@ export function createRenderer(canvas, notify, present) {
         present(view.id, canvas);
         continue;
       }
-      if (view.id === "machine") {
+      if (view.model) {
         exhibit(view, frame);
         present(view.id, canvas);
         continue;

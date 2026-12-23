@@ -87,27 +87,15 @@
   addEventListener("scroll", track, { passive: true });
   addEventListener("resize", measure);
   measure();
-  const reveal = new IntersectionObserver((entries) => {
-    // Only stagger siblings that actually arrived together.
-    const counts = new Map();
-    for (const { target, isIntersecting } of entries) {
-      if (!isIntersecting) continue;
-      const group = target.parentElement;
-      const i = counts.get(group) || 0;
-      if (i) target.style.setProperty("--delay", Math.min(i, 4) * 46 + "ms");
-      counts.set(group, i + 1);
-      target.classList.add("in");
-      reveal.unobserve(target);
-    }
-  });
-
   const works = [
     {
       id: "relay",
+      story:
+        "Relay saves each event and its delivery jobs in one transaction. When a worker’s lease expires, another worker takes over. I tested retries with a payment simulator that catches duplicates.",
       name: "Relay",
       summary:
-        "A self-hosted webhook engine that retries failed deliveries, even after a worker crashes.",
-      desc: "Webhook delivery",
+        "I built Relay to keep delivering webhooks when a worker crashes.",
+      desc: "Self-hosted webhook delivery",
       date: "Dec 2026 – Present",
       repo: "Relay",
       stack: "Go · PostgreSQL · Docker · OpenTelemetry · Prometheus",
@@ -121,9 +109,11 @@
     },
     {
       id: "zaraba",
+      story:
+        "I used fixed-point arithmetic to keep rounding errors out of trades. With 50 concurrent clients, the gRPC API sustained 23,000 requests per second with p99 latency under 4 ms.",
       name: "Zaraba",
       summary:
-        "A crypto exchange with a live order book. The matching engine handled over 6 million matches per second in a benchmark.",
+        "Zaraba runs a live order book. In a benchmark, its engine handled over 6 million matches per second.",
       desc: "Crypto exchange",
       date: "Jan – Mar 2026",
       live: "https://zaraba.onrender.com/",
@@ -136,6 +126,8 @@
     },
     {
       id: "jobradar",
+      story:
+        "I filter out roughly 90% of listings before scoring them. Starting the EC2 instance only for searches cut compute costs by 99% compared with running it all day.",
       name: "JobRadar",
       summary:
         "I got tired of checking job boards every morning. JobRadar searches 10+ sources and sends my matches to Telegram.",
@@ -160,9 +152,11 @@
     },
     {
       id: "sentinel",
+      story:
+        "Redis keeps a short history of the traffic. I stream requests over gRPC and adjust the detection threshold to reduce false positives.",
       name: "Sentinel-Proxy",
       summary:
-        "A streaming proxy that uses recent request history to flag patterns a single request might hide.",
+        "Sentinel flags patterns in a stream of requests that look harmless on their own.",
       desc: "Traffic inspection",
       repo: "sentinel-proxy",
       stack: "Go · gRPC · Redis",
@@ -176,9 +170,11 @@
     },
     {
       id: "cipherbin",
+      story:
+        "Before storing a snippet, I check the session, sanitize the input and use a prepared SQL statement. Separate handlers let me change the page without touching the storage layer.",
       name: "CipherBin",
       summary:
-        "A small Go application for sharing text and code snippets. I built it with Chi, Templ and PostgreSQL.",
+        "CipherBin lets you save and share snippets of code or plain text.",
       desc: "Snippet sharing",
       repo: "CipherBin",
       demo: "Share a snippet",
@@ -197,59 +193,13 @@
     url("https://github.com/kayden-vs/" + (w.repo || w.id), "GitHub");
 
   const sheet = $("#project");
-  let active = -1;
-  // All five captions share the same grid track. Changing the selection
-  // never moves the controls, even when one of the titles wraps.
-  const captions = works.map((w) => {
-    const caption = document.createElement("div");
-    caption.className = "caption-copy";
-    caption.dataset.name = w.id;
-    caption.innerHTML = `<span>${w.desc}</span>
-      <h3><span>${w.name}</span></h3>
-      <p>${w.summary}</p>
-      <div class="stack">${w.stack}</div>`;
-    $("#caption").append(caption);
-    return caption;
-  });
-  const buttons = works.map((w, i) => {
-    const b = document.createElement("button");
-    b.className = "work-link";
-    b.innerHTML = `<img alt="" loading="lazy" src="assets/studio/${w.id}-small.webp"><span>${w.name}</span>`;
-    b.onclick = () => choose(i);
-    $("#projects").append(b);
-    return b;
-  });
-  $$(
-    ".title, .job, .merges article, #skills dl > div, .background article, .album, #about .copy > :not(.title), .work-link, .preview-bar, .stage .hand, #hello, .reach",
-  ).forEach((el) => {
-    el.classList.add("reveal");
-    reveal.observe(el);
-  });
-  function choose(i, direction = Math.sign(i - active)) {
-    if (active === i) return;
-    active = i;
-    buttons.forEach((b, j) => b.setAttribute("aria-pressed", String(i === j)));
-    const w = works[i];
-    document.body.dataset.project = w.id;
-    document.body.dataset.direction = direction;
-    $("#projects").style.setProperty("--selected", i);
-    $("#machine").setAttribute("aria-label", "Open " + w.name + " project");
-    captions.forEach((caption, j) =>
-      caption.setAttribute("aria-hidden", String(i !== j)),
-    );
-    $("#counter").innerHTML = `0${i + 1} <span>/ 0${works.length}</span>`;
-    $("#work-source").innerHTML = source(w);
-    window.dispatchEvent(new Event("selectproject"));
-  }
-  choose(0);
-  function advance(d) {
-    choose((active + d + works.length) % works.length, d);
-  }
-  $("#step-back").onclick = () => advance(-1);
-  $("#step-next").onclick = () => advance(1);
-  $("#machine").onclick = $("#open-project").onclick = () =>
-    details(works[active]);
   const trace = {
+    sentinel: [
+      "Reading traffic",
+      "Checking history",
+      "Pattern flagged",
+      "Threshold raised",
+    ],
     relay: [
       "Event stored",
       "Worker claims lease",
@@ -277,6 +227,58 @@
       "Notification sent",
     ],
   };
+  // The five exhibits are ordinary document content. The index only scrolls
+  // to an exhibit, so links, browser find and keyboard order all agree.
+  let active = 0;
+  const buttons = works.map((w, i) => {
+    const b = document.createElement("button");
+    b.className = "work-link";
+    b.textContent = w.name;
+    b.setAttribute("aria-label", "Jump to " + w.name);
+    b.onclick = () => jumpTo(i);
+    $("#projects").append(b);
+    const row = document.createElement("article");
+    row.id = "case-" + w.id;
+    row.className = "case";
+    row.innerHTML = `
+      <div class="instrument">
+        <button id="${i ? "machine-" + w.id : "machine"}" data-model="${w.id}" class="stage machine" aria-label="Explore ${w.name}" aria-haspopup="dialog" style="--poster:url(assets/studio/${w.id}.webp)"></button>
+        <div class="sequence" role="group" aria-label="Simulation steps">${trace[w.id].map((step, k) => `<span data-index="${k + 1}" data-step="${k + 1} / ${trace[w.id].length}">${step}</span>`).join("")}</div>
+      </div>
+      <div class="case-text">
+        <div class="folio"><b>0${i + 1} / 05</b> ${w.desc}</div>
+        <h3>${w.name}</h3>
+        <p>${w.summary}</p>
+        <p>${w.story}</p>
+        <div class="stack">${w.stack}</div>
+        <div class="sources">${source(w)}${w.live ? url(w.live, "Live site") : ""}
+        <button class="details" aria-haspopup="dialog">${w.demo || "Adjust traffic"} <svg aria-hidden="true"><use href="#arrow"/></svg></button></div>
+      </div>`;
+    $("#reel").append(row);
+    $(".machine", row).onclick = $(".details", row).onclick = () => details(w);
+    return b;
+  });
+  const cases = $$(".case");
+  function highlight(index) {
+    active = index;
+    buttons.forEach((b, i) =>
+      b.setAttribute("aria-pressed", String(i === index)),
+    );
+    if (!sheet.open) document.body.dataset.project = works[index].id;
+  }
+  function jumpTo(i, animate = true) {
+    highlight(i);
+    if (
+      animate &&
+      !window.dispatchEvent(
+        new CustomEvent("seekproject", { detail: cases[i], cancelable: true }),
+      )
+    )
+      return;
+    cases[i].scrollIntoView({ block: "center", behavior: "instant" });
+  }
+  highlight(0);
+  window.addEventListener("exhibit", (e) => highlight(e.detail));
   const study = (position) =>
     window.dispatchEvent(new CustomEvent("projectdemo", { detail: position }));
 
@@ -354,7 +356,8 @@
     paint();
   }
   function details(w) {
-    const steps = trace[w.id];
+    document.body.dataset.project = w.id;
+    const steps = w.extra ? null : trace[w.id];
     const controls = steps
       ? `
       <div class="readout"><output aria-live="polite">Ready to run</output>
@@ -372,7 +375,7 @@
         <p class="lead">${w.intro}</p>
       </div>
       <div class="simulation">
-        <div class="serial" aria-hidden="true">RR / 0${active + 1}<span>Local simulation</span></div>
+        <div class="serial" aria-hidden="true">RR / 0${works.indexOf(w) + 1}<span>Local simulation</span></div>
         <div id="study" aria-hidden="true"><img src="assets/studio/${w.id}.webp" alt=""></div>
         <div class="controls">${controls}</div>
       </div>
@@ -418,19 +421,16 @@
     }
     if (current === 1 && ["ArrowLeft", "ArrowRight"].includes(e.key)) {
       const d = e.key === "ArrowRight" ? 1 : -1;
-      advance(d);
+      jumpTo((active + d + works.length) % works.length);
       if (buttons.includes(document.activeElement))
-        buttons[active].focus({
-          preventScroll: true,
-        });
+        buttons[active].focus({ preventScroll: true });
     }
   });
   function route() {
     const hash = location.hash.slice(1);
     const i = works.findIndex((w) => hash === "project-" + w.id);
     if (i >= 0) {
-      $("#work").scrollIntoView();
-      choose(i);
+      jumpTo(i, false);
       details(works[i]);
     }
     if (hash === "projects") $("#work").scrollIntoView();

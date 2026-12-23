@@ -49,11 +49,12 @@ try {
             "cipherbin",
           ].entries()) {
             await page.locator(".work-link").nth(i).click();
-            await capture(name, 940);
+            await capture(name, 1150);
           }
         }
         await page.locator(".work-link").first().click();
-        await page.click("#open-project");
+        await page.waitForTimeout(1800);
+        await page.locator(".details").first().click();
         await capture("notes", 650);
         await page.keyboard.press("Escape");
         await page.waitForTimeout(560);

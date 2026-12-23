@@ -39,6 +39,53 @@ async function jump(p, id) {
   );
   await at(p, id);
 }
+// Visit the work by scrolling alone, without a selection or an open dialog.
+// Check the DOM trace in both directions, including the stacked phone layout.
+async function verifyScroll(p) {
+  const cases = p.locator(".case");
+  assert.equal(await cases.count(), 5);
+  for (const item of await cases.all()) {
+    await item.evaluate((el) =>
+      el.scrollIntoView({ block: "center", behavior: "instant" }),
+    );
+    const model = await item.locator(".machine").getAttribute("data-model");
+    await p.waitForFunction(
+      (name) => document.body.dataset.project === name,
+      model,
+    );
+    assert.equal(await p.locator("dialog[open]").count(), 0);
+    assert(await item.locator("p").first().isVisible());
+    await item.locator(".machine canvas").waitFor();
+    assert(await item.locator(".sources a").first().getAttribute("href"));
+  }
+  const trace = p.locator("#case-relay .sequence");
+  for (const [fraction, n] of [
+    [0.87, 0],
+    [0.13, 4],
+    [0.87, 0],
+  ]) {
+    await trace.evaluate((el, f) => {
+      const hub = el.closest(".instrument");
+      const frame = hub.getBoundingClientRect();
+      const small = matchMedia(
+        "(max-width:760px),(max-aspect-ratio:4/5)",
+      ).matches;
+      scrollBy({
+        top: frame.y + frame.height / 2 - innerHeight * (small ? f - 0.17 : f),
+        behavior: "instant",
+      });
+    }, fraction);
+    await p.waitForFunction(
+      (index) =>
+        document.querySelectorAll("#case-relay .sequence .done").length ===
+        index,
+      n,
+    );
+  }
+  console.log(
+    "PASS Scroll through all projects and reverse the delivery trace",
+  );
+}
 async function testDesk() {
   const p = await pageWith({ viewport: { width: 1440, height: 900 } });
   await p.goto(base);
@@ -108,6 +155,8 @@ async function testDesk() {
     "PASS WebGL, music toggles, experience, skills, drag and keyboard control",
   );
   await jump(p, "work");
+  await verifyScroll(p);
+  await jump(p, "work");
   const model = await p.locator("#machine").boundingBox();
   const midX = model.x + model.width * 0.5,
     midY = model.y + model.height * 0.5;
@@ -119,17 +168,24 @@ async function testDesk() {
     !(await p.locator("#project").isVisible()),
     "Turning the model should not open its notes",
   );
+  const settled = (index) =>
+    p.waitForFunction((i) => {
+      const rect = document
+        .querySelectorAll(".case")
+        [i].getBoundingClientRect();
+      return Math.abs(rect.y + (rect.height - innerHeight) / 2) < 2;
+    }, index);
   await p.locator(".work-link").first().focus();
   await p.keyboard.press("ArrowRight");
+  await settled(1);
   assert.equal(await p.getAttribute("body", "data-project"), "zaraba");
   await p.keyboard.press("ArrowLeft");
+  await settled(0);
   assert.equal(await p.getAttribute("body", "data-project"), "relay");
-  await p.click("#step-next");
-  assert.equal(await p.getAttribute("body", "data-project"), "zaraba");
-  await p.click("#step-back");
-  await p.click("#step-back");
+  await p.keyboard.press("ArrowLeft");
+  await settled(4);
   assert.equal(await p.getAttribute("body", "data-project"), "cipherbin");
-  await p.click("#machine");
+  await p.click("#machine-cipherbin");
   assert.equal(await p.textContent("#project-title"), "CipherBin");
   await p.keyboard.press("Escape");
   for (const [i, name] of [
@@ -141,14 +197,12 @@ async function testDesk() {
   ].entries()) {
     const item = p.locator(".work-link").nth(i);
     await item.click();
+    await settled(i);
     assert.equal(await item.getAttribute("aria-pressed"), "true");
-    await p.waitForFunction(
-      (n) =>
-        document.querySelector('#caption [aria-hidden="false"] h3')
-          .textContent === n,
-      name,
-    );
-    await p.click("#open-project");
+    const chapter = p.locator(".case").nth(i);
+    assert.equal(await chapter.locator("h3").textContent(), name);
+    await chapter.locator(".machine canvas").waitFor();
+    await chapter.locator(".details").click();
     await p.waitForSelector("#project[open]");
     assert.equal(await p.textContent("#project-title"), name);
     assert.match(
@@ -232,7 +286,7 @@ async function testDesk() {
       const { top, bottom } = el.getBoundingClientRect();
       return top >= 0 && bottom <= innerHeight;
     }),
-    "The merge symbol should remain visible beside the last repository",
+    "The merge machine should remain visible beside the last repository",
   );
   await p.click("#merge");
   await jump(p, "about");
@@ -297,6 +351,8 @@ async function touch() {
   await p.tap('nav a[href="#skills"]');
   await at(p, "skills");
   assert.equal(await p.getAttribute("#menu", "aria-expanded"), "false");
+  await verifyScroll(p);
+  await jump(p, "skills");
   await p.tap("#keys");
   assert.equal(
     await p.textContent(".key-label"),
@@ -315,7 +371,7 @@ async function touch() {
   await p.tap(".scroll");
   await at(p, "work");
   await p.tap(".work-link");
-  await p.tap("#open-project");
+  await p.tap(".details");
   await p.waitForSelector("#project[open]");
   await p.locator(".simulation li button").last().tap();
   await p.waitForSelector("#study canvas");
@@ -366,7 +422,7 @@ async function rendering() {
   await p.waitForSelector("html.still");
   await p.waitForTimeout(250);
   const paused = await checkIdle();
-  await p.click("#step-next");
+  await p.locator(".work-link").nth(1).click();
   await p.waitForFunction((n) => window.framesSent > n, paused);
   await checkIdle();
   await p.emulateMedia({ reducedMotion: "no-preference" });

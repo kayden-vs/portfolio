@@ -255,26 +255,160 @@ export function keyboard() {
   ring(port, steel, 0.115, 0.023, 2.24, 0.85, 0.091, "x");
   return { root, body, caps, grey };
 }
+
+// A continuous downhill switchback. Each marble follows the centerline of
+// two offset chrome rails. The lift on the left returns it to the top.
 export function merge() {
   const root = new T.Group();
-  const metal = finish(0xf5f1ef, 1, "METAL");
-  for (const [x, y] of [
-    [-1, 1.53],
-    [-1, -1.53],
-    [1.24, -0.15],
-  ]) {
-    mesh(root, metal, new T.TorusGeometry(0.53, 0.237, 28, 54), x, y, 0);
+  const enamel = finish(0x34323b, 0.51);
+  const amber = finish(0xff5218, 0.96);
+  const lamp = finish(0xff7331, 0.4, "LED");
+  const lift = -1.33;
+  box(root, rubber, 4.04, 0.52, 2.06, 0.14, 0, -1.89, 0);
+  box(root, enamel, 4.05, 0.22, 2.07, 0.084, 0, -1.615, 0);
+  box(root, silver, 3.99, 0.032, 2, 0.01, 0, -1.735, 0);
+  for (const side of [-1, 1]) {
+    for (const z of [-0.72, 0.72])
+      disk(root, rubber, 0.18, 0.16, side * 1.59, -2.16, z);
+    for (let j = 0; j < 5; j++)
+      box(
+        root,
+        steel,
+        0.021,
+        0.18,
+        0.052,
+        0.01,
+        side * 2.02,
+        -1.925,
+        -0.66 + j * 0.13,
+      );
   }
-  disk(root, metal, 0.238, 2.19, -1, 0, 0, "y", 0.238, 48);
-  const path = new T.CatmullRomCurve3(
-    [
-      [-1, 1.04, 0],
-      [-0.878, 0.39, 0],
-      [-0.491, 0.016, 0],
-      [0.004, -0.129, 0],
-      [0.742, -0.15, 0],
-    ].map((v) => new T.Vector3(...v)),
-  );
-  mesh(root, metal, new T.TubeGeometry(path, 48, 0.237, 32, false));
-  return { root };
+  const dial = group(root, 1.32, -1.9, 1.06);
+  disk(dial, rubber, 0.237, 0.089, 0, 0, 0, "z");
+  disk(dial, orange, 0.195, 0.162, 0, 0, 0.087, "z");
+  disk(dial, chrome, 0.105, 0.03, 0, 0, 0.179, "z");
+  for (let i = 0; i < 28; i++) {
+    const a = (i * pi) / 14;
+    disk(
+      dial,
+      orange,
+      0.016,
+      0.135,
+      0.192 * Math.sin(a),
+      0.192 * Math.cos(a),
+      0.093,
+      "z",
+      0.016,
+      8,
+    );
+  }
+  disk(root, silver, 0.037, 0.025, 1.32, -1.59, 1.032, "z");
+  let readout, shown;
+  print(root, 1.63, 0.3, -0.91, -1.911, 1.038, (c, w, h, map) => {
+    readout = (number) => {
+      if (shown === number) return;
+      shown = number;
+      c.fillStyle = "#19191b";
+      c.fillRect(0, 0, w, h);
+      text(c, "#ff8a4e", "bold 64px monospace", number, 28, 70);
+      map.needsUpdate = true;
+    };
+    readout("RR / MERGE");
+  });
+  const indicators = [];
+  for (let i = 0; i < 3; i++) {
+    const x = 0.34 + 0.179 * i;
+    disk(root, rubber, 0.065, 0.03, x, -1.907, 1.04, "z");
+    indicators.push(disk(root, lamp, 0.037, 0.04, x, -1.907, 1.052, "z"));
+  }
+  disk(root, chrome, 0.19, 3.79, lift, 0.33, 0);
+  for (let j = 0; j < 3; j++) {
+    const y = 1.36 - j * 1.08;
+    disk(root, silver, 0.197, 0.74, lift, y, 0);
+    for (const side of [-1, 1]) {
+      ring(root, orange, 0.195, 0.03, lift, y + side * 0.31, 0, "y");
+      ring(root, steel, 0.193, 0.014, lift, y + side * 0.25, 0, "y");
+    }
+  }
+  for (const x of [0.85, 1.53]) {
+    disk(root, steel, 0.043, 3.33, x, 0.12, -0.61);
+    disk(root, silver, 0.106, 0.2, x, -1.42, -0.61);
+    disk(root, orange, 0.066, 0.085, x, 1.79, -0.61);
+  }
+  for (const y of [-1.39, 2.09]) {
+    disk(root, orange, 0.235, 0.216, lift, y, 0);
+    disk(root, silver, 0.239, 0.061, lift, y + 0.13, 0);
+    disk(root, rubber, 0.228, 0.034, lift, y - 0.127, 0);
+    disk(root, steel, 0.05, 0.051, lift, y, 0.225, "z");
+  }
+  disk(root, enamel, 0.182, 0.1, lift, 2.228, 0);
+  // The track winds away from the camera on its return leg.
+  const routes = [];
+  for (let i = 0; i < 3; i++) {
+    const y = 1.9 - i * 1.08;
+    const curve = new T.CatmullRomCurve3(
+      [
+        [lift, y, -0.04],
+        [-0.6, y - 0.08, -0.52],
+        [0.78, y - 0.24, -0.56],
+        [1.61, y - 0.36, -0.36],
+        [1.88, y - 0.5, 0.12],
+        [1.58, y - 0.65, 0.65],
+        [0.38, y - 0.79, 0.77],
+        [-1.025, y - 0.946, 0.72],
+        [lift, y - 1.08, 0.505],
+      ].map((p) => new T.Vector3(...p)),
+    );
+    routes.push(curve);
+    for (const sign of [-1, 1]) {
+      const coords = [];
+      for (let j = 0; j <= 52; j++) {
+        const point = curve.getPointAt(j / 52);
+        const tangent = curve.getTangentAt(j / 52);
+        coords.push([
+          point.x + sign * 0.115 * tangent.z,
+          point.y,
+          point.z - sign * 0.115 * tangent.x,
+        ]);
+      }
+      cable(root, chrome, 0.064, coords, 90);
+    }
+    for (const u of [0.12, 0.35, 0.52, 0.68, 0.905]) {
+      const pos = curve.getPointAt(u),
+        v = curve.getTangentAt(u);
+      const holder = group(root, pos.x, pos.y - 0.04, pos.z);
+      holder.quaternion.setFromUnitVectors(new T.Vector3(1, 0, 0), v);
+      box(holder, orange, 0.127, 0.11, 0.395, 0.043);
+      disk(holder, silver, 0.032, 0.394, 0, 0, 0, "z");
+    }
+    const join = y - 1.06;
+    disk(root, enamel, 0.275, 0.54, lift, join, 0.2, "z");
+    disk(root, steel, 0.265, 0.16, lift, join, 0.422, "z");
+    ring(root, chrome, 0.217, 0.061, lift, join, 0.517);
+    disk(root, rubber, 0.195, 0.031, lift, join, 0.508, "z");
+    ring(root, orange, 0.144, 0.016, lift, join, 0.532);
+  }
+  const balls = routes.map(() => {
+    const ball = group(root);
+    mesh(ball, amber, new T.SphereGeometry(0.218, 36, 24)).userData.noCast =
+      true;
+    ring(ball, chrome, 0.216, 0.012, 0, 0, 0, "x");
+    return ball;
+  });
+  return {
+    root,
+    run(progress, t, number) {
+      readout?.(number ? "PR  " + number : "RR / MERGE");
+      dial.rotation.z = -progress * 4 * pi;
+      balls.forEach((ball, i) => {
+        const f =
+          (progress + i * 0.305 + 0.09 + 0.022 * Math.sin(t * 1.7 + i)) % 1;
+        ball.position.copy(routes[i].getPointAt(f));
+        ball.position.y += 0.24;
+        ball.rotation.set(0.37, f * 19, f * 24);
+        ball.scale.setScalar(0.001 + 0.999 * Math.min(1, f * 13, (1 - f) * 13));
+        indicators[i].material = f > 0.48 ? lamp : rubber;
+      });
+    },
+  };
 }

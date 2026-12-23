@@ -432,14 +432,6 @@ function jacket(root) {
       [s * 0.538, -1.014, 0.793],
     ]);
   }
-  return cable(t, red, 0.025, [
-    [1.49, 1.62, 0.0],
-    [1.58, 1.07, 0.04],
-    [1.5, 0.527, 0.404],
-    [1.21, 0.073, 0.71],
-    [1.096, -0.5, 0.776],
-    [1.195, -1.267, 0.79],
-  ]);
 }
 function laptop(root) {
   const laptop = group(root, -0.038, -2.975, 1.094);
@@ -508,18 +500,12 @@ function laptop(root) {
 }
 export function portrait() {
   const root = new T.Group();
-  const wire = jacket(root);
+  jacket(root);
   const screen = laptop(root);
   const head = group(root);
   const { eyes, brows } = features(head);
   const locks = hair(head);
   const phones = cans(head);
-  const neutralWire = wire.geometry.attributes.position.clone();
-  const jack = new T.Vector3(1.47, -0.47, 0.096);
-  const neutralJack = jack
-    .clone()
-    .applyEuler(new T.Euler(-0.135, -0.221, -0.089));
-  const shift = new T.Vector3();
   function pose(t = 0, x = 0, y = 0, beat = 0, wink = 0) {
     const blink = Math.pow(Math.max(0, Math.sin(t * 1.83 - 0.85)), 230);
     head.rotation.set(
@@ -528,23 +514,6 @@ export function portrait() {
       -0.078 - 0.087 * x + 0.011 * Math.sin(t) + beat * 0.036,
     );
     head.position.y = 0.034 * Math.sin(t * 1.6) - beat * 0.044;
-    // The cable is fixed at the hoodie and follows the right ear cup.
-    shift
-      .copy(jack)
-      .applyEuler(head.rotation)
-      .sub(neutralJack)
-      .add(head.position);
-    const line = wire.geometry.attributes.position;
-    for (let i = 0; i < line.count; i++) {
-      const u = 1 - T.MathUtils.smoothstep(i / line.count, 0, 0.65);
-      line.setXYZ(
-        i,
-        neutralWire.getX(i) + shift.x * u,
-        neutralWire.getY(i) + shift.y * u,
-        neutralWire.getZ(i) + shift.z * u,
-      );
-    }
-    line.needsUpdate = true;
     locks.rotation.x = beat * 0.048;
     phones.rotation.z = beat * 0.013;
     eyes.forEach((eye, i) => {

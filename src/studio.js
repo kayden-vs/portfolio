@@ -1,6 +1,7 @@
 import { navigation } from "./scroll";
 import { setupKeyboard } from "./keyboard-controls";
 
+import { direct } from "./direction";
 navigation();
 const rendererURL = new URL("renderer.js", document.currentScript.src);
 const { abs, min, max, PI } = Math;
@@ -13,6 +14,7 @@ const stages = new Map(
     { el, dirty: true, rotate: 0, angle: 0, twist: 0, velocity: 0, press: -5 },
   ]),
 );
+const motion = direct(stages);
 const contributions = document.querySelectorAll(".pr");
 const middleContribution = (contributions.length - 1) / 2;
 const dialogs = [...document.querySelectorAll("dialog")];
@@ -162,8 +164,9 @@ contributions.forEach((link, i) => {
 for (const [id, m] of stages) {
   const { el } = m;
   if (id === "keys") continue;
+  const machine = !!el.dataset.model;
   let ignore = false;
-  if (id === "badge" || id === "merge" || id === "machine") {
+  if (id === "badge" || id === "merge" || machine) {
     el.addEventListener("pointerdown", (e) => {
       if (e.button || !e.isPrimary || !running) return;
       ignore = false;
@@ -184,7 +187,7 @@ for (const [id, m] of stages) {
       if (!ignore && abs(dx) < 0.012) return;
       ignore = true;
       if (id === "badge") m.twist = clamp(held.tilt + dx * 1.54, -0.62, 0.62);
-      else if (id === "machine") {
+      else if (machine) {
         const next = held.angle + dx * 7;
         const seconds = clamp((e.timeStamp - held.time) / 1000, 0.004, 0.096);
         const spin = clamp((next - m.angle) / seconds, -16, 16);
@@ -196,7 +199,7 @@ for (const [id, m] of stages) {
     });
     function release(e) {
       if (held?.pointer !== e.pointerId) return;
-      if (id === "machine" && ignore && !still()) {
+      if (machine && ignore && !still()) {
         // A slow turn rests on the front or back. A flick carries through.
         m.velocity *= Math.exp(-Math.max(0, e.timeStamp - held.time) / 87);
         const turn = abs(m.velocity) > 6 ? 2 * PI : PI;
@@ -210,7 +213,7 @@ for (const [id, m] of stages) {
       redraw(id);
     }
     el.addEventListener("lostpointercapture", release);
-    if (id === "machine") {
+    if (machine) {
       el.addEventListener(
         "click",
         (e) => {
@@ -252,11 +255,6 @@ addEventListener("pointermove", (e) => {
 document.addEventListener("pointerleave", () => {
   pointer.x = pointer.y = 0;
 });
-addEventListener("selectproject", () => {
-  const stage = stages.get("machine");
-  stage.velocity = stage.rotate = stage.angle = 0;
-  redraw("machine");
-});
 // Request a frame only when the simulation changes. The rest of the
 // portfolio stays frozen, including the model behind the dialog.
 const notes = document.querySelector("#project");
@@ -285,14 +283,16 @@ for (const dialog of dialogs) dialog.addEventListener("close", resume);
 
 function measure() {
   for (const m of stages.values()) {
-    const r = m.el.getBoundingClientRect();
-    m.top = r.top + scrollY;
-    m.size = r.width;
-    m.bottom =
-      min(
-        r.top + r.width,
-        m.el.closest("section").getBoundingClientRect().bottom,
-      ) + scrollY;
+    // Exclude the scroll-driven zoom from the dimensions of the backing
+    // buffer. Otherwise resizing far from the top under-samples the art.
+    m.top = 0;
+    for (let node = m.el; node; node = node.offsetParent)
+      m.top += node.offsetTop;
+    m.size = m.el.offsetWidth;
+    m.bottom = Math.min(
+      m.top + m.size,
+      m.el.closest("section").getBoundingClientRect().bottom + scrollY,
+    );
   }
   rectsDirty = false;
 }
@@ -331,7 +331,7 @@ function render() {
   const now = performance.now();
   if (rectsDirty) measure();
   else if (scrollY !== lastY) {
-    // Only the sticky merge symbol changes document position while scrolling.
+    // The track stays alongside the visible contribution.
     const merge = stages.get("merge");
     merge.top = merge.el.getBoundingClientRect().top + scrollY;
     merge.bottom = merge.top + merge.size;
@@ -361,13 +361,17 @@ function render() {
     if (!size || (paused && !m.dirty)) continue;
     // Prepare one frame just ahead of the viewport, including the first
     // texture upload. Only visible stages continue animating.
-    const margin = m.dirty && !m.surface ? min(240, h * 0.25) : 0;
+    const margin = m.el.dataset.model
+      ? h * 0.24
+      : m.dirty && !m.surface
+        ? min(240, h * 0.25)
+        : 0;
     if (rel >= h + margin || m.bottom <= top - margin) continue;
     const page =
       id === "avatar"
         ? clamp(-top / h, -1, 0)
         : clamp((rel + size / 2 - h / 2) / (0.56 * (h + size)), -1, 1);
-    if (id === "machine" && !paused) {
+    if (m.el.dataset.model && !paused) {
       if (held?.m !== m) {
         // Closed form of a critically damped spring. The same flick settles
         // over the same time on a 60 Hz touchscreen and a 120 Hz trackpad.
@@ -400,6 +404,9 @@ function render() {
       angle: m.angle,
       twist: m.twist,
       age: t - m.press,
+      model: m.el.dataset.model,
+      cue: paused ? null : m.cue,
+      speed: velocity,
     });
   }
   if (!views.length) {
@@ -415,11 +422,10 @@ function render() {
     y,
     beat,
     paused,
-    skill,
+    skill: skill ?? motion.skill,
     key,
     dpr: devicePixelRatio,
     project: document.body.dataset.project,
-    direction: Number(document.body.dataset.direction),
   };
   submit(frame);
   if (!paused && !covered) redraw();

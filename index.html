@@ -32,7 +32,7 @@
           d="M3 12h17M12 4l8 8-8 8"
           fill="none"
           stroke="currentColor"
-          stroke-width="1.8"
+          stroke-width="1.5"
         />
       </symbol>
     </svg>
@@ -85,6 +85,7 @@
       </div>
     </header>
     <main>
+      <canvas id="lead" aria-hidden="true"></canvas>
       <section id="home" aria-label="Introduction">
         <h1>
           <span class="sr">Rohit Kumar Roy</span>
@@ -127,23 +128,10 @@
           aria-pressed="false"
         >
           <span class="portrait" aria-hidden="true"></span>
-          <span class="hint"
-            ><span>Tap for music</span>
-            <svg
-              viewBox="0 0 121 62"
-              fill="none"
-              stroke="currentColor"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              stroke-width="2.2"
-            >
-              <path
-                d="M116 3C97 48 47 39 56 23C67 6 78 65 5 49M17 39 4 49 18 59"
-              /></svg
-          ></span>
           <span class="notes" aria-hidden="true"><i></i><i></i><i></i></span>
         </button>
         <div class="intro">
+          <div class="location">Kolkata, India <time id="clock"></time></div>
           <h2>Backend engineer</h2>
           <p>I build distributed systems and developer tools in Go.</p>
           <a class="btn primary" href="#contact"
@@ -169,55 +157,12 @@
         </a>
       </section>
 
-      <section class="chapter" id="work" aria-labelledby="work-title">
-        <div class="work-header">
-          <h2 id="work-title" class="title">
-            Selected work<span aria-hidden="true">.</span>
-          </h2>
-          <div class="preview-bar">
-            <span id="counter" aria-hidden="true"></span>
-            <button id="step-back" aria-label="Previous project">
-              <svg class="back"><use href="#arrow" /></svg>
-            </button>
-            <button id="step-next" aria-label="Next project">
-              <svg><use href="#arrow" /></svg>
-            </button>
-          </div>
+      <section id="work" aria-labelledby="work-title">
+        <div class="work-bar">
+          <h2 id="work-title">Selected work</h2>
+          <div id="projects" role="group" aria-label="Jump to a project"></div>
         </div>
-        <div class="work-grid">
-          <div class="exhibit">
-            <button
-              class="stage"
-              id="machine"
-              aria-haspopup="dialog"
-              aria-describedby="turn"
-            ></button>
-            <span id="turn" class="hand"
-              >Drag to turn
-              <svg
-                viewBox="0 0 83 26"
-                fill="none"
-                stroke="currentColor"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-width="1.9"
-                aria-hidden="true"
-              >
-                <path d="M17 7C-10 13 -4 25 40 24S98 5 55 5M64 1L54 5 63 12" />
-              </svg>
-            </span>
-          </div>
-          <div class="work-copy">
-            <div id="caption" aria-live="polite" aria-atomic="true"></div>
-            <div class="work-actions">
-              <button class="btn" id="open-project" aria-haspopup="dialog">
-                View project <svg><use href="#arrow" /></svg>
-              </button>
-              <span id="work-source"></span>
-            </div>
-          </div>
-        </div>
-        <div id="projects" role="group" aria-label="Select a project"></div>
+        <div id="reel"></div>
       </section>
       <section
         class="chapter split"
@@ -225,9 +170,7 @@
         aria-labelledby="experience-title"
       >
         <div class="copy">
-          <h2 class="title" id="experience-title">
-            Experience<span aria-hidden="true">.</span>
-          </h2>
+          <h2 class="title" id="experience-title">Experience</h2>
           <div class="job">
             <div class="dateline">
               <time>May – Nov 2026</time><span>Remote</span>
@@ -256,10 +199,8 @@
           id="badge"
           aria-pressed="false"
           aria-describedby="badge-note"
-          aria-label="Flip me ↺ Drag to swing the pass"
-        >
-          <span class="hand">Flip me ↺</span>
-        </button>
+          aria-label="Turn the pass"
+        ></button>
         <span id="badge-note" class="sr"
           >The back reads “What happens if I run this twice? I keep coming back
           to this question. It’s why I care about everything from duplicate job
@@ -268,9 +209,7 @@
       </section>
       <section class="chapter split" id="skills" aria-labelledby="skills-title">
         <div class="copy">
-          <h2 class="title" id="skills-title">
-            Skills<span aria-hidden="true">.</span>
-          </h2>
+          <h2 class="title" id="skills-title">Skills</h2>
           <dl>
             <div>
               <dt>Languages</dt>
@@ -308,7 +247,6 @@
           aria-label="Try the keys"
           aria-describedby="keys-help"
         >
-          <span class="hand">Try the keys ↓</span>
           <span class="key-label" aria-hidden="true" hidden></span>
         </button>
         <span class="sr" id="keys-help"
@@ -318,9 +256,7 @@
         <span class="sr" id="key-status" role="status"></span>
       </section>
       <section class="chapter" id="open-source" aria-labelledby="oss-title">
-        <h2 class="title" id="oss-title">
-          Open source<span aria-hidden="true">.</span>
-        </h2>
+        <h2 class="title" id="oss-title">Open source</h2>
         <div class="oss-grid">
           <div class="merges">
             <div class="oss-summary">
@@ -544,18 +480,19 @@
               </a>
             </article>
           </div>
-          <button
-            class="stage"
-            id="merge"
-            aria-label="Spin the metal merge symbol"
-          ></button>
+          <div class="track">
+            <button
+              class="stage"
+              id="merge"
+              aria-label="Turn the merge machine"
+            ></button>
+            <div class="ticket" aria-hidden="true"><span></span><b></b></div>
+          </div>
         </div>
       </section>
       <section class="chapter split" id="about" aria-labelledby="about-title">
         <div class="copy">
-          <h2 class="title" id="about-title">
-            About me<span aria-hidden="true">.</span>
-          </h2>
+          <h2 class="title" id="about-title">About me</h2>
           <p>
             I’m Rohit Kumar Roy. I study computer science in Kolkata and build
             backend systems and developer tools, mostly in Go.
@@ -586,7 +523,7 @@
               width="720"
               height="658"
             />
-            <span class="hand">Rohit, in real life</span>
+            <span class="hand">Rohit Kumar Roy</span>
           </div>
           <svg class="burst" aria-hidden="true" viewBox="0 0 120 120">
             <path
@@ -693,7 +630,7 @@
           viewBox="0 0 24 24"
           aria-hidden="true"
           stroke="currentColor"
-          stroke-width="1.8"
+          stroke-width="1.5"
         >
           <path d="m5 5 14 14M19 5 5 19" />
         </svg>
@@ -754,7 +691,7 @@
           viewBox="0 0 24 24"
           aria-hidden="true"
           stroke="currentColor"
-          stroke-width="1.8"
+          stroke-width="1.5"
         >
           <path d="m5 5 14 14M19 5 5 19" />
         </svg>

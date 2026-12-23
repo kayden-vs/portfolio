@@ -8,7 +8,7 @@ export function navigation() {
     if (document.documentElement.classList.contains("still")) return;
     lenis = new Lenis({
       autoRaf: true,
-      lerp: 0.165,
+      lerp: 0.105,
       syncTouch: false,
       stopInertiaOnNavigate: true,
       prevent: (node) => node.nodeName === "DIALOG",
@@ -21,7 +21,19 @@ export function navigation() {
       lenis.scrollTo(window.scrollY, { immediate: true, force: true });
   }
   for (const event of ["pointerdown", "keydown", "popstate"])
-    addEventListener(event, stop, { passive: true });
+    addEventListener(event, stop, { passive: true, capture: true });
+  // A shortcut travels along the same path as a wheel gesture. The
+  // document still owns position and users can interrupt the trip.
+  addEventListener("seekproject", (e) => {
+    if (!lenis) return;
+    e.preventDefault();
+    const { top, height } = e.detail.getBoundingClientRect();
+    const delta = top + (height - innerHeight) / 2;
+    lenis.scrollTo(scrollY + delta, {
+      duration: Math.min(1.65, 0.44 + (0.34 * Math.abs(delta)) / innerHeight),
+      easing: (x) => x * x * (3 - 2 * x),
+    });
+  });
   document.addEventListener("click", (e) => {
     const link = e.target.closest('a[href^="#"]');
     if (!lenis || !link || e.metaKey || e.shiftKey || e.altKey || e.ctrlKey)
