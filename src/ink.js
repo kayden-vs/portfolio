@@ -93,14 +93,15 @@ export function ink(s) {
   const baseX = phone ? w * 0.775 : w * 0.76;
   const baseY = phone ? h * 0.39 : h * 0.405;
   const flight = progress * 0.91 - entry * 0.72;
-  const f = focus / 11;
+  const last = s.prCount - 1;
+  const f = focus / last;
   const tx = baseX + scale * (0.17 * sin(flight * 4.6 - 1) - 0.08 + px * 0.025);
   const ty = baseY + scale * (0.09 * cos(flight * 5) - f * 0.12 + py * 0.024);
-  for (let i = 11; i >= 0; i--) {
-    const n = i / 11,
+  for (let i = last; i >= 0; i--) {
+    const n = i / last,
       d = Math.abs(i - focus);
     const leader = 1 - smooth(d);
-    const merged = smooth(progress * 13 - i + 0.5);
+    const merged = smooth(progress * (s.prCount + 1) - i + 0.5);
     const depth = 1 - n * 0.53;
     const size = scale * (0.068 * depth + 0.071 * leader);
     const x =

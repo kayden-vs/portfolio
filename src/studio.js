@@ -244,6 +244,7 @@ function select(s, dt, frozen) {
     next.classList.add("active");
     nearest = next;
   }
+  s.prCount = links.length;
   const target = links.indexOf(next);
   s.focus =
     frozen || s.focus == null

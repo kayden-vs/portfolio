@@ -372,8 +372,8 @@ async function testDesk() {
   await jump(p, "open-source");
   const repositories = p.locator(".merges article");
   const headings = await repositories.locator("h3").allTextContents();
-  assert.equal(new Set(headings).size, 10);
-  assert.equal(headings.length, 10);
+  assert.equal(new Set(headings).size, 13);
+  assert.equal(headings.length, 13);
   assert.deepEqual(
     await repositories.evaluateAll((groups) =>
       groups.map((group) =>
@@ -382,10 +382,20 @@ async function testDesk() {
     ),
     [
       [
+        "/uber-go/nilaway/pull/622",
+        "/uber-go/nilaway/pull/623",
         "/uber-go/nilaway/pull/603",
         "/uber-go/nilaway/pull/578",
         "/uber-go/nilaway/pull/577",
       ],
+      [
+        "/oras-project/oras/pull/2840",
+        "/oras-project/oras/pull/2766",
+        "/oras-project/oras/pull/2577",
+      ],
+      ["/pion/webrtc/pull/3763"],
+      ["/juicedata/juicefs/pull/8163"],
+      ["/miniflux/website/pull/162"],
       ["/cockroachdb/pebble/pull/6284"],
       ["/docker/cli/pull/7608"],
       ["/mindersec/minder/pull/7598"],
@@ -393,7 +403,6 @@ async function testDesk() {
       ["/grafana/alloy/pull/8008"],
       ["/twmb/franz-go/pull/1639"],
       ["/nats-io/natscli/pull/1779"],
-      ["/oras-project/oras/pull/2577"],
       ["/usememos/memos/pull/6753"],
     ],
   );

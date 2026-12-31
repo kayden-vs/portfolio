@@ -48,7 +48,7 @@
     />
     <script defer src="app.js?v=dusk4"></script>
     <script defer src="soundtrack.js?v=dusk4"></script>
-    <script defer src="assets/studio/site.js?v=dusk4"></script>
+    <script defer src="assets/studio/site.js?v=dusk5"></script>
   </head>
   <body>
     <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -150,18 +150,50 @@
           <div class="oss-grid">
             <div class="merges">
               <div class="oss-summary">
-                <span>12 merged PRs · 10 repositories</span>
+                <span>19 merged PRs · 13 repositories</span>
                 <a
-                  href="https://github.com/search?q=author%3Akayden-vs+is%3Apr+is%3Amerged+is%3Apublic+-user%3Akayden-vs&amp;type=pullrequests"
+                  href="https://github.com/search?q=author%3Akayden-vs+is%3Apr+is%3Amerged+is%3Apublic+-user%3Akayden-vs+-repo%3Avedanthk-engr%2Fpromptwaves-submissions&amp;type=pullrequests"
                   target="_blank"
                   rel="noopener"
-                  aria-label="View all merged pull requests on GitHub"
+                  aria-label="View merged open source pull requests on GitHub"
                   >GitHub
                   <svg class="up" aria-hidden="true"><use href="#arrow" /></svg
                 ></a>
               </div>
               <article>
                 <h3>Uber / NilAway</h3>
+                <a
+                  class="pr"
+                  href="https://github.com/uber-go/nilaway/pull/622"
+                  target="_blank"
+                  rel="noopener"
+                >
+                  <p>
+                    Caught possible nil dereferences when a loop runs more than
+                    once or never runs.
+                  </p>
+                  <span
+                    >#622
+                    <svg class="up" aria-hidden="true">
+                      <use href="#arrow" /></svg
+                  ></span>
+                </a>
+                <a
+                  class="pr"
+                  href="https://github.com/uber-go/nilaway/pull/623"
+                  target="_blank"
+                  rel="noopener"
+                >
+                  <p>
+                    Fixed a blind spot in nil checks when two non-nil pointers
+                    point to different objects.
+                  </p>
+                  <span
+                    >#623
+                    <svg class="up" aria-hidden="true">
+                      <use href="#arrow" /></svg
+                  ></span>
+                </a>
                 <a
                   class="pr"
                   href="https://github.com/uber-go/nilaway/pull/603"
@@ -206,6 +238,117 @@
                   </p>
                   <span
                     >#577
+                    <svg class="up" aria-hidden="true">
+                      <use href="#arrow" /></svg
+                  ></span>
+                </a>
+              </article>
+              <article>
+                <h3>CNCF / ORAS</h3>
+                <a
+                  class="pr"
+                  href="https://github.com/oras-project/oras/pull/2840"
+                  target="_blank"
+                  rel="noopener"
+                >
+                  <p>
+                    Kept <code>oras check</code> from failing on a valid tag
+                    when another tag lists the wrong size for the same
+                    manifest.
+                  </p>
+                  <span
+                    >#2840
+                    <svg class="up" aria-hidden="true">
+                      <use href="#arrow" /></svg
+                  ></span>
+                </a>
+                <a
+                  class="pr"
+                  href="https://github.com/oras-project/oras/pull/2766"
+                  target="_blank"
+                  rel="noopener"
+                >
+                  <p>
+                    Blocked overlapping file paths before upload so users can
+                    pull the artifact without a duplicate name error.
+                  </p>
+                  <span
+                    >#2766
+                    <svg class="up" aria-hidden="true">
+                      <use href="#arrow" /></svg
+                  ></span>
+                </a>
+                <a
+                  class="pr"
+                  href="https://github.com/oras-project/oras/pull/2577"
+                  target="_blank"
+                  rel="noopener"
+                >
+                  <p>
+                    Stopped <code>oras pull</code> from listing a config file
+                    twice when its name matches the manifest title.
+                  </p>
+                  <span
+                    >#2577
+                    <svg class="up" aria-hidden="true">
+                      <use href="#arrow" /></svg
+                  ></span>
+                </a>
+              </article>
+              <article>
+                <h3>Pion / WebRTC</h3>
+                <a
+                  class="pr"
+                  href="https://github.com/pion/webrtc/pull/3763"
+                  target="_blank"
+                  rel="noopener"
+                >
+                  <p>
+                    Preserved the order of media sections in WebRTC answers so
+                    clients can negotiate calls even with unsupported media
+                    types.
+                  </p>
+                  <span
+                    >#3763
+                    <svg class="up" aria-hidden="true">
+                      <use href="#arrow" /></svg
+                  ></span>
+                </a>
+              </article>
+              <article>
+                <h3>JuiceFS</h3>
+                <a
+                  class="pr"
+                  href="https://github.com/juicedata/juicefs/pull/8163"
+                  target="_blank"
+                  rel="noopener"
+                >
+                  <p>
+                    Made <code>juicefs destroy</code> preserve volume metadata
+                    by default if it cannot list every object, so operators can
+                    retry cleanup.
+                  </p>
+                  <span
+                    >#8163
+                    <svg class="up" aria-hidden="true">
+                      <use href="#arrow" /></svg
+                  ></span>
+                </a>
+              </article>
+              <article>
+                <h3>Miniflux</h3>
+                <a
+                  class="pr"
+                  href="https://github.com/miniflux/website/pull/162"
+                  target="_blank"
+                  rel="noopener"
+                >
+                  <p>
+                    Documented when Miniflux deletes old feed entries and how
+                    to turn off automatic cleanup.
+                  </p>
+                  <span
+                    >#162
                     <svg class="up" aria-hidden="true">
                       <use href="#arrow" /></svg
                   ></span>
@@ -339,25 +482,6 @@
                   </p>
                   <span
                     >#1779
-                    <svg class="up" aria-hidden="true">
-                      <use href="#arrow" /></svg
-                  ></span>
-                </a>
-              </article>
-              <article>
-                <h3>CNCF / ORAS</h3>
-                <a
-                  class="pr"
-                  href="https://github.com/oras-project/oras/pull/2577"
-                  target="_blank"
-                  rel="noopener"
-                >
-                  <p>
-                    Stopped <code>oras pull</code> from listing a config file
-                    twice when its name matches the manifest title.
-                  </p>
-                  <span
-                    >#2577
                     <svg class="up" aria-hidden="true">
                       <use href="#arrow" /></svg
                   ></span>
