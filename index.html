@@ -12,7 +12,7 @@
     <meta property="og:title" content="Rohit Kumar Roy — Backend Engineer" />
     <meta property="og:type" content="website" />
     <link rel="icon" href="favicon.svg" type="image/svg+xml" />
-    <link rel="stylesheet" href="styles.css?v=dusk4" />
+    <link rel="stylesheet" href="styles.css?v=ink1" />
     <link rel="preload" as="image" href="assets/scenes/river.webp" />
     <link rel="preload" as="image" href="assets/studio/aperture.png" />
     <link
@@ -48,7 +48,7 @@
     />
     <script defer src="app.js?v=dusk4"></script>
     <script defer src="soundtrack.js?v=dusk4"></script>
-    <script defer src="assets/studio/site.js?v=dusk5"></script>
+    <script defer src="assets/studio/site.js?v=ink1"></script>
   </head>
   <body>
     <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -58,6 +58,16 @@
           fill="none"
           stroke="currentColor"
           stroke-width="1.5"
+        />
+      </symbol>
+      <symbol id="crane-seal" viewBox="0 0 32 32">
+        <path
+          fill="currentColor"
+          d="M3 1.8 12 1l.6.6L24 1l4.8.6 1.6 1.7.6 8.1-.7 1.2.6 10.8-.9 5.3-1.7 1.7-10.1.5-.8-.6L5 31l-3.1-1.2L1 24l.6-6.5-.5-.8L1.6 5Z"
+        />
+        <path
+          fill="#fff1d5"
+          d="m4 12 8 3 2.5 3.1ZM8 5l11.5 9-3.6 4.4Zm9.4 13.4 7-9.4 3.6 3-3.6-.8-3.9 7.2ZM6 26l9.5-6.5H20l-4.7 4.4Z"
         />
       </symbol>
     </svg>
@@ -150,7 +160,13 @@
           <div class="oss-grid">
             <div class="merges">
               <div class="oss-summary">
-                <span>21 merged PRs · 13 repositories</span>
+                <span aria-live="polite">21 merged PRs · 13 repositories</span>
+                <button id="pr-filter" type="button" hidden>
+                  <svg class="seal" aria-hidden="true">
+                    <use href="#crane-seal" />
+                  </svg>
+                  <span>Show highlights</span>
+                </button>
                 <a
                   href="https://github.com/search?q=author%3Akayden-vs+is%3Apr+is%3Amerged+is%3Apublic+-user%3Akayden-vs+-repo%3Avedanthk-engr%2Fpromptwaves-submissions&amp;type=pullrequests"
                   target="_blank"
@@ -169,11 +185,14 @@
                   rel="noopener"
                 >
                   <p>
-                    Caught nil dereferences when a Go closure clears a pointer
-                    before the caller uses it.
+                    Tracked <strong>pointer changes inside Go closures</strong>
+                    to catch nil dereferences after the closure returns.
                   </p>
-                  <span
-                    >#646
+                  <span>
+                    <svg class="seal" role="img" aria-label="Highlight">
+                      <use href="#crane-seal" />
+                    </svg>
+                    #646
                     <svg class="up" aria-hidden="true">
                       <use href="#arrow" /></svg
                   ></span>
@@ -185,11 +204,14 @@
                   rel="noopener"
                 >
                   <p>
-                    Caught possible nil dereferences when a loop runs more than
-                    once or never runs.
+                    Flagged <strong>possible nil dereferences</strong> when a
+                    loop runs more than once or never runs.
                   </p>
-                  <span
-                    >#622
+                  <span>
+                    <svg class="seal" role="img" aria-label="Highlight">
+                      <use href="#crane-seal" />
+                    </svg>
+                    #622
                     <svg class="up" aria-hidden="true">
                       <use href="#arrow" /></svg
                   ></span>
@@ -320,11 +342,15 @@
                   rel="noopener"
                 >
                   <p>
-                    Blocked overlapping file paths before upload so users can
-                    pull the artifact without a duplicate name error.
+                    Blocked <strong>conflicting file paths</strong> before upload
+                    so users can pull the artifact without a duplicate name
+                    error.
                   </p>
-                  <span
-                    >#2766
+                  <span>
+                    <svg class="seal" role="img" aria-label="Highlight">
+                      <use href="#crane-seal" />
+                    </svg>
+                    #2766
                     <svg class="up" aria-hidden="true">
                       <use href="#arrow" /></svg
                   ></span>
@@ -355,12 +381,14 @@
                   rel="noopener"
                 >
                   <p>
-                    Preserved the order of media sections in WebRTC answers so
-                    clients can negotiate calls even with unsupported media
-                    types.
+                    Fixed <strong>WebRTC negotiation failures</strong> by keeping
+                    unsupported media sections in their original positions.
                   </p>
-                  <span
-                    >#3763
+                  <span>
+                    <svg class="seal" role="img" aria-label="Highlight">
+                      <use href="#crane-seal" />
+                    </svg>
+                    #3763
                     <svg class="up" aria-hidden="true">
                       <use href="#arrow" /></svg
                   ></span>
@@ -375,12 +403,15 @@
                   rel="noopener"
                 >
                   <p>
-                    Made <code>juicefs destroy</code> preserve volume metadata
-                    by default if it cannot list every object, so operators can
-                    retry cleanup.
+                    Preserved <strong>volume metadata</strong> by default when
+                    object listing fails, so operators can retry
+                    <code>juicefs destroy</code>.
                   </p>
-                  <span
-                    >#8163
+                  <span>
+                    <svg class="seal" role="img" aria-label="Highlight">
+                      <use href="#crane-seal" />
+                    </svg>
+                    #8163
                     <svg class="up" aria-hidden="true">
                       <use href="#arrow" /></svg
                   ></span>
@@ -414,11 +445,14 @@
                   rel="noopener"
                 >
                   <p>
-                    Stopped compaction from deleting input tables when the first
-                    read fails.
+                    Prevented <strong>silent data loss</strong> by keeping input
+                    tables intact when the first read fails during compaction.
                   </p>
-                  <span
-                    >#6284
+                  <span>
+                    <svg class="seal" role="img" aria-label="Highlight">
+                      <use href="#crane-seal" />
+                    </svg>
+                    #6284
                     <svg class="up" aria-hidden="true">
                       <use href="#arrow" /></svg
                   ></span>
@@ -490,11 +524,14 @@
                   rel="noopener"
                 >
                   <p>
-                    Fixed a retry bug that could interrupt Kafka offset commits
-                    during broker restarts.
+                    Restored <strong>Kafka offset commit retries</strong> after
+                    connection failures during broker restarts.
                   </p>
-                  <span
-                    >#1639
+                  <span>
+                    <svg class="seal" role="img" aria-label="Highlight">
+                      <use href="#crane-seal" />
+                    </svg>
+                    #1639
                     <svg class="up" aria-hidden="true">
                       <use href="#arrow" /></svg
                   ></span>
@@ -509,11 +546,15 @@
                   rel="noopener"
                 >
                   <p>
-                    Added flags to both JetStream restore commands so operators
-                    can set stream limits without a separate config file.
+                    Let operators <strong>override stream limits</strong> during
+                    JetStream restore without editing the backup or writing a
+                    separate config file.
                   </p>
-                  <span
-                    >#1779
+                  <span>
+                    <svg class="seal" role="img" aria-label="Highlight">
+                      <use href="#crane-seal" />
+                    </svg>
+                    #1779
                     <svg class="up" aria-hidden="true">
                       <use href="#arrow" /></svg
                   ></span>

@@ -2,7 +2,7 @@ import { min, sin, cos, tau, smooth } from "./graphics";
 
 // Red-crowned cranes painted in dilute carbon ink. The neck stays extended
 // while the wing bones articulate, the primary feathers open on the downbeat.
-function crane(c, x, y, size, a, roll, amount) {
+function crane(c, x, y, size, a, roll, amount, highlight) {
   c.save();
   c.translate(x, y);
   c.rotate(roll);
@@ -14,7 +14,9 @@ function crane(c, x, y, size, a, roll, amount) {
     const lift = stretch * 0.51 + (back ? -0.22 : 0.235);
     const wrist = 0.055 + 0.105 * cos(u);
     const bend = 0.14 * cos(u);
-    c.fillStyle = back ? "#807668" : "#afa797";
+    const shadow = highlight ? "#9c351d" : "#807668";
+    const light = highlight ? "#da5629" : "#afa797";
+    c.fillStyle = back ? shadow : light;
     c.beginPath();
     c.moveTo(0.07, 0);
     c.quadraticCurveTo(0.16, -lift * 0.42, wrist, -lift * 0.77);
@@ -93,15 +95,17 @@ export function ink(s) {
   const baseX = phone ? w * 0.775 : w * 0.76;
   const baseY = phone ? h * 0.39 : h * 0.405;
   const flight = progress * 0.91 - entry * 0.72;
-  const last = s.prCount - 1;
-  const f = focus / last;
+  const count = s.highlights.length;
+  // Keep a small selection in formation, clear of the text on the left.
+  const spread = Math.max(6, count - 1);
+  const f = focus / spread;
   const tx = baseX + scale * (0.17 * sin(flight * 4.6 - 1) - 0.08 + px * 0.025);
   const ty = baseY + scale * (0.09 * cos(flight * 5) - f * 0.12 + py * 0.024);
-  for (let i = last; i >= 0; i--) {
-    const n = i / last,
+  for (let i = count - 1; i >= 0; i--) {
+    const n = i / spread,
       d = Math.abs(i - focus);
     const leader = 1 - smooth(d);
-    const merged = smooth(progress * (s.prCount + 1) - i + 0.5);
+    const merged = smooth(progress * (count + 1) - i + 0.5);
     const depth = 1 - n * 0.53;
     const size = scale * (0.068 * depth + 0.071 * leader);
     const x =
@@ -129,6 +133,7 @@ export function ink(s) {
       t * (2.5 + n * 0.41) + i * 4.3 + sin(t * 0.7 + i * 0.52) * 1.1,
       -0.23 + sin(t * 0.66 + i) * 0.13,
       leader,
+      s.highlights[i],
     );
   }
   c.globalAlpha = 1;

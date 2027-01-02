@@ -1,5 +1,7 @@
 # Open source contributions
 
+To highlight a PR, copy the `svg.seal` from NilAway #622 into the span before the PR number in `index.html`. Wrap the key outcome in `<strong>` for the brush mark. The filter and the crane’s wing color both follow the seal. Update the expected paths in `highlightedPRs` and the visible repository count in `scripts/verify.mjs` when the selection changes.
+
 The [GitHub search](https://github.com/search?q=author%3Akayden-vs+is%3Apr+is%3Amerged+is%3Apublic+-user%3Akayden-vs+-repo%3Avedanthk-engr%2Fpromptwaves-submissions&type=pullrequests) lists public pull requests by [kayden-vs](https://github.com/kayden-vs) merged outside his own repositories. The portfolio groups contributions by repository, starting with the most recent merge. Last checked on 2 January 2027. Dates use UTC.
 
 | Merged | Pull request | What changed |

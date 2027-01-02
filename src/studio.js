@@ -25,7 +25,12 @@ const fly = flightLayer();
 const about = one("#about");
 const album = one(".album");
 let aboutTop, albumOffset;
-const links = all(".pr");
+const contributions = all(".pr");
+const highlights = contributions.filter((link) => link.querySelector(".seal"));
+const filter = one("#pr-filter");
+const summary = one(".oss-summary > span");
+const totals = summary.textContent;
+let links = contributions;
 let hover,
   nearest,
   readLayout = true,
@@ -138,6 +143,7 @@ const shots = all(".land,.archive-art").map((el) => {
 });
 
 const bank = shots.find((s) => s.name === "tree");
+const landscape = shots.find((s) => s.name === "ink");
 addEventListener("messageaccepted", () => {
   bank.receipt = bank.t;
   invalidate();
@@ -231,6 +237,7 @@ function layout() {
     const b = link.getBoundingClientRect();
     link.center = b.top + scrollY + b.height * 0.5;
   }
+  landscape.highlights = links.map((link) => highlights.includes(link));
   readLayout = false;
 }
 function select(s, dt, frozen) {
@@ -244,7 +251,6 @@ function select(s, dt, frozen) {
     next.classList.add("active");
     nearest = next;
   }
-  s.prCount = links.length;
   const target = links.indexOf(next);
   s.focus =
     frozen || s.focus == null
@@ -383,7 +389,23 @@ function invalidate(layout = false) {
   redraw = true;
   if (!raf && !document.hidden) raf = requestAnimationFrame(draw);
 }
-for (const link of links) {
+filter.hidden =
+  !highlights.length || highlights.length === contributions.length;
+filter.addEventListener("click", () => {
+  const showHighlights = links === contributions;
+  links = showHighlights ? highlights : contributions;
+  for (const link of contributions) link.hidden = !links.includes(link);
+  summary.textContent = showHighlights
+    ? `${links.length} of ${contributions.length} merged PRs`
+    : totals;
+  filter.querySelector("span").textContent = showHighlights
+    ? `Show all ${contributions.length} PRs`
+    : "Show highlights";
+  hover = null;
+  landscape.focus = null;
+  invalidate(true);
+});
+for (const link of contributions) {
   for (const event of ["focus", "pointerenter"])
     link.addEventListener(event, (e) => {
       if (e.pointerType === "touch") return;
