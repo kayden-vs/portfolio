@@ -382,12 +382,14 @@ async function testDesk() {
     ),
     [
       [
+        "/uber-go/nilaway/pull/646",
         "/uber-go/nilaway/pull/622",
         "/uber-go/nilaway/pull/623",
         "/uber-go/nilaway/pull/603",
         "/uber-go/nilaway/pull/578",
         "/uber-go/nilaway/pull/577",
       ],
+      ["/mindersec/minder/pull/7795", "/mindersec/minder/pull/7598"],
       [
         "/oras-project/oras/pull/2840",
         "/oras-project/oras/pull/2766",
@@ -398,7 +400,6 @@ async function testDesk() {
       ["/miniflux/website/pull/162"],
       ["/cockroachdb/pebble/pull/6284"],
       ["/docker/cli/pull/7608"],
-      ["/mindersec/minder/pull/7598"],
       ["/cortexproject/cortex/pull/8022"],
       ["/grafana/alloy/pull/8008"],
       ["/twmb/franz-go/pull/1639"],
