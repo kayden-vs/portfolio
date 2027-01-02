@@ -422,29 +422,18 @@ async function testDesk() {
     `${await p.locator(".pr").count()} merged PRs · ${headings.length} repositories`,
   );
 
-  const filter = p.getByRole("button", { name: "Show highlights" });
-  await filter.press("Enter");
-  const visiblePRs = p.locator(".pr:visible");
+  assert.equal(await p.locator(".oss-summary button").count(), 0);
+  assert.equal(await p.locator(".pr:visible").count(), 21);
   assert.deepEqual(
-    await visiblePRs.evaluateAll((links) => links.map((link) => link.pathname)),
+    await p
+      .getByRole("link", { name: /Highlight/ })
+      .evaluateAll((links) => links.map((link) => link.pathname)),
     highlightedPRs,
   );
-  assert.equal(await repositories.locator("h3:visible").count(), 7);
-  assert.equal(
-    await p.getByRole("link", { name: /Highlight/ }).count(),
-    highlightedPRs.length,
-  );
-  assert.equal(
-    await p.textContent(".oss-summary span"),
-    `${highlightedPRs.length} of 21 merged PRs`,
-  );
-  await p.keyboard.press("Tab"); // GitHub
-  await p.keyboard.press("Tab");
-  await p.waitForSelector(`.pr[href$="${highlightedPRs[0]}"]:focus.active`);
-  await p.getByRole("button", { name: "Show all 21 PRs" }).click();
-  assert.equal(await visiblePRs.count(), 21);
-  assert.equal(await repositories.locator("h3:visible").count(), 13);
-  assert(await filter.isVisible());
+  const github = p.locator(".oss-summary a");
+  await github.hover();
+  await github.press("Tab");
+  await p.waitForSelector(".pr:focus.active");
 
   await p.locator(".pr").last().hover();
   await p.waitForSelector(".merges article:last-child .pr.active");
@@ -552,9 +541,10 @@ async function touch() {
   await close.tap();
   await p.waitForSelector("#project", { state: "hidden" });
   await jump(p, "open-source");
-  await p.tap("#pr-filter");
-  assert.equal(await p.locator(".pr:visible").count(), highlightedPRs.length);
-  await p.tap("#pr-filter");
+  assert.equal(
+    await p.locator(".pr .seal:visible").count(),
+    highlightedPRs.length,
+  );
   assert.equal(await p.locator(".pr:visible").count(), 21);
   await p.close();
   console.log(

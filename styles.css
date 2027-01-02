@@ -585,37 +585,19 @@ footer {
   border-bottom: 1px solid;
 }
 .oss-summary {
+  justify-content: space-between;
   flex-wrap: wrap;
-  gap: 0 1.3em;
   font-size: 1.18em;
-  margin: 1em 0 2.35em;
+  margin: 1.25em 0 2.6em;
 }
-.oss-summary > span {
-  margin-right: auto;
-}
-.oss-summary a,
-#pr-filter {
+.oss-summary a {
   font-size: 0.9em;
-}
-#pr-filter:not([hidden]) {
-  display: flex;
-  align-items: center;
-  gap: 0.5em;
-  min-height: 44px;
-}
-#pr-filter:hover,
-#pr-filter:focus-visible {
-  color: #b32a0d;
 }
 .seal {
   color: #bd3c1b;
   width: 1.3em;
   height: 1.3em;
   rotate: -6deg;
-}
-.merges article:not(:has(.pr:not([hidden]))),
-.pr[hidden] {
-  display: none;
 }
 .merges article,
 dl div,
@@ -1120,18 +1102,6 @@ textarea {
   opacity: 1;
   margin-top: 1em;
 }
-@media (max-width: 1140px) {
-  .oss-summary {
-    min-width: min(14em, 88vw);
-    justify-content: space-between;
-    gap: 0.2em 1em;
-    margin-bottom: 1.4em;
-    font-size: 1.05em;
-  }
-  .oss-summary > span {
-    flex-basis: 100%;
-  }
-}
 @media (max-width: 1060px) {
   #menu {
     display: grid;
@@ -1312,6 +1282,12 @@ textarea {
   #skills #skills-title,
   #about .title {
     font-size: 15vw;
+  }
+  .oss-summary {
+    min-width: min(14em, 88vw);
+    gap: 0.5em;
+    margin-bottom: 2em;
+    font-size: 1.05em;
   }
   .merges {
     width: 75%;

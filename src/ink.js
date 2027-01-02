@@ -96,8 +96,7 @@ export function ink(s) {
   const baseY = phone ? h * 0.39 : h * 0.405;
   const flight = progress * 0.91 - entry * 0.72;
   const count = s.highlights.length;
-  // Keep a small selection in formation, clear of the text on the left.
-  const spread = Math.max(6, count - 1);
+  const spread = Math.max(1, count - 1);
   const f = focus / spread;
   const tx = baseX + scale * (0.17 * sin(flight * 4.6 - 1) - 0.08 + px * 0.025);
   const ty = baseY + scale * (0.09 * cos(flight * 5) - f * 0.12 + py * 0.024);
